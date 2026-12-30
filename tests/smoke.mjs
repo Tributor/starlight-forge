@@ -45,6 +45,17 @@ for (const [name, w, h] of VIEWS) {
     await page.evaluate(() => __game.scene.getScene('World').travel(1, 'dungeon', 'field'));
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${outDir}/${name}-dungeon.png` });
+    // 전투 손맛: 일반 공격 → 회오리 → 돌진 (오류 없이 도는지)
+    await page.evaluate(() => { const w = __game.scene.getScene('World'); const m = w.mobs.find(m => !m.dead && !m.boss); if (m) { w.player.x = m.x - 1; w.player.y = m.y; } __store.state.player.mp = 999; w.playerAttack(true); });
+    await page.waitForTimeout(450);
+    await page.evaluate(() => __game.scene.getScene('World').useSkill(0));
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${outDir}/${name}-whirl.png` });
+    await page.waitForTimeout(400);
+    await page.evaluate(() => __game.scene.getScene('World').useSkill(1));
+    await page.waitForTimeout(90);
+    await page.screenshot({ path: `${outDir}/${name}-dash.png` });
+    await page.waitForTimeout(800);
     await page.evaluate(() => { const w = __game.scene.getScene('World'); const b = w.boss; w.player.x = b.x - 2; w.player.y = b.y; });
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${outDir}/${name}-boss.png` });

@@ -1,3 +1,4 @@
+import { music } from '../audio/music.js';
 // 창(가방·층 이동·공방·설정·대화). 한 번에 하나만 열린다.
 import { bus } from '../core/EventBus.js';
 import { store } from '../core/store.js';
@@ -94,12 +95,13 @@ function forgePanel() {
 function menuPanel() {
   const st = store.state;
   const body = h(`<div class="menu-p">
+    <label class="tog"><input type="checkbox" data-k="sound" ${st.settings.sound !== false ? 'checked' : ''}> 소리 (배경음·효과음)</label>
     <label class="tog"><input type="checkbox" data-k="autoAttack" ${st.settings.autoAttack ? 'checked' : ''}> 멈춰 있으면 자동 공격</label>
     <button class="btn" data-a="save">지금 저장</button>
     <button class="btn danger" data-a="reset">처음부터 다시</button>
     <p class="hint">조작: 왼쪽 화면을 눌러 이동 · 키보드는 WASD 이동, 스페이스 공격, K·L 기술, E 상호작용, Q 물약, G 길찾기</p></div>`);
   shell('설정', body);
-  body.addEventListener('change', e => { const k = e.target.dataset.k; if (k) store.dispatch('setting', { key: k, value: e.target.checked }); });
+  body.addEventListener('change', e => { const k = e.target.dataset.k; if (k) { store.dispatch('setting', { key: k, value: e.target.checked }); if (k === 'sound') music.refresh(); } });
   body.addEventListener('click', e => {
     const a = e.target.closest('button')?.dataset.a;
     if (a === 'save') { store.save(); bus.emit('toast', '저장했어요'); }

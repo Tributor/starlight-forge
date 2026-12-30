@@ -1,7 +1,7 @@
 // 시트 → Phaser 애니메이션 등록. 이름 규칙: `${key}_${action}_${dir}`
 import { SPRITE } from '../config.js';
 
-const FPS = { idle: 8, walk: 14, attack: 18, hurt: 12, death: 10 };
+const FPS = { idle: 8, walk: 17, attack: 26, hurt: 14, death: 10 };
 
 export function registerAnims(scene, key) {
   for (const act of Object.keys(SPRITE.actions)) {

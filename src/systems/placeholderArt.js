@@ -82,7 +82,13 @@ export function makeProps(scene) {
     stairs: (x) => { for (let i = 0; i < 5; i++) { x.fillStyle = i % 2 ? '#c9b6ff' : '#a68cff'; x.beginPath(); x.moveTo(30 + i * 4, 90 - i * 9); x.lineTo(70 - i * 4, 90 - i * 9); x.lineTo(66 - i * 4, 82 - i * 9); x.lineTo(34 + i * 4, 82 - i * 9); x.closePath(); x.fill(); } x.fillStyle = 'rgba(255,240,160,.5)'; x.beginPath(); x.ellipse(50, 50, 10, 18, 0, 0, 7); x.fill(); },
     shadow: (x) => { const g = x.createRadialGradient(50, 50, 2, 50, 50, 46); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 100, 100); },
     spark: (x) => { const g = x.createRadialGradient(50, 50, 1, 50, 50, 48); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 100, 100); },
-    slash: (x) => { x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.arc(50, 60, 40, -2.6, -0.5); x.stroke(); x.strokeStyle = 'rgba(160,220,255,.7)'; x.lineWidth = 3; x.beginPath(); x.arc(50, 60, 33, -2.5, -0.6); x.stroke(); },
+    slash: (x) => {
+      // 초승달 모양 칼 자국: 바깥은 밝고 안쪽으로 옅어진다
+      x.save(); x.translate(50, 62);
+      const g = x.createRadialGradient(0, 0, 22, 0, 0, 46); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(200,235,255,.55)'); g.addColorStop(0.9, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 46, -2.75, -0.39); x.arc(8, 8, 34, -0.5, -2.62, true); x.closePath(); x.fill();
+      x.restore();
+    },
     ring: (x) => { x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 4; x.beginPath(); x.ellipse(50, 50, 46, 23, 0, 0, 7); x.stroke(); }
   };
   for (const [k, fn] of Object.entries(P)) {

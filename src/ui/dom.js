@@ -1,3 +1,4 @@
+import { sfx, unlockAudio } from '../audio/sfx.js';
 // DOM 화면: 상단 정보, 목표 안내, 미니맵, 조이스틱, 전투 버튼, 알림.
 // 글자는 DOM 이 더 선명하고, 화면 비율이 바뀌어도 CSS 로 자연스럽게 맞춰진다.
 import { bus } from '../core/EventBus.js';
@@ -10,6 +11,8 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 
 export function mountDom(game) {
+  // 브라우저 규칙상 첫 터치·키 입력 때 소리를 켠다
+  const wake = () => unlockAudio(); window.addEventListener('pointerdown', wake, { passive: true }); window.addEventListener('keydown', wake);
   const root = document.getElementById('ui-root');
   root.innerHTML = '';
   root.append(h(`<div id="loading"><div class="logo">별빛 공방</div><div class="bar"><i></i></div></div>`));
@@ -21,7 +24,7 @@ export function mountDom(game) {
   bus.on('toast', s => toast(s));
   bus.on('banner', b => banner(b));
   bus.on('bannerBig', b => banner({ ...b, big: true }));
-  bus.on('levelUp', e => banner({ top: '레벨 업!', title: `Lv ${e.lv}`, big: true }));
+  bus.on('levelUp', e => { banner({ top: '레벨 업!', title: `Lv ${e.lv}`, big: true }); sfx.levelUp(); });
   bus.on('pickup', it => pickup(it));
   bus.on('openPanel', k => openPanel(k));
   bus.on('dialog', d => openDialog(d));

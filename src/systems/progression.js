@@ -12,7 +12,7 @@ export function floorLevel(f) {
 
 export function playerStats(s) {
   const lv = s.player.lv;
-  let atk = 8 + lv * 2.2, def = 2 + lv * 0.9, maxHp = 100 + lv * 18, maxMp = 40 + lv * 3, spd = 3.2;
+  let atk = 8 + lv * 2.2, def = 2 + lv * 0.9, maxHp = 100 + lv * 18, maxMp = 40 + lv * 3, spd = 3.6; // 기존판(165px/s, 몸 크기 대비) 보다 약 7% 느리게: 사용자 요청
   for (const k of Object.keys(s.equip)) {
     const p = itemPower(s.equip[k]);
     atk += p.atk; def += p.def; maxHp += p.hp; spd += p.spd * 0.02;

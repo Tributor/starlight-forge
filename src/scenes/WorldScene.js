@@ -15,6 +15,8 @@ import { Monster } from '../entities/Monster.js';
 import { registerAnims } from '../systems/anims.js';
 import { makeCharacterSheet } from '../systems/placeholderArt.js';
 import { TILE_W, TILE_H, MAX_FLOOR } from '../config.js';
+import { sfx } from '../audio/sfx.js';
+import { music, trackFor } from '../audio/music.js';
 
 const CHUNK = 16;
 const WEAPON = {
@@ -62,6 +64,7 @@ export class WorldScene extends Phaser.Scene {
     cam.fadeIn(350, 0, 0, 0);
 
     if (this.zone.kind === 'dungeon') this.makeDarkness();
+    music.play(trackFor(this.floor.theme, this.zone.kind));
 
     this.unsubs = [
       bus.on('input:move', v => { this.input2 = v; if (v.mx || v.my) this.autoPath = null; }),
@@ -246,14 +249,19 @@ export class WorldScene extends Phaser.Scene {
       if (d < 0.25) { this.autoPath.shift(); if (!this.autoPath.length) { this.autoPath = null; this.onArrive?.(); this.onArrive = null; } }
       else { vx = dx / d; vy = dy / d; }
     }
+    const now = this.time.now;
+    if (p.dash) { this.updateDash(dt); p.sync(); return; }
     const moving = vx || vy;
     if (moving) {
-      const sp = st.spd * dt;
+      // 타격 순간이 지나면 이동으로 공격 동작을 끊을 수 있다 (손맛이 덜 답답하게)
+      if (p.action === 'attack' && now >= (p.cancelAt || 0)) p.lockUntil = 0;
+      const atk = p.action === 'attack' && now < p.lockUntil;
+      const sp = st.spd * dt * (atk ? 0.35 : 1);
       this.moveActor(p, vx * sp, vy * sp);
-      if (p.action !== 'attack' || this.time.now >= p.lockUntil) p.setDirFromVel(vx, vy);
+      if (!atk) p.setDirFromVel(vx, vy);
       p.play('walk');
-      p.sprite.anims.timeScale = Math.max(0.6, Math.hypot(vx, vy)); // 조이스틱을 살짝 밀면 천천히 걷는다
-    } else { p.play('idle'); p.sprite.anims.timeScale = 1; }
+      if (p.action === 'walk') { p.sprite.anims.timeScale = Math.max(0.6, Math.hypot(vx, vy)) * (st.spd / 3.6); sfx.step(); } // 조이스틱을 살짝 밀면 천천히 걷는다
+    } else { p.play('idle'); if (p.action === 'idle') p.sprite.anims.timeScale = 1; }
     if (store.state.settings.autoAttack && !moving && this.zone.kind !== 'town') this.playerAttack(false);
     p.sync();
   }
@@ -301,53 +309,88 @@ export class WorldScene extends Phaser.Scene {
     return best;
   }
   playerAttack(manual) {
-    if (this.atkCd > 0 || this.playerDead || this.zone.kind === 'town') return;
+    if (this.atkCd > 0 || this.playerDead || this.zone.kind === 'town' || this.player.dash) return;
     const w = this.weapon(), target = this.nearestMob(manual ? w.range + 2 : w.range);
     if (!target && !manual) return;
     const p = this.player, st = playerStats(store.state);
     if (target) p.setDirFromVel(target.x - p.x, target.y - p.y);
     p.play('attack', true);
-    this.atkCd = w.cd;
+    const dur = p.lockUntil - this.time.now, hitMs = Math.round(dur * 0.42); // 휘두르는 그림의 가운데쯤에 맞는다
+    p.cancelAt = this.time.now + hitMs + 40;
+    this.atkCd = w.cd; this.combo = (this.combo || 0) + 1;
+    sfx.swing(w.def?.wtype || 'sword');
     if (w.shot) {
       const dir = target ? norm(target.x - p.x, target.y - p.y) : this.facingVec();
-      this.time.delayedCall(120, () => this.shoot(p, dir, { speed: 11, dmg: st.atk * w.mul, color: w.shot, splash: w.splash, range: w.range + 1 }));
+      this.time.delayedCall(hitMs, () => this.shoot(p, dir, { speed: 13, dmg: st.atk * w.mul, color: w.shot, splash: w.splash, range: w.range + 1 }));
     } else {
-      this.time.delayedCall(110, () => {
+      this.time.delayedCall(hitMs, () => {
         const f = target ? norm(target.x - p.x, target.y - p.y) : this.facingVec();
-        this.slashFx(p, f);
+        this.slashFx(p, f, this.combo % 2 === 0);
+        let hits = 0;
         for (const m of this.mobs) {
           if (m.dead) continue;
           const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy);
           if (d - m.r > w.range) continue;
           const dot = (dx * f.x + dy * f.y) / (d || 1);
           if (d > 0.7 && dot < Math.cos(w.arc)) continue;
-          this.hitMob(m, st.atk * w.mul, dx / (d || 1), dy / (d || 1));
+          this.hitMob(m, st.atk * w.mul, dx / (d || 1), dy / (d || 1)); hits++;
         }
+        if (hits) this.hitStop(55);
       });
     }
+  }
+  // 타격 순간 잠깐 멈춤: 맞은 느낌을 준다
+  hitStop(ms) {
+    if (this.stopping) return; this.stopping = true;
+    const list = [this.player, ...this.mobs.filter(m => !m.dead && Math.hypot(m.x - this.player.x, m.y - this.player.y) < 4)].filter(a => a.sprite.anims.isPlaying);
+    list.forEach(a => a.sprite.anims.pause());
+    this.time.delayedCall(ms, () => { list.forEach(a => a.sprite.active && a.sprite.anims.resume()); this.stopping = false; });
+  }
+  updateDash(dt) {
+    const p = this.player, d = p.dash; d.t += dt;
+    const step = Math.min(dt, 0.02) * d.speed;
+    for (let k = 0; k < 3; k++) this.moveActor(p, d.f.x * step / 3, d.f.y * step / 3);
+    if ((d.ghostT = (d.ghostT || 0) - dt) <= 0) { d.ghostT = 0.03; this.ghost(p); }
+    for (const m of this.mobs) {
+      if (m.dead || d.hit.has(m)) continue;
+      if (Math.hypot(m.x - p.x, m.y - p.y) - m.r < 1.1) { d.hit.add(m); this.hitMob(m, d.atk, d.f.x, d.f.y); this.hitStop(45); }
+    }
+    if (d.t >= d.dur) { p.dash = null; this.slashFx(p, d.f, false, 1.25); this.shake(70, 0.004); }
+  }
+  ghost(a) {
+    const g = this.add.image(a.sprite.x, a.sprite.y, a.sprite.texture.key, a.sprite.frame.name).setOrigin(0.5, 0.86).setScale(a.sprite.scaleX, a.sprite.scaleY).setFlipX(a.sprite.flipX)
+      .setTintFill(0x9fdcff).setAlpha(0.45).setDepth(a.sprite.depth - 1).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
   }
   facingVec() {
     const map = { e: [1, -1], se: [1, 0], s: [1, 1], sw: [0, 1], w: [-1, 1], nw: [-1, 0], n: [-1, -1], ne: [0, -1] };
     const [x, y] = map[this.player.dir]; return norm(x, y);
   }
   useSkill(i) {
-    if (this.skillCd[i] > 0 || this.playerDead || this.zone.kind === 'town') return;
+    if (this.skillCd[i] > 0 || this.playerDead || this.zone.kind === 'town' || this.player.dash) return;
     const st = playerStats(store.state), p = this.player, cost = i === 0 ? 12 : 18;
     if (store.state.player.mp < cost) { bus.emit('toast', '마나가 부족해요'); return; }
     store.dispatch('useMp', { amount: cost });
-    if (i === 0) { // 회오리 베기
-      this.skillCd[0] = 4; p.play('attack', true);
-      const ring = this.add.image(p.sprite.x, p.sprite.y - 6, 'prop_ring').setDepth(p.sprite.depth + 2).setScale(0.4).setTint(0xaee6ff).setBlendMode(Phaser.BlendModes.ADD);
-      this.tweens.add({ targets: ring, scale: 2.2, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
-      for (const m of this.mobs) { if (m.dead) continue; const d = Math.hypot(m.x - p.x, m.y - p.y); if (d - m.r < 2.6) this.hitMob(m, st.atk * 1.9, (m.x - p.x) / (d || 1), (m.y - p.y) / (d || 1)); }
-      this.shake(90, 0.004);
-    } else { // 돌진 베기
+    sfx.skill(i);
+    if (i === 0) { // 회오리 베기: 한 바퀴 돌며 세 번 벤다
+      this.skillCd[0] = 4;
+      const DIRS = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'], start = DIRS.indexOf(p.dir);
+      for (let k = 0; k < 8; k++) this.time.delayedCall(k * 48, () => { p.dir = DIRS[(start + k + 1) % 8]; p.play('attack', true); p.sprite.anims.setProgress(0.45); });
+      p.lockUntil = this.time.now + 420; p.cancelAt = this.time.now + 420;
+      for (let k = 0; k < 3; k++) this.time.delayedCall(60 + k * 130, () => {
+        const ring = this.add.image(p.sprite.x, p.sprite.y - 6, 'prop_ring').setDepth(p.sprite.depth + 2).setScale(0.5).setTint(0xaee6ff).setBlendMode(Phaser.BlendModes.ADD);
+        this.tweens.add({ targets: ring, scale: 2.3, alpha: 0, duration: 320, onComplete: () => ring.destroy() });
+        let hit = 0;
+        for (const m of this.mobs) { if (m.dead) continue; const d = Math.hypot(m.x - p.x, m.y - p.y); if (d - m.r < 2.6) { this.hitMob(m, st.atk * 0.75, (m.x - p.x) / (d || 1), (m.y - p.y) / (d || 1)); hit++; } }
+        if (hit) this.hitStop(40);
+        this.shake(70, 0.003);
+      });
+    } else { // 돌진 베기: 잔상을 남기며 빠르게 미끄러진다
       this.skillCd[1] = 6;
       const t = this.nearestMob(6); const f = t ? norm(t.x - p.x, t.y - p.y) : this.facingVec();
-      p.setDirFromVel(f.x, f.y); p.play('attack', true);
-      for (let k = 0; k < 10; k++) this.moveActor(p, f.x * 0.4, f.y * 0.4);
+      p.setDirFromVel(f.x, f.y); p.play('attack', true); p.sprite.anims.setProgress(0.3);
+      p.dash = { f, t: 0, dur: 0.2, speed: 20, atk: st.atk * 2.6, hit: new Set() };
       this.fx(p.x, p.y, 0xaee6ff);
-      for (const m of this.mobs) { if (m.dead) continue; const d = Math.hypot(m.x - p.x, m.y - p.y); if (d - m.r < 1.8) this.hitMob(m, st.atk * 2.6, f.x, f.y); }
     }
   }
   hitMob(m, atk, kx, ky) {
@@ -355,6 +398,8 @@ export class WorldScene extends Phaser.Scene {
     const dmg = damage(atk, m.def, 1, crit, st.critDmg);
     m.takeHit(dmg, kx, ky);
     this.dmgText(m, dmg, crit ? '#ffd166' : '#ffffff', crit);
+    this.sparks(m, crit ? 0xffd166 : 0xffffff, crit ? 9 : 5, kx, ky);
+    sfx.hit(crit); if (crit) this.shake(60, 0.0035);
     if (m.dead) this.onMobDeath(m);
   }
   hitPlayer(atk, src) {
@@ -362,7 +407,7 @@ export class WorldScene extends Phaser.Scene {
     const st = playerStats(store.state);
     const dmg = damage(atk, st.def);
     store.dispatch('damagePlayer', { amount: dmg });
-    this.player.flash(0xff6b6b); this.player.play('hurt', true);
+    this.player.flash(0xff6b6b); if (!this.player.dash && this.player.action !== 'attack') this.player.play('hurt', true); sfx.hurt();
     this.dmgText(this.player, dmg, '#ff6b6b');
     this.cameras.main.shake(80, 0.003);
     if (store.state.player.hp <= 0) this.playerDie();
@@ -373,6 +418,7 @@ export class WorldScene extends Phaser.Scene {
     this.time.delayedCall(1600, () => { store.dispatch('revive'); this.travel(this.floorNo, 'town', 'spawn'); });
   }
   onMobDeath(m) {
+    sfx.mobDie(); this.sparks(m, 0xffe9a8, 10, 0, 0, 1.6);
     store.dispatch('kill');
     store.dispatch('gainExp', { amount: m.exp });
     const drops = [];
@@ -390,7 +436,7 @@ export class WorldScene extends Phaser.Scene {
     if (m.spawn && this.zone.respawn && !m.summoned) m.spawn.deadAt = this.time.now;
   }
   onBossDown() {
-    store.dispatch('bossKilled', { floor: this.floorNo });
+    store.dispatch('bossKilled', { floor: this.floorNo }); sfx.bossDown();
     this.bossDeadThisVisit = true;
     this.shake(300, 0.012);
     const s = this.zone.stairs;
@@ -423,9 +469,9 @@ export class WorldScene extends Phaser.Scene {
       if (d < magnet) { L.x += dx / d * Math.min(d, 9 * dt); L.y += dy / d * Math.min(d, 9 * dt); const q = toScreen(L.x, L.y); L.im.setPosition(q.x, q.y - 6); L.beam?.setPosition(q.x, q.y - 40); }
       if (d < 0.45) {
         L.taken = true; L.im.destroy(); L.beam?.destroy();
-        if (L.kind === 'gold') { store.dispatch('gainGold', { amount: L.amount }); this.floatText(p, `+${L.amount} G`, '#ffd166'); }
-        if (L.kind === 'mat') { store.dispatch('addMat', { id: L.id, qty: L.qty }); }
-        if (L.kind === 'item') { store.dispatch('addItem', { item: L.item }); bus.emit('pickup', L.item); }
+        if (L.kind === 'gold') { store.dispatch('gainGold', { amount: L.amount }); this.floatText(p, `+${L.amount} G`, '#ffd166'); sfx.coin(); }
+        if (L.kind === 'mat') { store.dispatch('addMat', { id: L.id, qty: L.qty }); sfx.coin(); }
+        if (L.kind === 'item') { store.dispatch('addItem', { item: L.item }); bus.emit('pickup', L.item); sfx.pickup(L.item.grade || 0); }
       }
     }
     this.loot = this.loot.filter(L => !L.taken);
@@ -485,11 +531,22 @@ export class WorldScene extends Phaser.Scene {
     g.lineStyle(18, 0xff3b3b, 0.28).lineBetween(p.x, p.y, q.x, q.y).lineStyle(2, 0xff3b3b, 0.8).lineBetween(p.x, p.y, q.x, q.y);
     return { destroy: () => g.destroy() };
   }
-  slashFx(p, f) {
-    const s = toScreen(p.x + f.x * 0.7, p.y + f.y * 0.7);
+  slashFx(p, f, flip = false, sc = 1) {
+    const s = toScreen(p.x + f.x * 0.75, p.y + f.y * 0.75);
     const ang = Math.atan2((f.x + f.y) * 0.5, f.x - f.y);
-    const im = this.add.image(s.x, s.y - 22, 'prop_slash').setRotation(ang + Math.PI / 2).setScale(0.75).setDepth(p.sprite.depth + 2).setBlendMode(Phaser.BlendModes.ADD);
-    this.tweens.add({ targets: im, alpha: 0, scale: 0.95, duration: 180, onComplete: () => im.destroy() });
+    const g = this.weapon().def?.grade || 0, col = [0xffffff, 0xbaffd0, 0xbfe0ff, 0xe3c8ff, 0xffd9a0, 0xffb3c2][g];
+    const im = this.add.image(s.x, s.y - 24, 'prop_slash').setRotation(ang + Math.PI / 2).setScale(0.6 * sc, (flip ? -0.6 : 0.6) * sc).setTint(col).setDepth(p.sprite.depth + 2).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: im, alpha: 0, scaleX: 1.05 * sc, scaleY: (flip ? -1.05 : 1.05) * sc, duration: 200, ease: 'Quad.out', onComplete: () => im.destroy() });
+  }
+  // 맞은 자리에서 작은 불꽃이 튄다
+  sparks(a, col, n, kx = 0, ky = 0, spread = 1) {
+    const x0 = a.sprite.x, y0 = a.sprite.y - a.sprite.displayHeight * 0.45;
+    const base = Math.atan2((kx + ky) * 0.5, kx - ky);
+    for (let i = 0; i < n; i++) {
+      const ang = (kx || ky) ? base + (Math.random() - 0.5) * 1.6 : Math.random() * 6.28, sp = (30 + Math.random() * 50) * spread;
+      const im = this.add.image(x0, y0, 'prop_spark').setTint(col).setScale(0.06 + Math.random() * 0.06).setBlendMode(Phaser.BlendModes.ADD).setDepth(a.sprite.depth + 3);
+      this.tweens.add({ targets: im, x: x0 + Math.cos(ang) * sp, y: y0 + Math.sin(ang) * sp * 0.6 - 10, alpha: 0, scale: 0.02, duration: 260 + Math.random() * 160, ease: 'Quad.out', onComplete: () => im.destroy() });
+    }
   }
   fx(x, y, col = 0xffffff, sc = 1) {
     const p = toScreen(x, y);
@@ -500,7 +557,8 @@ export class WorldScene extends Phaser.Scene {
   dmgText(a, v, color, big) { this.floatText(a, String(v), color, big ? 22 : 16); }
   floatText(a, s, color, size = 15) {
     const t = this.add.text(a.sprite.x + (Math.random() - 0.5) * 16, a.sprite.y - a.sprite.displayHeight * 0.8, s, { fontFamily: 'sans-serif', fontStyle: 'bold', fontSize: size + 'px', color, stroke: '#1a1430', strokeThickness: 4 }).setOrigin(0.5).setDepth(95000);
-    this.tweens.add({ targets: t, y: t.y - 34, alpha: 0, duration: 750, ease: 'Cubic.out', onComplete: () => t.destroy() });
+    t.setScale(1.5); this.tweens.add({ targets: t, scale: 1, duration: 120, ease: 'Back.out' });
+    this.tweens.add({ targets: t, y: t.y - 34, alpha: 0, delay: 120, duration: 640, ease: 'Cubic.out', onComplete: () => t.destroy() });
   }
 
   /* ---------- 상호작용 · 이동 ---------- */
@@ -535,7 +593,7 @@ export class WorldScene extends Phaser.Scene {
     if (!pot) { bus.emit('toast', '물약이 없어요'); return; }
     store.dispatch('useItem', { uid: pot.uid }); this.fx(this.player.x, this.player.y, 0x7dffa0);
   }
-  travel(floor, zone, entry) {
+  travel(floor, zone, entry) { sfx.portal();
     if (this.leaving) return; this.leaving = true;
     store.save();
     this.cameras.main.fadeOut(260, 0, 0, 0);
