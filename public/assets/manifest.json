@@ -28,6 +28,36 @@
    "file": "sprites/hero_a_hurt.png",
    "cell": 256,
    "frames": 4
+  },
+  {
+   "key": "npc_dorna",
+   "action": "idle",
+   "file": "sprites/npc_dorna_idle.png",
+   "cell": 256,
+   "frames": 8,
+   "dirs": [
+    "se"
+   ]
+  },
+  {
+   "key": "npc_runa",
+   "action": "idle",
+   "file": "sprites/npc_runa_idle.png",
+   "cell": 256,
+   "frames": 8,
+   "dirs": [
+    "se"
+   ]
+  },
+  {
+   "key": "npc_miru",
+   "action": "idle",
+   "file": "sprites/npc_miru_idle.png",
+   "cell": 256,
+   "frames": 8,
+   "dirs": [
+    "se"
+   ]
   }
  ],
  "images": [],
@@ -431,6 +461,222 @@
      "frames": 10
     }
    ]
+  }
+ ],
+ "propAtlas": {
+  "file": "sprites/props_atlas.png",
+  "scale": 0.5,
+  "frames": {
+   "tree": [
+    0,
+    0,
+    344,
+    401
+   ],
+   "tree2": [
+    346,
+    0,
+    179,
+    378
+   ],
+   "stall": [
+    527,
+    0,
+    243,
+    304
+   ],
+   "gate": [
+    772,
+    0,
+    168,
+    285
+   ],
+   "lamp": [
+    942,
+    0,
+    67,
+    266
+   ],
+   "warp": [
+    0,
+    403,
+    134,
+    266
+   ],
+   "well": [
+    136,
+    403,
+    141,
+    220
+   ],
+   "stairs": [
+    279,
+    403,
+    151,
+    183
+   ],
+   "sign": [
+    432,
+    403,
+    100,
+    173
+   ],
+   "torch": [
+    534,
+    403,
+    112,
+    173
+   ],
+   "crystal": [
+    648,
+    403,
+    111,
+    150
+   ],
+   "anvil": [
+    761,
+    403,
+    125,
+    141
+   ],
+   "barrel": [
+    888,
+    403,
+    82,
+    118
+   ],
+   "bush": [
+    0,
+    671,
+    114,
+    113
+   ],
+   "crate": [
+    116,
+    671,
+    79,
+    113
+   ],
+   "bench": [
+    197,
+    671,
+    110,
+    108
+   ],
+   "fence": [
+    309,
+    671,
+    100,
+    108
+   ],
+   "logpile": [
+    411,
+    671,
+    118,
+    108
+   ],
+   "node_fiber": [
+    531,
+    671,
+    81,
+    104
+   ],
+   "node_ore": [
+    614,
+    671,
+    104,
+    104
+   ],
+   "rock": [
+    720,
+    671,
+    110,
+    104
+   ],
+   "planter": [
+    832,
+    671,
+    107,
+    99
+   ],
+   "node_herb": [
+    0,
+    786,
+    121,
+    94
+   ],
+   "node_wood": [
+    123,
+    786,
+    104,
+    85
+   ],
+   "grass": [
+    229,
+    786,
+    70,
+    66
+   ],
+   "flower": [
+    301,
+    786,
+    87,
+    62
+   ],
+   "rubble": [
+    390,
+    786,
+    95,
+    62
+   ],
+   "bones": [
+    487,
+    786,
+    79,
+    57
+   ]
+  }
+ },
+ "tilesets": [
+  {
+   "theme": "meadow",
+   "file": "tiles/tiles_meadow.png"
+  },
+  {
+   "theme": "lake",
+   "file": "tiles/tiles_lake.png"
+  },
+  {
+   "theme": "forest",
+   "file": "tiles/tiles_forest.png"
+  },
+  {
+   "theme": "swamp",
+   "file": "tiles/tiles_swamp.png"
+  },
+  {
+   "theme": "mine",
+   "file": "tiles/tiles_mine.png"
+  },
+  {
+   "theme": "desert",
+   "file": "tiles/tiles_desert.png"
+  },
+  {
+   "theme": "canyon",
+   "file": "tiles/tiles_canyon.png"
+  },
+  {
+   "theme": "volcano",
+   "file": "tiles/tiles_volcano.png"
+  },
+  {
+   "theme": "snow",
+   "file": "tiles/tiles_snow.png"
+  },
+  {
+   "theme": "sky",
+   "file": "tiles/tiles_sky.png"
   }
  ]
 }

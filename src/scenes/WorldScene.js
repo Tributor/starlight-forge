@@ -89,13 +89,18 @@ export class WorldScene extends Phaser.Scene {
   /* ---------- 지도 그리기 ---------- */
   tileKey(x, y, v) {
     const n = this.floor.theme, h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
-    if (v === T.WATER) return `tile_${n}_water`;
-    if (this.zone.kind === 'dungeon') return `tile_${n}_d${h % 2}`;
-    if (v === T.PATH) return `tile_${n}_path`;
-    return `tile_${n}_g${h % 3}`;
+    if (v === T.WATER) return [`tile_${n}_water`];
+    // 그린 바닥 세트가 있으면 4x4 칸이 이어지는 진짜 재질 타일을 쓴다
+    if (this.textures.exists(`tileset_${n}`)) {
+      const k = this.zone.kind === 'dungeon' ? 'd' : v === T.PATH ? 'p' : 'g';
+      return [`tileset_${n}`, `${k}_${x & 3}_${y & 3}`];
+    }
+    if (this.zone.kind === 'dungeon') return [`tile_${n}_d${h % 2}`];
+    if (v === T.PATH) return [`tile_${n}_path`];
+    return [`tile_${n}_g${h % 3}`];
   }
   drawGround() {
-    const g = this.zone.grid;
+    const g = this.zone.grid, isWall = (x, y) => g.in(x, y) && g.get(x, y) === T.WALL;
     for (let cy = 0; cy < g.h; cy += CHUNK) for (let cx = 0; cx < g.w; cx += CHUNK) {
       const origin = toScreen(cx, cy);
       const w = CHUNK * TILE_W, h = CHUNK * TILE_H + TILE_H;
@@ -104,8 +109,12 @@ export class WorldScene extends Phaser.Scene {
       let any = false;
       for (let y = cy; y < Math.min(g.h, cy + CHUNK); y++) for (let x = cx; x < Math.min(g.w, cx + CHUNK); x++) {
         const v = g.get(x, y); if (v !== T.FLOOR && v !== T.PATH && v !== T.WATER) continue;
-        const p = toScreen(x, y);
-        rt.batchDrawFrame(this.tileKey(x, y, v), undefined, p.x - origin.x + w / 2 - TILE_W / 2, p.y - origin.y);
+        const p = toScreen(x, y), [key, frame] = this.tileKey(x, y, v);
+        const dx = p.x - origin.x + w / 2 - TILE_W / 2, dy = p.y - origin.y;
+        rt.batchDrawFrame(key, frame, dx, dy);
+        // 벽 바로 옆 바닥에는 벽 그늘을 얹어 바닥과 벽이 붙어 보이게 한다
+        if (isWall(x - 1, y)) rt.batchDrawFrame('ao_w', undefined, dx, dy, this.zone.kind === 'dungeon' ? 0.75 : 0.5);
+        if (isWall(x, y - 1)) rt.batchDrawFrame('ao_n', undefined, dx, dy, this.zone.kind === 'dungeon' ? 0.75 : 0.5);
         any = true;
       }
       rt.endDraw();
@@ -113,12 +122,13 @@ export class WorldScene extends Phaser.Scene {
     }
   }
   drawWalls() {
-    const g = this.zone.grid, key = `tile_${this.floor.theme}_${this.zone.kind === 'dungeon' ? 'dwall' : 'wall'}`;
+    const g = this.zone.grid, n = this.floor.theme, dun = this.zone.kind === 'dungeon';
+    const set = this.textures.exists(`tileset_${n}`), key = set ? `tileset_${n}` : `tile_${n}_${dun ? 'dwall' : 'wall'}`;
     this.walls = new Map();
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
       if (g.get(x, y) !== T.WALL) continue;
       const p = toScreen(x + 0.5, y + 0.5);
-      const im = this.add.image(p.x, p.y + TILE_H / 2, key).setOrigin(0.5, 1).setDepth(depthOf(x + 0.5, y + 0.5) + 3);
+      const im = this.add.image(p.x, p.y + TILE_H / 2, key, set ? `${dun ? 'dw' : 'w'}_${x & 3}_${y & 3}` : undefined).setOrigin(0.5, 1).setDepth(depthOf(x + 0.5, y + 0.5) + 3);
       this.walls.set(x + y * g.w, im);
     }
     this.fadedWalls = new Set();
@@ -126,12 +136,17 @@ export class WorldScene extends Phaser.Scene {
   drawProps() {
     this.nodes = [];
     for (const pr of this.zone.props) {
-      const key = pr.kind === 'node' ? `prop_node_${pr.node}` : `prop_${pr.kind}`;
+      let key = pr.kind === 'node' ? `prop_node_${pr.node}` : `prop_${pr.kind}`;
+      if (!this.textures.exists(key)) key = pr.kind.startsWith('tree') ? 'prop_tree' : 'prop_rock';
       const p = toScreen(pr.x + 0.5, pr.y + 0.5);
       const flat = pr.kind === 'flower' || pr.kind === 'grass' || pr.kind === 'bones' || pr.kind === 'rubble';
-      const im = this.add.image(p.x, p.y + 6, key).setOrigin(0.5, 0.92).setScale(pr.kind === 'tree' ? 1.25 : 0.8).setDepth(flat ? -5 : depthOf(pr.x + 0.5, pr.y + 0.5) + 4);
+      // 그린 소품은 2배 크기로 저장돼 있어 customData.scale(0.5)로 줄인다. 자동 그림은 예전 배율.
+      const real = this.textures.get(key).customData?.scale;
+      const sc = real ?? (pr.kind === 'tree' ? 1.25 : 0.8), jitter = real ? 1 + ((pr.x * 7 + pr.y * 13) % 7 - 3) * 0.03 : 1;
+      const im = this.add.image(p.x, p.y + (real ? 2 : 6), key).setOrigin(0.5, real ? 0.9 : 0.92).setScale(sc * jitter).setDepth(flat ? -5 : depthOf(pr.x + 0.5, pr.y + 0.5) + 4);
+      if (real && (pr.x + pr.y) % 2 && pr.kind !== 'sign' && pr.kind !== 'stall') im.setFlipX(true);
       if (pr.kind === 'torch') {
-        const glow = this.add.image(p.x, p.y - 30, 'prop_spark').setTint(0xffb347).setAlpha(0.5).setScale(1.6).setBlendMode(Phaser.BlendModes.ADD).setDepth(im.depth + 1);
+        const glow = this.add.image(p.x, p.y - (real ? 66 : 30), 'prop_spark').setTint(0xffb347).setAlpha(0.5).setScale(1.6).setBlendMode(Phaser.BlendModes.ADD).setDepth(im.depth + 1);
         this.tweens.add({ targets: glow, alpha: 0.3, scale: 1.4, yoyo: true, repeat: -1, duration: 300 + Math.random() * 200 });
       }
       if (pr.kind === 'node') { pr.im = im; pr.ready = true; this.nodes.push(pr); this.tweens.add({ targets: im, y: im.y - 3, yoyo: true, repeat: -1, duration: 900 }); }
@@ -148,10 +163,12 @@ export class WorldScene extends Phaser.Scene {
       const a = new Actor(this, key, o.x + 0.5, o.y + 0.5); a.dir = 'se'; a.play('idle', true); o.actor = a;
     } else {
       const key = o.type === 'exit' ? (o.to === 'downstairs' || o.to === 'next' ? 'prop_stairs' : 'prop_exit') : `prop_${o.type}`;
-      o.im = this.add.image(p.x, p.y + 8, key).setOrigin(0.5, 0.9).setDepth(o.type === 'exit' && key === 'prop_exit' ? -4 : depthOf(o.x + 0.5, o.y + 0.5) + 4);
+      const real = this.textures.get(key).customData?.scale;
+      o.im = this.add.image(p.x, p.y + (real ? 2 : 8), key).setOrigin(0.5, 0.9).setScale(real ?? 1).setDepth(o.type === 'exit' && key === 'prop_exit' ? -4 : depthOf(o.x + 0.5, o.y + 0.5) + 4);
       if (o.type === 'exit' || o.type === 'warp') this.tweens.add({ targets: o.im, alpha: 0.65, yoyo: true, repeat: -1, duration: 800 });
     }
-    o.label = this.add.text(p.x, p.y - (o.type === 'npc' ? 70 : 58), o.name, { fontFamily: 'sans-serif', fontSize: '13px', color: o.type === 'npc' ? '#ffe9a8' : '#ffffff', stroke: '#1a1430', strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(depthOf(o.x, o.y) + 400);
+    const top = o.type === 'npc' ? 70 : o.im && o.im.texture.customData?.scale ? Math.max(58, o.im.displayHeight * 0.9 + 8) : 58;
+    o.label = this.add.text(p.x, p.y - top, o.name, { fontFamily: 'sans-serif', fontSize: '13px', color: o.type === 'npc' ? '#ffe9a8' : '#ffffff', stroke: '#1a1430', strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(depthOf(o.x, o.y) + 400);
     this.objs.push(o);
     return o;
   }

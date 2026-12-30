@@ -71,8 +71,8 @@ export function genTown(floor) {
     const x = rng.int(4, W - 5), y = rng.int(4, H - 5);
     if (g.get(x, y) !== T.FLOOR) continue;
     if (Math.abs(x - 17) < 9 && Math.abs(y - 17) < 9) continue;
-    props.push({ x, y, kind: rng.pick(['tree', 'tree', 'bush', 'flower']) });
-    if (props[props.length - 1].kind === 'tree') g.block[y * W + x] = 1;
+    props.push({ x, y, kind: rng.pick(['tree', 'tree2', 'tree', 'bush', 'flower']) });
+    if (props[props.length - 1].kind.startsWith('tree')) g.block[y * W + x] = 1;
   }
   const c = 17;
   const objs = [
@@ -85,6 +85,21 @@ export function genTown(floor) {
   ];
   if (floor.f > 1) objs.push({ type: 'exit', x: c + 1, y: 4, to: 'downstairs', name: `${floor.f - 1}층으로 내려가는 계단` });
   objs.forEach(o => { g.block[o.y * W + o.x] = o.type === 'exit' ? 0 : 1; });
+  // 마을 꾸미기: 광장 우물·가로등, 공방 옆 나무더미·통, 약초상 노점, 길가 벤치·화분·울타리
+  const deco = (x, y, kind, solid = true) => {
+    if (!g.in(x, y) || g.get(x, y) === T.WALL || g.block[y * W + x]) return;
+    if (objs.some(o => Math.abs(o.x - x) + Math.abs(o.y - y) < 2)) return;
+    props.push({ x, y, kind }); if (solid) g.block[y * W + x] = 1;
+  };
+  deco(c, c, 'well');
+  [[12, 12], [21, 12], [12, 21], [21, 21]].forEach(([x, y]) => deco(x, y, 'lamp'));
+  deco(c - 5, c - 4, 'logpile'); deco(c - 5, c - 2, 'barrel'); deco(c - 2, c - 5, 'crate');
+  deco(c + 2, c - 7, 'stall'); deco(c - 2, c - 7, 'planter', false);
+  deco(c + 5, c + 4, 'bench'); deco(c - 5, c + 4, 'bench');
+  deco(c + 3, H - 6, 'sign'); deco(c - 2, H - 6, 'planter', false);
+  for (let i = 0; i < 4; i++) { deco(6 + i, 10, 'fence'); deco(W - 7 - i, 10, 'fence'); deco(6 + i, H - 11, 'fence'); deco(W - 7 - i, H - 11, 'fence'); }
+  [[7, 7], [W - 8, 7], [7, H - 8], [W - 8, H - 8]].forEach(([x, y]) => deco(x, y, rng.pick(['crate', 'barrel', 'logpile'])));
+  for (let i = 0; i < 14; i++) deco(rng.int(4, W - 5), rng.int(4, H - 5), rng.pick(['flower', 'flower', 'grass', 'planter']), false);
   return { kind: 'town', grid: g, spawn: { x: c + 0.5, y: c + 3.5 }, props, objs, mobs: [] };
 }
 
@@ -115,9 +130,9 @@ export function genField(floor) {
     const x = rng.int(3, W - 4), y = rng.int(3, H - 4);
     if (g.get(x, y) !== T.FLOOR) continue;
     if (Math.hypot(x - start.x, y - start.y) < 4 || Math.hypot(x - dEnt.x, y - dEnt.y) < 4) continue;
-    const kind = rng.weighted([['tree', 4], ['rock', 2], ['bush', 3], ['flower', 5], ['grass', 6]]);
+    const kind = rng.weighted([['tree', 3], ['tree2', 2], ['rock', 2], ['bush', 3], ['flower', 5], ['grass', 6]]);
     props.push({ x, y, kind });
-    if (kind === 'tree' || kind === 'rock') g.block[y * W + x] = 1;
+    if (kind === 'tree' || kind === 'tree2' || kind === 'rock') g.block[y * W + x] = 1;
   }
   // 채집 지점
   for (let i = 0; i < 18; i++) {

@@ -1,6 +1,6 @@
 // 그림 불러오기. manifest.json 에 적힌 시트를 읽고, 없는 것은 자동 그림으로 채운다.
 import Phaser from 'phaser';
-import { makeTiles, makeProps, makeCharacterSheet } from '../systems/placeholderArt.js';
+import { makeTiles, makeProps, makeCharacterSheet, makeWallShade } from '../systems/placeholderArt.js';
 import { sliceSheet } from '../systems/anims.js';
 import { bus } from '../core/EventBus.js';
 import { SPRITE } from '../config.js';
@@ -35,6 +35,8 @@ export class BootScene extends Phaser.Scene {
     (man.sheets || []).forEach(s => this.load.image(`${s.key}_${s.action}`, 'assets/' + s.file));
     (man.images || []).forEach(s => this.load.image(s.key, 'assets/' + s.file));
     (man.atlases || []).forEach((a, i) => this.load.image(`${a.key}__atlas${i}`, 'assets/' + a.file));
+    (man.tilesets || []).forEach(t => this.load.image(`tileset_${t.theme}`, 'assets/' + t.file));
+    if (man.propAtlas) this.load.image('props__atlas', 'assets/' + man.propAtlas.file);
     this.load.once('complete', () => {
       (man.sheets || []).forEach(s => { if (this.textures.exists(`${s.key}_${s.action}`)) sliceSheet(this, `${s.key}_${s.action}`, s.cell, s.frames, s.dirs); });
       // 한 파일에 여러 동작을 세로로 쌓은 몬스터 아틀라스
@@ -47,8 +49,25 @@ export class BootScene extends Phaser.Scene {
           t.customData = { cell: a.cell, placeholder: false };
         });
       });
+      // 바닥·벽 세트: 4x4 주기 타일 (g 풀, p 길, d 던전 바닥 / w 벽, dw 던전 벽)
+      (man.tilesets || []).forEach(ts => {
+        const k = `tileset_${ts.theme}`; if (!this.textures.exists(k)) return;
+        const t = this.textures.get(k), TW = 64, TH = 32, WH = 40;
+        ['g', 'p', 'd'].forEach((s, r) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) t.add(`${s}_${i}_${j}`, 0, (j * 4 + i) * TW, r * TH, TW, TH); });
+        ['w', 'dw'].forEach((s, r) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) t.add(`${s}_${i}_${j}`, 0, (j * 4 + i) * TW, 3 * TH + r * (TH + WH), TW, TH + WH); });
+      });
+      (man.images || []).forEach(s => { if (this.textures.exists(s.key) && s.scale) this.textures.get(s.key).customData = { scale: s.scale }; });
       aliasMissing(this, [...(man.sheets || []), ...(man.atlases || []).map(a => ({ key: a.key }))]);
-      makeTiles(this); makeProps(this);
+      // 소품 아틀라스 → 소품마다 따로 쓰는 그림(prop_키)으로 잘라 둔다
+      if (man.propAtlas && this.textures.exists('props__atlas')) {
+        const src = this.textures.get('props__atlas').getSourceImage();
+        for (const [k, [x, y, w, h]] of Object.entries(man.propAtlas.frames)) {
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, w, h);
+          const t = this.textures.addCanvas('prop_' + k, c); t.customData = { scale: man.propAtlas.scale };
+        }
+      }
+      makeTiles(this); makeProps(this); makeWallShade(this);
       makeCharacterSheet(this, 'hero_a');
       bus.emit('loading', 1);
       this.scene.start('Title');

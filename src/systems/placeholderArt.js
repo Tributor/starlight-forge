@@ -45,6 +45,21 @@ export function makeTiles(scene) {
   }
 }
 
+// 벽 옆 바닥 그늘: 마름모의 왼쪽 위 변(ao_w), 오른쪽 위 변(ao_n)에서 안쪽으로 옅어진다
+export function makeWallShade(scene) {
+  for (const [k, ex, ey] of [['ao_w', 0, 0], ['ao_n', TILE_W, 0]]) {
+    if (scene.textures.exists(k)) continue;
+    const c = canvas(TILE_W, TILE_H), x = c.getContext('2d');
+    diamond(x, 0, 0, TILE_W, TILE_H); x.clip();
+    // 변의 가운데에서 안쪽 방향으로 그라데이션
+    const mx = (ex + TILE_W / 2) / 2, my = TILE_H / 4, ix = TILE_W / 2, iy = TILE_H / 2;
+    const gr = x.createLinearGradient(mx, my, mx + (ix - mx) * 0.9, my + (iy - my) * 0.9);
+    gr.addColorStop(0, 'rgba(10,8,14,.75)'); gr.addColorStop(1, 'rgba(10,8,14,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, TILE_W, TILE_H);
+    scene.textures.addCanvas(k, c);
+  }
+}
+
 export function makeProps(scene) {
   const tex = scene.textures;
   const P = {
