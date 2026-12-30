@@ -453,10 +453,11 @@ export class LegacyWorld extends Phaser.Scene {
     } else if (this.aura) { this.aura.setVisible(false); this.auraP.forEach(c => c.setVisible(false)); }
   }
 
+  vis(it) { const f = this.get('visIt'); return f && it ? f(it) : it; }
   // 몸통 장비의 생김새(look)로 갑옷을 입은 시트를 고른다
   bodyKey(hk) {
     if (hk !== 'hero_a') return hk;
-    const S = this.get('S'), B = this.get('B'), it = S && S.eq && S.eq.body, b = it && B && B[it.b], look = b && b.look;
+    const S = this.get('S'), B = this.get('B'), it = this.vis(S && S.eq && S.eq.body), b = it && B && B[it.b], look = b && b.look;
     if (!look || !this.textures.exists(`hero_a_${look}_idle`)) return hk;
     const L = this.get('itLook') ? this.get('itLook')(it) : null;
     return (L && this.tintBody(look, L)) || `hero_a_${look}`;
@@ -524,7 +525,7 @@ export class LegacyWorld extends Phaser.Scene {
     g.save(); g.translate(ox, oy); if (flip) g.scale(-1, 1);
     g.drawImage(img, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, -cell * 0.5 * sc, -cell * 0.86 * sc, cell * sc, cell * sc);
     // 투구
-    const B = this.get('B'), it = S.eq && S.eq.head, b = it && B[it.b], HL = this.registry.get('helms'), look = it && (HL && HL[it.b] ? it.b : b && b.art);
+    const B = this.get('B'), it = this.vis(S.eq && S.eq.head), b = it && B[it.b], HL = this.registry.get('helms'), look = it && (HL && HL[it.b] ? it.b : b && b.art);
     const A = this.anchors[hk] || this.anchors.hero_a, L = A && A.idle && A.idle[sd], an = L && (L[fi] || L[0]);
     if (HL && HL[look] && HL[look][sd] && an && this.textures.exists('helms')) {
       const r = HL[look][sd], [hx, hy, fw, fh, hox, hoy, ww] = r, hw = an[2], w = ww * hw, cxh = an[0] + hox * hw + w / 2, top = an[1] + hoy * hw;
@@ -535,7 +536,7 @@ export class LegacyWorld extends Phaser.Scene {
   }
   // 투구: 방향마다 캐릭터가 실제로 쓴 모습에서 오려 낸 그림을, 프레임마다 잰 머리 위치(가운데·정수리·폭)에 맞춰 씌운다
   syncHelm(S, spr, sc, flip, al) {
-    const B = this.get('B'), it = S.eq && S.eq.head, b = it && B[it.b];
+    const B = this.get('B'), it = this.vis(S.eq && S.eq.head), b = it && B[it.b];
     const H = this.registry.get('helms'), look = it && (H && H[it.b] ? it.b : b && b.art);
     if (!H || !H[look] || !this.textures.exists('helms')) { this.helm.setVisible(false); return; }
     const fr = spr.frame.name || 's_0', [d, idx] = fr.split('_'), act = (spr.texture.key.split('_').pop());
