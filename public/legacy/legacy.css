@@ -484,3 +484,4 @@ body.pbusy #diag{display:none!important}
 #mkill.on{animation:mkpop 1.3s ease-out forwards}#mkill.big{font-size:44px;color:#ffd34a}
 @keyframes mkpop{0%{opacity:0;transform:translateX(-50%) scale(2)}12%{opacity:1;transform:translateX(-50%) scale(.95)}20%{transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-18px)}}
 .xpg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.xpg .tog{display:flex;flex-direction:column;align-items:flex-start;padding:6px 8px}.xpg .tog small{font-size:11px;opacity:.8}
+.rec.hof.top{border-color:#e7b84a;box-shadow:0 0 0 2px #f5d77a55 inset}
