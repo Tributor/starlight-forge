@@ -2096,7 +2096,7 @@ function renderLabels(){cx.textAlign='center';cx.lineJoin='round';
 let ZM=1.35;let lo=null,lx=null;
 function render(){ZM=Math.max(1.25,Math.min(2.3,Math.min(W,H)/412*1.35));const BW=Math.ceil(W/ZM),BH=Math.ceil(H/ZM);if(!lo||lo.width!==BW||lo.height!==BH){lo=document.createElement('canvas');lo.width=BW;lo.height=BH;lx=lo.getContext('2d');if(!lx||!lx.arc)lx=null}
  const main=cx;let o;LGV.ZM=ZM;LGV.BW=BW;LGV.BH=BH;
- if(window.PHW&&PHW.ready){cx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);o=renderWorldPH(BW,BH)}
+ if(window.PHW&&PHW.ready&&PHW.alive&&performance.now()-PHW.alive<1500){cx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);o=renderWorldPH(BW,BH)}
  else if(lx&&!ART.ok){cx=lx;cx.setTransform(1,0,0,1,0,0);try{o=renderWorld(BW,BH)}finally{cx=main}cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.drawImage(lo,0,0,BW,BH,0,0,Math.round(BW*ZM*DPR),Math.round(BH*ZM*DPR));cx.imageSmoothingEnabled=true}
  else{cx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);o=renderWorld(BW,BH)}
  cx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);cx.translate(o.ox,o.oy);renderLabels();cx.setTransform(DPR,0,0,DPR,0,0);renderUI(o)}
@@ -2709,5 +2709,7 @@ function renderWorldPH(W,H){const z=ZONES[S.zone];OL=null;
  else{const g=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(40,60,90,0)');g.addColorStop(1,'rgba(40,60,90,.2)');cx.fillStyle=g;cx.fillRect(0,0,W,H);{const l=cx.createLinearGradient(0,0,W,H);l.addColorStop(0,'rgba(255,236,190,.16)');l.addColorStop(.55,'rgba(255,255,255,0)');l.addColorStop(1,'rgba(70,90,160,.14)');cx.fillStyle=l;cx.fillRect(0,0,W,H)}}
  return{ox,oy}}
 /* Phaser 쪽에서 이 게임의 상태를 읽고, 옛 그림 함수로 소품을 구워 쓰게 하는 다리 */
-window.LG={get:k=>{try{return eval(k)}catch(e){return undefined}},setCx:c=>{const o=cx;cx=c;texCache=null;TPAT=null;return o},LGV};
+/* eval 없이 이름표로 읽는다 (휴대폰 앱 화면의 보안 규칙이 eval을 막을 수 있음) */
+const LGR={S:()=>S,P:()=>P,ZONES:()=>ZONES,WMAP:()=>WMAP,WS:()=>WS,CX:()=>CX,CY:()=>CY,paths:()=>paths,sh:()=>sh,circ:()=>circ,groundTex:()=>groundTex,townGround:()=>townGround,drawRoomFloors:()=>drawRoomFloors,VD:()=>VD,nodes:()=>nodes,npcs:()=>npcs,loot:()=>loot,drawDecor:()=>drawDecor,drawNode:()=>drawNode,drawNPC:()=>drawNPC,drawLoot:()=>drawLoot,npcMark:()=>npcMark,PET:()=>PET,drawPet:()=>drawPet,mobs:()=>mobs,drawMob:()=>drawMob,now:()=>now,PX:()=>PX,PY:()=>PY,FLAT:()=>FLAT,sang:()=>sang,wtype:()=>wtype,B:()=>B,ART:()=>ART,TLZ:()=>TLZ,OL:()=>OL,mkItem:()=>mkItem,recompute:()=>recompute,enterZone:()=>enterZone,nearNode:()=>nearNode,nearNpc:()=>nearNpc,NEARDOOR:()=>NEARDOOR,paused:()=>paused,calcStats:()=>calcStats};
+window.LG={get:k=>{const f=LGR[k];if(!f)return undefined;try{return f()}catch(e){return undefined}},setCx:c=>{const o=cx;cx=c;texCache=null;TPAT=null;return o},LGV};
 }

@@ -50,6 +50,9 @@ export class LegacyWorld extends Phaser.Scene {
     this.ents = new Map(); this.bakeQ = 0; this.frame = 0; this.zoneKey = null; this.artVer = '';
     this.mobSpr = new Map(); this.npcSpr = new Map();
     this.player = this.add.sprite(0, 0, 'hero_a_idle', 's_0').setOrigin(0.5, 0.86);
+    this.helm = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 1).setVisible(false);
+    this.anchors = {};
+    for (const k of ['hero_a', 'hero_bow', 'hero_staff']) { const j = this.cache.json.get('anchors_' + k); if (j) this.anchors[k] = j; }
     this.pShadow = this.add.image(0, 0, 'lg_shadow');
     this.prev = { swing: 0, combo: 0 };
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -57,7 +60,7 @@ export class LegacyWorld extends Phaser.Scene {
     this.fitCanvas();
     // 이후로는 기존판 루프가 화면을 그린 직후에 한 걸음씩 돌린다(두 화면이 같은 순간을 그림)
     this.game.loop.stop();
-    window.PHW = { ready: true, step: (ts, dt) => { this.game.step(ts, dt * 1000); } };
+    window.PHW = { ready: true, alive: performance.now(), step: (ts, dt) => { try { this.game.step(ts, dt * 1000); } catch (e) { console.warn('phaser step', e); } } };
     document.body.classList.add('phw');
   }
 
@@ -96,6 +99,7 @@ export class LegacyWorld extends Phaser.Scene {
     this.syncPlayer(P, S);
     this.syncMobs(z);
     this.sweep();
+    window.PHW.alive = performance.now(); // 새 엔진이 끝까지 그렸다는 표시(멈추면 기존판 그리기로 돌아감)
   }
 
   artVersion() {
@@ -335,7 +339,10 @@ export class LegacyWorld extends Phaser.Scene {
     const atk = P.swing > 0 || P.combo || P.rapid || P.charge || P.spin > 0;
     let act = 'idle';
     if (P.dead > 0) act = 'hurt'; else if (atk) act = 'attack'; else if (P.hurt > 0.15) act = 'hurt'; else if (P.moving) act = 'walk';
-    const k = `hero_a_${act}_${sd}`;
+    const wt = this.get('wtype') ? this.get('wtype')() : 'sword';
+    const hk = wt === 'bow' && this.anims.exists(`hero_bow_idle_s`) ? 'hero_bow' : wt === 'staff' && this.anims.exists(`hero_staff_idle_s`) ? 'hero_staff' : 'hero_a';
+    const k = `${hk}_${act}_${sd}`;
+    this.heroKey = hk;
     const spr = this.player;
     const started = P.swing > 0 && (this.prev.swing <= 0 || P.swing > this.prev.swing + 0.01);
     if (this.anims.exists(k)) {
@@ -351,6 +358,32 @@ export class LegacyWorld extends Phaser.Scene {
     if (P.hurt > 0) spr.setTintFill(0xff5060).setAlpha(al * (0.55 + 0.45 * Math.cos(P.hurt * 40))); else spr.clearTint();
     if (P.hurt > 0 && P.hurt < 0.12) spr.clearTint();
     this.pShadow.setPosition(x, y + 1).setScale(0.5, 0.46).setDepth(y - 1);
+    this.syncHelm(S, spr, sc, flip, al);
+  }
+
+  // 투구: 프레임마다 미리 재 둔 머리 위치(정수리·폭)에 맞춰 씌운다. 뒷모습(n, ne)은 뒤쪽 그림.
+  syncHelm(S, spr, sc, flip, al) {
+    const B = this.get('B'), it = S.eq && S.eq.head, b = it && B[it.b];
+    const HGI = { cap: 0, helm: 1, hood: 2, crown: 3 }, HGF = { cap: [1.1, 0.3], helm: [1.14, 0.5], hood: [1.2, 0.82], crown: [0.72, 0.16] };
+    const gi = b ? HGI[b.look] : null;
+    if (gi == null || !this.ensureArt2()) { this.helm.setVisible(false); return; }
+    const fr = spr.frame.name || 's_0', [d, idx] = fr.split('_'), act = (spr.texture.key.split('_').pop());
+    const A = this.anchors[this.heroKey] || this.anchors.hero_a; const L = A && A[act] && A[act][d]; const an = L && L[+idx] || (L && L[0]);
+    if (!an) { this.helm.setVisible(false); return; }
+    const back = d === 'n' || d === 'ne', name = 'hg' + (gi + (back ? 4 : 0));
+    if (!this.textures.get('lg_art2').has(name)) { this.helm.setVisible(false); return; }
+    const [wm, dm] = HGF[b.look], hw = an[2] * sc, cell = 256;
+    const hx = spr.x + (an[0] - cell / 2) * sc * (flip ? -1 : 1), top = spr.y + (an[1] - cell * 0.86) * sc;
+    this.helm.setTexture('lg_art2', name);
+    const w = hw * wm; this.helm.setDisplaySize(w, w * this.helm.frame.height / this.helm.frame.width);
+    this.helm.setFlipX(flip).setPosition(hx, top + hw * dm).setDepth(spr.depth + 0.02).setAlpha(al).setAngle(spr.angle).setVisible(spr.visible);
+  }
+  ensureArt2() {
+    if (this.textures.exists('lg_art2')) return true;
+    const ART = this.get('ART'); if (!ART || !ART.ok || !ART.imgs[2]) return false;
+    const t = this.textures.addImage('lg_art2', ART.imgs[2]);
+    for (const [k, r] of Object.entries(ART.map)) if (/^hg\d$/.test(k) && (r[4] | 0) === 2) t.add(k, 0, r[0], r[1], r[2], r[3]);
+    return true;
   }
 
   // ---------- 몬스터 ----------

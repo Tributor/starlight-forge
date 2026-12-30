@@ -678,5 +678,8 @@
    "theme": "sky",
    "file": "tiles/tiles_sky.png"
   }
+ ],
+ "anchors": [
+  "hero_a"
  ]
 }

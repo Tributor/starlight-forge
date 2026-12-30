@@ -37,6 +37,7 @@ export class BootScene extends Phaser.Scene {
     (man.atlases || []).forEach((a, i) => this.load.image(`${a.key}__atlas${i}`, 'assets/' + a.file));
     (man.tilesets || []).forEach(t => this.load.image(`tileset_${t.theme}`, 'assets/' + t.file));
     if (man.propAtlas) this.load.image('props__atlas', 'assets/' + man.propAtlas.file);
+    (man.anchors || []).forEach(k => this.load.json('anchors_' + k, `assets/anchors_${k}.json`));
     this.load.once('complete', () => {
       (man.sheets || []).forEach(s => { if (this.textures.exists(`${s.key}_${s.action}`)) sliceSheet(this, `${s.key}_${s.action}`, s.cell, s.frames, s.dirs); });
       // 한 파일에 여러 동작을 세로로 쌓은 몬스터 아틀라스
