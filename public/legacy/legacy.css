@@ -473,3 +473,13 @@ body.pbusy #diag{display:none!important}
 .stl dt.sub.mk,.stl dt.sub.mk+dd{color:#a35cf0;font-weight:700}
 .tabs{flex-wrap:wrap;overflow-x:visible}
 .engl{font-size:13px;color:#8a5a20;margin-top:2px}.skp .grid{margin:6px 0}
+
+/* 12/30 타격감: 콤보 숫자와 연속 처치 문구 */
+#combo{position:fixed;right:14px;top:38%;z-index:30;pointer-events:none;text-align:center;font-family:'Do Hyeon',sans-serif;color:#fff;text-shadow:0 2px 0 #4a2a10,0 0 10px rgba(255,180,60,.7);opacity:0;transition:opacity .3s}
+#combo b{display:block;font-size:46px;line-height:1;font-weight:400}#combo span{font-size:16px;letter-spacing:.2em;color:#ffe9b0}
+#combo.on{opacity:1;animation:cbpop .22s ease-out}#combo.out{opacity:0}
+#combo.c1 b{color:#ffe36a}#combo.c2 b{color:#ff9f4a;font-size:54px}#combo.c3 b{color:#ff5fa8;font-size:62px}
+@keyframes cbpop{0%{transform:scale(1.6)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+#mkill{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:31;pointer-events:none;font-family:'Do Hyeon',sans-serif;font-size:34px;color:#fff6c9;text-shadow:0 3px 0 #7a2a10,0 0 16px rgba(255,120,40,.85);opacity:0;white-space:nowrap}
+#mkill.on{animation:mkpop 1.3s ease-out forwards}#mkill.big{font-size:44px;color:#ffd34a}
+@keyframes mkpop{0%{opacity:0;transform:translateX(-50%) scale(2)}12%{opacity:1;transform:translateX(-50%) scale(.95)}20%{transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-18px)}}

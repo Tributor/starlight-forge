@@ -321,10 +321,24 @@ export class LegacyWorld extends Phaser.Scene {
       if (!inV(n.px, n.py, 160) || !(n.left > 0)) continue; // 다 캔 자리는 숨김
       this.ent(n, 'on', () => drawNode(n, z), n.px, n.py, 280, n.py, 0, false);
     }
+    // 12/30 요청: 떨어진 아이템은 튀어 올랐다 떨어지고, 희귀(고급 이상)는 빛기둥이 선다
+    if (!this.pillars) this.pillars = [];
+    let pi = 0;
+    if (!this.textures.exists('lg_pillar')) { const c = document.createElement('canvas'); c.width = 32; c.height = 256; const g2 = c.getContext('2d'), lg = g2.createLinearGradient(0, 0, 0, 256); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.7, 'rgba(255,255,255,.55)'); lg.addColorStop(1, 'rgba(255,255,255,.95)'); const hg2 = g2.createLinearGradient(0, 0, 32, 0); g2.fillStyle = lg; g2.fillRect(0, 0, 32, 256); g2.globalCompositeOperation = 'destination-in'; hg2.addColorStop(0, 'rgba(0,0,0,0)'); hg2.addColorStop(0.5, 'rgba(0,0,0,1)'); hg2.addColorStop(1, 'rgba(0,0,0,0)'); g2.fillStyle = hg2; g2.fillRect(0, 0, 32, 256); this.textures.addCanvas('lg_pillar', c); }
+    const GRc = G('GR'), tnow = G('now');
     for (const L of loot) {
       const px = this.PX(L.x, L.y), py = this.PY(L.x, L.y); if (!inV(px, py, 80)) continue;
       this.ent(L, '', () => drawLoot(L), px, py, 160, py, 6, false);
+      const e = this.ents.get(L), t = L.t || 0;
+      if (e && e.img && t < 0.55) { const k = t / 0.55; e.img.y += -Math.sin(k * Math.PI) * 34 * (1 - k * 0.4); }
+      const it = L.it;
+      if (it && (it.g >= 3 || it.u) && GRc) {
+        let p = this.pillars[pi]; if (!p) { p = this.add.image(0, 0, 'lg_pillar').setOrigin(0.5, 1).setBlendMode(Phaser.BlendModes.ADD); this.pillars.push(p); } pi++;
+        const col = Phaser.Display.Color.HexStringToColor(it.u ? '#ff7ad9' : (GRc[it.g] && GRc[it.g].c) || '#ffd34a').color, grow = Math.min(1, t / 0.5);
+        p.setPosition(px, py + 2).setTint(col).setScale((it.g >= 4 || it.u ? 1.25 : 0.95) * (1 + 0.08 * Math.sin(tnow * 5)), (it.g >= 4 || it.u ? 1.5 : 1.05) * grow).setAlpha(0.75 + 0.2 * Math.sin(tnow * 3)).setDepth(py - 0.5).setVisible(true);
+      }
     }
+    for (let i = pi; i < this.pillars.length; i++) this.pillars[i].setVisible(false);
     for (const n of npcs) {
       if (!inV(n.px, n.py, 120)) continue;
       const key = 'npc_' + n.k;
@@ -668,9 +682,14 @@ export class LegacyWorld extends Phaser.Scene {
       const sc = h / (192 * 0.62);
       const t = G('now') + (m.ph || 0);
       const hop = fly ? m.r * 0.9 + Math.sin(t * 3) * m.r * 0.22 : 0;
-      const da = m.dead ? Math.max(0, m.dt / 0.45) : 1;
-      s.spr.setPosition(x + (m.lunge > 0 ? (flip ? -6 : 6) : 0), y - hop).setScale(sc * (m.dead ? 1 + (1 - da) * 0.3 : 1)).setFlipX(flip).setDepth(y).setAlpha(da);
-      if (m.hit > 0) s.spr.setTintFill(0xffffff); else s.spr.clearTint();
+      const da = m.dead ? Math.max(0, m.dt / 0.6) : 1;
+      // 12/30 요청 타격감: 맞으면 찌그러졌다 펴지고, 쓰러질 때는 맞은 쪽 반대로 튕겨 날아가며 돈다
+      let fx = 0, fy = 0, rot = 0, sx = 1, sy = 1;
+      if (m.sq > 0) { const k = m.sq / 0.14; sx = 1 + 0.18 * k; sy = 1 - 0.14 * k; }
+      if (m.dead && m.fly) { const tt = 1 - da, ca = Math.cos(m.fa || 0), sa = Math.sin(m.fa || 0), dxs = (ca - sa) * IA, dys = (ca + sa) * IB, nl = Math.hypot(dxs, dys) || 1; fx = dxs / nl * 70 * tt; fy = dys / nl * 30 * tt - Math.sin(tt * Math.PI) * 46; rot = (dxs >= 0 ? 1 : -1) * tt * 2.4; sx = sy = 1 - tt * 0.35; }
+      else if (m.dead) { sx = sy = 1 + (1 - da) * 0.3; }
+      s.spr.setPosition(x + fx + (m.lunge > 0 ? (flip ? -6 : 6) : 0), y - hop + fy).setScale(sc * sx * (flip ? 1 : 1), sc * sy).setFlipX(flip).setDepth(y).setAlpha(m.dead ? Math.min(1, da * 1.6) : 1).setRotation(rot);
+      if (m.hit > 0 || (m.dead && da > 0.75)) s.spr.setTintFill(0xffffff); else s.spr.clearTint();
       s.sh.setPosition(x, y + 1).setScale(m.r / 32 * 1.15, m.r / 32 * 0.9).setDepth(y - 1).setAlpha(fly ? 0.6 * da : da);
       bar(m, x, y - hop - h * 0.8);
     }
