@@ -115,7 +115,7 @@ export class LegacyWorld extends Phaser.Scene {
     const ZONES = g('ZONES'), z = ZONES[S.zone], WMAP = g('WMAP');
     const zk = S.zone + ':' + (WMAP ? WMAP.zi + ':' + WMAP.n : 'f') + ':' + g('WS');
     if (zk !== this.zoneKey) this.enterZone(zk, z, WMAP);
-    const av = this.artVersion(); if (av !== this.artVer) { this.artVer = av; this.dropBakes(); }
+    const av = this.artVersion(); if (av !== this.artVer) { this.artVer = av; this.dropBakes(); for (const [k, c] of this.chunks) { c.img?.destroy(); if (this.textures.exists(k)) this.textures.remove(k); } this.chunks.clear(); }
 
     // 카메라: 기존판 캔버스와 같은 원점·배율
     const cam = this.cameras.main, Z = V.ZM * this.dpr, cw = cam.width, ch = cam.height;
@@ -136,7 +136,7 @@ export class LegacyWorld extends Phaser.Scene {
   artVersion() {
     const ART = this.get('ART'), TLZ = this.get('TLZ') || {};
     let n = 0; for (const k in TLZ) if (TLZ[k].ok) n++;
-    return (ART && ART.ok ? 1 : 0) + ':' + n;
+    return (ART && ART.ok ? 1 : 0) + ':' + n + ':' + (window.__townArtV || 0);
   }
 
   enterZone(zk, z, WMAP) {

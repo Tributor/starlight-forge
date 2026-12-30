@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i);
 const SLOTN3=3; /* 공격 버튼 옆 스킬 칸 수 (12월 30일 요청: 3칸) */
 const LGV={ox:0,oy:0,ZM:1,BW:0,BH:0,wx0:0,wx1:0,wy0:0,wy1:0,vx0:0,vx1:0,vy0:0,vy1:0,sx:0,sy:0};
-const LGR={S:()=>S,P:()=>P,ZONES:()=>ZONES,WMAP:()=>WMAP,WS:()=>WS,CX:()=>CX,CY:()=>CY,paths:()=>paths,sh:()=>sh,circ:()=>circ,groundTex:()=>groundTex,townGround:()=>townGround,drawRoomFloors:()=>drawRoomFloors,VD:()=>VD,nodes:()=>nodes,npcs:()=>npcs,loot:()=>loot,drawDecor:()=>drawDecor,drawNode:()=>drawNode,drawNPC:()=>drawNPC,drawLoot:()=>drawLoot,npcMark:()=>npcMark,PET:()=>PET,drawPet:()=>drawPet,mobs:()=>mobs,drawMob:()=>drawMob,now:()=>now,PX:()=>PX,PY:()=>PY,FLAT:()=>FLAT,sang:()=>sang,wtype:()=>wtype,B:()=>B,ART:()=>ART,TLZ:()=>TLZ,OL:()=>OL,mkItem:()=>mkItem,recompute:()=>recompute,enterZone:()=>enterZone,nearNode:()=>nearNode,nearNpc:()=>nearNpc,NEARDOOR:()=>NEARDOOR,paused:()=>paused,calcStats:()=>calcStats};
+const LGR={S:()=>S,P:()=>P,ZONES:()=>ZONES,WMAP:()=>WMAP,WS:()=>WS,CX:()=>CX,CY:()=>CY,paths:()=>paths,sh:()=>sh,circ:()=>circ,groundTex:()=>groundTex,townGround:()=>townGround,drawRoomFloors:()=>drawRoomFloors,VD:()=>VD,nodes:()=>nodes,npcs:()=>npcs,loot:()=>loot,drawDecor:()=>drawDecor,drawNode:()=>drawNode,drawNPC:()=>drawNPC,drawLoot:()=>drawLoot,npcMark:()=>npcMark,PET:()=>PET,drawPet:()=>drawPet,mobs:()=>mobs,drawMob:()=>drawMob,now:()=>now,PX:()=>PX,PY:()=>PY,FLAT:()=>FLAT,sang:()=>sang,wtype:()=>wtype,B:()=>B,ART:()=>ART,TLZ:()=>TLZ,OL:()=>OL,mkItem:()=>mkItem,recompute:()=>recompute,enterZone:()=>enterZone,nearNode:()=>nearNode,nearNpc:()=>nearNpc,NEARDOOR:()=>NEARDOOR,paused:()=>paused,calcStats:()=>calcStats,TOWN:()=>TOWN};
 window.LG={get:k=>{const f=LGR[k];if(!f)return undefined;try{return f()}catch(e){return undefined}},setCx:c=>{const o=cx;cx=c;texCache=null;TPAT=null;return o},LGV};
 /* 화면에 작게 띄우는 문제 표시: 휴대폰에서 무엇이 막혔는지 캡처로 알 수 있게 */
 const DIAG={errs:[],el:null,t:0};
@@ -1734,7 +1734,7 @@ let TPAT=null;
 function cobble(base){const c=document.createElement('canvas');c.width=c.height=120;const g=c.getContext('2d');if(!g||!g.arc)return null;g.fillStyle=sh(base,-.25);g.fillRect(0,0,120,120);const r=seeded(55);
  for(let y=0;y<120;y+=20)for(let x=(y/20%2)*12;x<132;x+=24){const w=19+r()*4,h=15+r()*3;g.fillStyle=sh(base,(r()-.5)*.16);g.beginPath();g.ellipse(x,y+10,w/2,h/2,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(x-3,y+7,w/4,h/5,0,0,7);g.fill()}
  try{return cx.createPattern(c,'repeat')}catch(e){return null}}
-function townGround(z){if(!TOWN||WMAP)return;const T=TOWN;if(!TPAT||TPAT.z!==z||TPAT.ctx!==cx)TPAT={z,ctx:cx,p:cobble(T.th.wall==='wood'?'#b09a7a':T.th.wall==='marble'?'#d8d4cc':T.th.wall==='brick'?'#a8887a':'#b8b4aa')};const pat=TPAT.p||'#b8b4aa';
+function townGround(z){if(!TOWN||WMAP)return;const T=TOWN;if(!TPAT||TPAT.z!==z||TPAT.ctx!==cx)TPAT={z,ctx:cx,p:tPat('cobble')||cobble(T.th.wall==='wood'?'#b09a7a':T.th.wall==='marble'?'#d8d4cc':T.th.wall==='brick'?'#a8887a':'#b8b4aa')};const pat=TPAT.p||'#b8b4aa';
  cx.globalAlpha=.35;circ(CX,CY,T.R-10,sh(z.path,.06));cx.globalAlpha=1;
  cx.lineCap='butt';cx.strokeStyle='rgba(60,50,40,.35)';cx.lineWidth=T.RW+14;cx.beginPath();cx.moveTo(CX-T.R-60,CY);cx.lineTo(CX+T.R+60,CY);cx.moveTo(CX,CY-T.R-60);cx.lineTo(CX,CY+T.R+60);cx.stroke();
  cx.strokeStyle=pat;cx.lineWidth=T.RW;cx.stroke();
@@ -1747,12 +1747,39 @@ function townGround(z){if(!TOWN||WMAP)return;const T=TOWN;if(!TPAT||TPAT.z!==z||
 const WALLC={stone:['#cfc3ae','#a89c88','#e6dccb'],brick:['#9a5a46','#7a4232','#b87a62'],marble:['#ece8f2','#c8c2d4','#ffffff'],wood:['#8a6a48','#6a4e34','#a8865e']};
 function tPoly(pts,c){cx.fillStyle=c;cx.beginPath();pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.fill()}
 function nearFade(px,py,rx){if(window.__LGBAKE)return 1;const ppx=PX(P.x,P.y),ppy=PY(P.x,P.y);return Math.abs(ppx-px)<rx&&ppy<py&&py-ppy<150?.42:1}
+/* 마을 성벽·탑·광장 고화질 그림 (12월 30일 요청: 마을 퀄리티) — legacy/town/* */
+const TTX={};window.__townArtV=0;
+['wall_stone','wall_brick','wall_marble','wall_wood','cobble','tower_stone','tower_brick','tower_marble','tower_wood'].forEach(k=>{const im=new Image();im.onload=()=>{TTX[k]=im;TPAT=null;window.__townArtV++};im.src='./legacy/town/'+k+(k.startsWith('tower')?'.png':'.jpg')});
+const TPATC=new WeakMap();
+function tPat(k){const im=TTX[k];if(!im)return null;let m=TPATC.get(cx);if(!m){m={};TPATC.set(cx,m)}if(m[k]&&m[k].im===im)return m[k].p;let p=null;try{p=cx.createPattern(im,'repeat')}catch(e){}if(p&&k==='cobble'&&p.setTransform&&typeof DOMMatrix!=='undefined')try{p.setTransform(new DOMMatrix().scale(.55))}catch(e){}m[k]={im,p};return p}
+/* 텍스처를 벽면 사다리꼴에 정확히 입힌다: a→b 바닥선, 높이 H, 텍스처 세로가 벽 높이에 맞게 */
+function texFace(k,a,b,H,shade,u0){const im=TTX[k],p=tPat(k);if(!im||!p)return false;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,s=H/im.height;
+ cx.save();cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.lineTo(b[0],b[1]-H);cx.lineTo(a[0],a[1]-H);cx.closePath();cx.clip();
+ cx.transform(dx/L*s,dy/L*s,0,s,a[0],a[1]-H);cx.fillStyle=p;cx.translate(-(u0||0)/s,0);cx.fillRect((u0||0)/s-2,0,L/s+4,im.height);cx.restore();
+ if(shade){cx.save();cx.fillStyle=shade;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.lineTo(b[0],b[1]-H);cx.lineTo(a[0],a[1]-H);cx.closePath();cx.fill();cx.restore()}
+ return true}
 const TDRAW={
  twall(d){const T=TOWN;if(!T)return;const st=T.th.wall,C=WALLC[st]||WALLC.stone;const H=st==='wood'?62:56;
   const ix=(CX-d.x),iy=(CY-d.y),il=Math.hypot(ix,iy)||1,tx=ix/il*18,ty=iy/il*18;
   const a=[PX(d.x1,d.y1),PY(d.x1,d.y1)],b=[PX(d.x2,d.y2),PY(d.x2,d.y2)],a2=[PX(d.x1+tx,d.y1+ty),PY(d.x1+tx,d.y1+ty)],b2=[PX(d.x2+tx,d.y2+ty),PY(d.x2+tx,d.y2+ty)];
   cx.save();cx.globalAlpha=nearFade(d.px,d.py,70);
   const front=(a[1]+b[1])>(a2[1]+b2[1]),fa=front?a:a2,fb=front?b:b2,ba=front?a2:a,bb=front?b2:b;
+  if(TTX['wall_'+st]){const WH=st==='wood'?76:80,k='wall_'+st,u0=(d.k||0)*Math.hypot(fb[0]-fa[0],fb[1]-fa[1]);
+   // 뒷면·윗면·앞면 순서로: 앞면만 그림, 나머지는 어둡게
+   texFace(k,ba,bb,WH,'rgba(20,14,8,.45)',u0);
+   const top=[[fa[0],fa[1]-WH],[fb[0],fb[1]-WH],[bb[0],bb[1]-WH],[ba[0],ba[1]-WH]];
+   if(st!=='wood'){cx.save();cx.beginPath();top.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.clip();cx.fillStyle=tPat(k)||C[2];cx.fill();cx.fillStyle='rgba(40,28,16,.22)';cx.fill();cx.restore()}
+   texFace(k,fa,fb,WH,null,u0);
+   // 아래쪽 그늘·위쪽 빛 테두리
+   cx.save();const g0=cx.createLinearGradient(0,(fa[1]+fb[1])/2-WH,0,(fa[1]+fb[1])/2);g0.addColorStop(0,'rgba(255,245,220,.10)');g0.addColorStop(.8,'rgba(0,0,0,0)');g0.addColorStop(1,'rgba(30,20,10,.28)');cx.fillStyle=g0;cx.beginPath();cx.moveTo(fa[0],fa[1]);cx.lineTo(fb[0],fb[1]);cx.lineTo(fb[0],fb[1]-WH);cx.lineTo(fa[0],fa[1]-WH);cx.closePath();cx.fill();cx.restore();
+   if(st==='wood'){// 통나무 끝을 뾰족하게
+    const n=Math.max(3,Math.round(Math.hypot(fb[0]-fa[0],fb[1]-fa[1])/13));for(let q=0;q<n;q++){const t=(q+.5)/n,x=fa[0]+(fb[0]-fa[0])*t,y=fa[1]+(fb[1]-fa[1])*t-WH;tPoly([[x-6,y+1],[x,y-11],[x+6,y+1]],q%2?'#8a6a48':'#9c7a52');cx.strokeStyle='rgba(40,25,12,.6)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x-6,y+1);cx.lineTo(x,y-11);cx.lineTo(x+6,y+1);cx.stroke()}}
+   else{// 톱니 모양 성가퀴: 벽과 같은 돌 그림
+    const n=Math.max(2,Math.round(Math.hypot(fb[0]-fa[0],fb[1]-fa[1])/34)),mh=13,bx=(bb[0]-fb[0])*.55,by=(bb[1]-fb[1])*.55;
+    for(let q=0;q<n;q++){const t1=(q+.18)/n,t2=(q+.72)/n,p1=[fa[0]+(fb[0]-fa[0])*t1,fa[1]+(fb[1]-fa[1])*t1-WH],p2=[fa[0]+(fb[0]-fa[0])*t2,fa[1]+(fb[1]-fa[1])*t2-WH];
+     texFace(k,p1,p2,mh,null,u0+q*40);cx.save();cx.beginPath();cx.moveTo(p1[0],p1[1]-mh);cx.lineTo(p2[0],p2[1]-mh);cx.lineTo(p2[0]+bx,p2[1]-mh+by);cx.lineTo(p1[0]+bx,p1[1]-mh+by);cx.closePath();cx.fillStyle=tPat(k)||C[2];cx.fill();cx.fillStyle='rgba(40,28,16,.10)';cx.fill();cx.restore();
+     cx.strokeStyle='rgba(30,20,10,.45)';cx.lineWidth=1;cx.beginPath();cx.moveTo(p1[0],p1[1]);cx.lineTo(p1[0],p1[1]-mh);cx.lineTo(p2[0],p2[1]-mh);cx.lineTo(p2[0],p2[1]);cx.stroke()}}
+   cx.strokeStyle='rgba(30,20,10,.5)';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(fa[0],fa[1]);cx.lineTo(fb[0],fb[1]);cx.stroke();cx.restore();return}
   if(st==='wood'){for(let q=0;q<=4;q++){const t=q/4,x=fa[0]+(fb[0]-fa[0])*t,y=fa[1]+(fb[1]-fa[1])*t;OL='#3a2a1c';rr(x-6,y-H,12,H,4,q%2?C[0]:C[2]);OL=null;tPoly([[x-6,y-H+2],[x,y-H-12],[x+6,y-H+2]],C[1])}cx.restore();return}
   tPoly([ba,bb,[bb[0],bb[1]-H],[ba[0],ba[1]-H]],C[1]);
   tPoly([fa,fb,[fb[0],fb[1]-H],[fa[0],fa[1]-H]],C[0]);
@@ -1761,6 +1788,7 @@ const TDRAW={
   for(let q=0;q<3;q++){const t=(q+.25)/3,t2=(q+.65)/3,p1=[fa[0]+(fb[0]-fa[0])*t,fa[1]+(fb[1]-fa[1])*t-H],p2=[fa[0]+(fb[0]-fa[0])*t2,fa[1]+(fb[1]-fa[1])*t2-H];tPoly([p1,p2,[p2[0],p2[1]-10],[p1[0],p1[1]-10]],C[0]);tPoly([[p1[0],p1[1]-10],[p2[0],p2[1]-10],[p2[0]+(bb[0]-fb[0])*.6,p2[1]-10+(bb[1]-fb[1])*.6],[p1[0]+(bb[0]-fb[0])*.6,p1[1]-10+(bb[1]-fb[1])*.6]],C[2])}
   cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(fa[0],fa[1]);cx.lineTo(fb[0],fb[1]);cx.lineTo(fb[0],fb[1]-H);cx.lineTo(fa[0],fa[1]-H);cx.closePath();cx.stroke();cx.restore()},
  ttower(d){const T=TOWN;if(!T)return;const st=T.th.wall,C=WALLC[st]||WALLC.stone,s=d.s||1,x=d.px,y=d.py,rw=30*s,H=(st==='wood'?92:104)*s;cx.save();cx.globalAlpha=nearFade(x,y,60);shadow(x,y+3,rw*1.3,rw*.5);
+  {const im=TTX['tower_'+st];if(im){const w=rw*2*(st==='wood'?1.9:1.55),h=w*im.height/im.width;cx.drawImage(im,x-w/2,y-h*.93,w,h);cx.restore();return}}
   const gr=cx.createLinearGradient(x-rw,0,x+rw,0);gr.addColorStop(0,C[1]);gr.addColorStop(.45,C[2]);gr.addColorStop(1,C[1]);cx.fillStyle=gr;cx.beginPath();cx.moveTo(x-rw,y-H);cx.lineTo(x-rw,y);cx.ellipse(x,y,rw,rw*.42,0,Math.PI,0,true);cx.lineTo(x+rw,y-H);cx.closePath();cx.fill();
   cx.strokeStyle='rgba(0,0,0,.18)';cx.lineWidth=1;for(let q=1;q<5;q++){cx.beginPath();cx.ellipse(x,y-H*q/5,rw,rw*.42,0,0,Math.PI);cx.stroke()}
   ell(x,y-H,rw+4,(rw+4)*.42,C[2]);for(let q=0;q<6;q++){const a=q*Math.PI/3+.3,bx=x+Math.cos(a)*rw,by=y-H+Math.sin(a)*rw*.42;if(Math.sin(a)>-.2)rr(bx-5,by-11,10,11,1,C[0])}
@@ -1772,7 +1800,26 @@ const TDRAW={
   const pr=(x,y,h)=>[PX(x,y),PY(x,y)-h];cx.save();cx.globalAlpha=nearFade(d.px,d.py,110)<1?.55:1;
   const f0=[pr(A[0][0]+nx2,A[0][1]+ny2,Hb),pr(A[1][0]+nx2,A[1][1]+ny2,Hb)],b0=[pr(A[0][0]-nx2,A[0][1]-ny2,Hb),pr(A[1][0]-nx2,A[1][1]-ny2,Hb)];const up=([x,y])=>[x,y-(Ht-Hb)];
   const front=(f0[0][1]+f0[1][1])>(b0[0][1]+b0[1][1]),F=front?f0:b0,Bk=front?b0:f0;
-  tPoly([F[0],F[1],up(F[1]),up(F[0])],wood?'#7a5a3a':C[0]);tPoly([up(F[0]),up(F[1]),up(Bk[1]),up(Bk[0])],wood?'#9a7650':C[2]);tPoly([F[0],F[1],Bk[1],Bk[0]],'rgba(0,0,0,.25)');
+  if(TTX['wall_'+T.th.wall]){const k='wall_'+T.th.wall,im=TTX[k],pt=tPat(k),G0=[F[0][0],F[0][1]+Hb],G1=[F[1][0],F[1][1]+Hb],dx=G1[0]-G0[0],dy=G1[1]-G0[1],L=Math.hypot(dx,dy)||1,HH=124,s=80/im.height,w=L*.5,u1=(L-w)/2,u2=u1+w,hA=58,cu=L/2;
+   cx.save();cx.transform(dx/L,dy/L,0,1,G0[0],G0[1]);
+   const arc=()=>{cx.moveTo(u1,0);cx.lineTo(u1,-hA);cx.arc(cu,-hA,w/2,Math.PI,0,false);cx.lineTo(u2,0);cx.closePath()};
+   // 문 안쪽 어둠 + 반쯤 올린 쇠창살
+   cx.beginPath();arc();const gi=cx.createLinearGradient(0,-hA-w/2,0,0);gi.addColorStop(0,'rgba(18,12,8,.92)');gi.addColorStop(1,'rgba(58,44,32,.72)');cx.fillStyle=gi;cx.fill();
+   cx.save();cx.beginPath();arc();cx.clip();cx.strokeStyle='#2a2a30';cx.lineWidth=2.4;for(let u=u1+6;u<u2;u+=9){cx.beginPath();cx.moveTo(u,-hA-w/2);cx.lineTo(u,-hA+6);cx.stroke()}for(let v=-hA-w/2+6;v<-hA+6;v+=10){cx.beginPath();cx.moveTo(u1,v);cx.lineTo(u2,v);cx.stroke()}cx.restore();
+   // 벽면(문 구멍만 빼고)
+   cx.save();cx.beginPath();cx.rect(0,-HH,L,HH);arc();cx.clip('evenodd');cx.scale(s,s);cx.fillStyle=pt;cx.fillRect(-4,-HH/s-4,L/s+8,HH/s+8);cx.restore();
+   const gs=cx.createLinearGradient(0,-HH,0,0);gs.addColorStop(0,'rgba(255,245,220,.10)');gs.addColorStop(1,'rgba(30,20,10,.25)');cx.save();cx.beginPath();cx.rect(0,-HH,L,HH);arc();cx.clip('evenodd');cx.fillStyle=gs;cx.fillRect(0,-HH,L,HH);cx.restore();
+   // 아치 돌테두리와 머릿돌
+   cx.beginPath();cx.arc(cu,-hA,w/2+5,Math.PI,0,false);cx.strokeStyle='rgba(40,28,16,.75)';cx.lineWidth=12;cx.stroke();cx.strokeStyle='#d9c9a3';cx.lineWidth=9;cx.stroke();
+   cx.strokeStyle='rgba(60,44,28,.7)';cx.lineWidth=1.2;for(let q=0;q<=8;q++){const an=Math.PI+q*Math.PI/8;cx.beginPath();cx.moveTo(cu+Math.cos(an)*(w/2+.5),-hA+Math.sin(an)*(w/2+.5));cx.lineTo(cu+Math.cos(an)*(w/2+9.5),-hA+Math.sin(an)*(w/2+9.5));cx.stroke()}
+   cx.fillStyle='#e6d8b4';cx.strokeStyle='rgba(50,36,20,.8)';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(cu-7,-hA-w/2-12);cx.lineTo(cu+7,-hA-w/2-12);cx.lineTo(cu+5,-hA-w/2+1);cx.lineTo(cu-5,-hA-w/2+1);cx.closePath();cx.fill();cx.stroke();
+   // 꼭대기 성가퀴
+   const n=Math.max(3,Math.round(L/26));for(let q=0;q<n;q++){const a0=(q+.15)/n*L,a1=(q+.7)/n*L;cx.save();cx.beginPath();cx.rect(a0,-HH-14,a1-a0,14);cx.clip();cx.scale(s,s);cx.fillStyle=pt;cx.fillRect(a0/s-2,(-HH-16)/s,(a1-a0)/s+4,18/s);cx.restore();cx.strokeStyle='rgba(30,20,10,.5)';cx.lineWidth=1;cx.strokeRect(a0,-HH-14,a1-a0,14)}
+   cx.strokeStyle='rgba(30,20,10,.55)';cx.lineWidth=1.4;cx.strokeRect(0,-HH,L,HH);
+   // 깃발 두 개
+   for(const uu of[L*.12,L*.88]){cx.fillStyle='#4a3a2a';cx.fillRect(uu-1,-HH-44,2,30);cx.fillStyle=T.th.roof||'#3a5a9a';cx.beginPath();cx.moveTo(uu+1,-HH-44);cx.lineTo(uu+16,-HH-39);cx.lineTo(uu+1,-HH-32);cx.closePath();cx.fill()}
+   cx.restore();cx.restore();return}
+  if(!texFace('wall_'+T.th.wall,F[0],F[1],Ht-Hb,null,0))tPoly([F[0],F[1],up(F[1]),up(F[0])],wood?'#7a5a3a':C[0]);else{cx.fillStyle='rgba(255,240,210,.08)';}tPoly([up(F[0]),up(F[1]),up(Bk[1]),up(Bk[0])],wood?'#9a7650':C[2]);tPoly([F[0],F[1],Bk[1],Bk[0]],'rgba(0,0,0,.25)');
   cx.strokeStyle='rgba(0,0,0,.4)';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(F[0][0],F[0][1]);cx.lineTo(F[1][0],F[1][1]);cx.lineTo(up(F[1])[0],up(F[1])[1]);cx.lineTo(up(F[0])[0],up(F[0])[1]);cx.closePath();cx.stroke();
   if(!wood){cx.strokeStyle='rgba(0,0,0,.16)';cx.lineWidth=1;for(let q=1;q<6;q++){const t=q/6,x=F[0][0]+(F[1][0]-F[0][0])*t,y=F[0][1]+(F[1][1]-F[0][1])*t;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y-(Ht-Hb));cx.stroke()}}
   const U=[up(F[0]),up(F[1]),up(Bk[1]),up(Bk[0])];if(!wood)for(let q=0;q<4;q++){const t=(q+.2)/4,t2=(q+.6)/4,L=(P0,P1,t)=>[P0[0]+(P1[0]-P0[0])*t,P0[1]+(P1[1]-P0[1])*t];const p1=L(U[0],U[1],t),p2=L(U[0],U[1],t2),p3=L(U[3],U[2],t2),p4=L(U[3],U[2],t);tPoly([p1,p2,[p2[0],p2[1]-9],[p1[0],p1[1]-9]],C[0]);tPoly([[p1[0],p1[1]-9],[p2[0],p2[1]-9],[p3[0],p3[1]-9],[p4[0],p4[1]-9]],C[2])}
