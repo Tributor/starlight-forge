@@ -9,6 +9,7 @@ import MANIFEST from '../../public/assets/manifest.json';
 import ANCHORS_HERO_A from '../../public/assets/anchors_hero_a.json';
 import ANCHORS_HERO_BOW from '../../public/assets/anchors_hero_bow.json';
 import ANCHORS_HERO_STAFF from '../../public/assets/anchors_hero_staff.json';
+import HELMS from '../../public/assets/helms.json';
 const ANCHORS = { hero_a: ANCHORS_HERO_A, hero_bow: ANCHORS_HERO_BOW, hero_staff: ANCHORS_HERO_STAFF };
 
 // 진짜 그림이 있는 캐릭터의 빠진 동작은 자동 그림 대신 비슷한 동작으로 채운다
@@ -40,12 +41,15 @@ export class BootScene extends Phaser.Scene {
     const man = this.cache.json.get('manifest') || { sheets: [], images: [] };
     this.manifest = man;
     (man.sheets || []).forEach(s => this.load.image(`${s.key}_${s.action}`, 'assets/' + s.file));
+    this.load.image('helms', 'assets/sprites/helms.png');
     (man.images || []).forEach(s => this.load.image(s.key, 'assets/' + s.file));
     (man.atlases || []).forEach((a, i) => this.load.image(`${a.key}__atlas${i}`, 'assets/' + a.file));
     (man.tilesets || []).forEach(t => this.load.image(`tileset_${t.theme}`, 'assets/' + t.file));
     if (man.propAtlas) this.load.image('props__atlas', 'assets/' + man.propAtlas.file);
     this.load.once('complete', () => {
       (man.sheets || []).forEach(s => { if (this.textures.exists(`${s.key}_${s.action}`)) sliceSheet(this, `${s.key}_${s.action}`, s.cell, s.frames, s.dirs); });
+      // 방향마다 실제로 쓴 모습에서 오려 낸 모자·투구
+      if (this.textures.exists('helms')) { const ht = this.textures.get('helms'); for (const [l, o] of Object.entries(HELMS)) for (const [d, r] of Object.entries(o)) ht.add(`${l}_${d}`, 0, r[0], r[1], r[2], r[3]); this.registry.set('helms', HELMS); }
       // 한 파일에 여러 동작을 세로로 쌓은 몬스터 아틀라스
       (man.atlases || []).forEach((a, i) => {
         if (!this.textures.exists(`${a.key}__atlas${i}`)) return;

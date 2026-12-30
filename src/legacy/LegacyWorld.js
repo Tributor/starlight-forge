@@ -264,8 +264,8 @@ export class LegacyWorld extends Phaser.Scene {
       this.ent(d, sig, () => drawDecor(d, z), d.px, d.py, big ? 640 : 320, flat ? -1e5 + d.py : d.py, live, d.t === 'twall' || d.t === 'ttower' || d.t === 'tgate' || d.t === 'house' || d.t === 'shop');
     }
     for (const n of nodes) {
-      if (!inV(n.px, n.py, 160)) continue;
-      this.ent(n, n.left > 0 ? 'on' : 'off', () => drawNode(n, z), n.px, n.py, 280, n.py, 0, false);
+      if (!inV(n.px, n.py, 160) || !(n.left > 0)) continue; // 다 캔 자리는 숨김
+      this.ent(n, 'on', () => drawNode(n, z), n.px, n.py, 280, n.py, 0, false);
     }
     for (const L of loot) {
       const px = this.PX(L.x, L.y), py = this.PY(L.x, L.y); if (!inV(px, py, 80)) continue;
@@ -392,22 +392,22 @@ export class LegacyWorld extends Phaser.Scene {
     this.syncHelm(S, spr, sc, flip, al);
   }
 
-  // 투구: 프레임마다 미리 재 둔 머리 위치(정수리·폭)에 맞춰 씌운다. 뒷모습(n, ne)은 뒤쪽 그림.
+  // 투구: 방향마다 캐릭터가 실제로 쓴 모습에서 오려 낸 그림을, 프레임마다 잰 머리 위치(가운데·정수리·폭)에 맞춰 씌운다
   syncHelm(S, spr, sc, flip, al) {
     const B = this.get('B'), it = S.eq && S.eq.head, b = it && B[it.b];
-    const HGI = { cap: 0, helm: 1, hood: 2, crown: 3 }, HGF = { cap: [1.1, 0.3], helm: [1.14, 0.5], hood: [1.2, 0.82], crown: [0.72, 0.16] };
-    const gi = b ? HGI[b.look] : null;
-    if (gi == null || !this.ensureArt2()) { this.helm.setVisible(false); return; }
+    const H = this.registry.get('helms'), look = b && b.look;
+    if (!H || !H[look] || !this.textures.exists('helms')) { this.helm.setVisible(false); return; }
     const fr = spr.frame.name || 's_0', [d, idx] = fr.split('_'), act = (spr.texture.key.split('_').pop());
-    const A = this.anchors[this.heroKey] || this.anchors.hero_a; const L = A && A[act] && A[act][d]; const an = L && L[+idx] || (L && L[0]);
-    if (!an) { this.helm.setVisible(false); return; }
-    const back = d === 'n' || d === 'ne', name = 'hg' + (gi + (back ? 4 : 0));
-    if (!this.textures.get('lg_art2').has(name)) { this.helm.setVisible(false); return; }
-    const [wm, dm] = HGF[b.look], hw = an[2] * sc, cell = 256;
-    const hx = spr.x + (an[0] - cell / 2) * sc * (flip ? -1 : 1), top = spr.y + (an[1] - cell * 0.86) * sc;
-    this.helm.setTexture('lg_art2', name);
-    const w = hw * wm; this.helm.setDisplaySize(w, w * this.helm.frame.height / this.helm.frame.width);
-    this.helm.setFlipX(flip).setPosition(hx, top + hw * dm).setDepth(spr.depth + 0.02).setAlpha(al).setAngle(spr.angle).setVisible(spr.visible);
+    const A = this.anchors[this.heroKey] || this.anchors.hero_a; const L = A && A[act] && A[act][d]; const an = L && (L[+idx] || L[0]);
+    const r = H[look][d];
+    if (!an || !r) { this.helm.setVisible(false); return; }
+    const [, , fw, fh, ox, oy, ww] = r, hw = an[2], cell = 256;
+    const w = ww * hw, cxh = an[0] + ox * hw + w / 2, top = an[1] + oy * hw;
+    this.helm.setTexture('helms', `${look}_${d}`).setOrigin(0.5, 0);
+    this.helm.setDisplaySize(w * sc, w * sc * fh / fw);
+    this.helm.setFlipX(flip).setPosition(spr.x + (cxh - cell / 2) * sc * (flip ? -1 : 1), spr.y + (top - cell * 0.86) * sc)
+      .setDepth(spr.depth + 0.02).setAlpha(al).setAngle(spr.angle).setVisible(spr.visible);
+    if (spr.isTinted && spr.tintFill) this.helm.setTintFill(0xff5060); else this.helm.clearTint();
   }
   ensureArt2() {
     if (this.textures.exists('lg_art2')) return true;
@@ -421,11 +421,23 @@ export class LegacyWorld extends Phaser.Scene {
   syncMobs(z) {
     const G = this.get, mobs = G('mobs') || [], V = this.view, P = G('P');
     const drawMob = G('drawMob');
+    // 몬스터 머리 위 체력바(맞았거나 싸우는 중이거나 보스일 때)
+    if (!this.hpG) this.hpG = this.add.graphics().setDepth(9e6);
+    const hg = this.hpG; hg.clear();
+    const bar = (m, x, top) => {
+      if (m.dead || !(m.mhp > 0)) return;
+      const f = Math.max(0, Math.min(1, m.hp / m.mhp));
+      if (!m.boss && f >= 1 && !(m.aggro > 0) && !(m.hit > 0)) return;
+      const w = m.boss ? 96 : Math.max(36, Math.min(70, m.r * 1.7)), h = m.boss ? 8 : 6, bx = x - w / 2, by = top - h - 4;
+      hg.fillStyle(0x1a1010, 0.8).fillRoundedRect(bx - 1.5, by - 1.5, w + 3, h + 3, 3);
+      hg.fillStyle(m.boss ? 0xb02a5a : f > 0.5 ? 0xe2463a : f > 0.25 ? 0xf08a2a : 0xf2c12e, 1).fillRoundedRect(bx, by, Math.max(0.01, w * f), h, 2);
+      hg.fillStyle(0xffffff, 0.22).fillRect(bx + 1, by + 1, Math.max(0, w * f - 2), h * 0.35);
+    };
     for (const m of mobs) {
       const x = this.PX(m.x, m.y), y = this.PY(m.x, m.y);
       if (x < V.vx0 - 100 || x > V.vx1 + 100 || y < V.vy0 - 100 || y > V.vy1 + 160) continue;
       const base = (m.d && (m.d.art || m.t)) || m.t, key = 'mob_' + (m.boss && base === 'moss' ? 'moss' : base);
-      if (!this.mobKeys.has(key)) { this.ent(m, '', () => drawMob(m), x, y, 260, y, 1, false, true); continue; }
+      if (!this.mobKeys.has(key)) { this.ent(m, '', () => drawMob(m), x, y, 260, y, 1, false, true); bar(m, x, y - m.r * 2.9); continue; }
       let s = this.mobSpr.get(m);
       if (!s) {
         s = { spr: this.add.sprite(0, 0, key + '_idle', 's_0').setOrigin(0.5, 0.82), sh: this.add.image(0, 0, 'lg_shadow'), lx: m.x, ly: m.y, dir: 's', fx: null };
@@ -454,6 +466,7 @@ export class LegacyWorld extends Phaser.Scene {
       s.spr.setPosition(x + (m.lunge > 0 ? (flip ? -6 : 6) : 0), y - hop).setScale(sc * (m.dead ? 1 + (1 - da) * 0.3 : 1)).setFlipX(flip).setDepth(y).setAlpha(da);
       if (m.hit > 0) s.spr.setTintFill(0xffffff); else s.spr.clearTint();
       s.sh.setPosition(x, y + 1).setScale(m.r / 32 * 1.15, m.r / 32 * 0.9).setDepth(y - 1).setAlpha(fly ? 0.6 * da : da);
+      bar(m, x, y - hop - h * 0.8);
     }
   }
 }
