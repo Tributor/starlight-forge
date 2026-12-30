@@ -1,7 +1,7 @@
 // 배경음: 기존판과 같은 4곡을 구역에 맞춰 틀고, 바꿀 때는 천천히 줄였다 키운다.
 import { store } from '../core/store.js';
 
-const SRC = ['assets/music/bgm0.m4a', 'assets/music/bgm1.m4a', 'assets/music/bgm2.m4a', 'assets/music/bgm3.m4a'];
+const SRC = ['assets/music/bgm0.mp3', 'assets/music/bgm1.mp3', 'assets/music/bgm2.mp3', 'assets/music/bgm3.mp3'];
 const VOL = 0.42; // 기존판에서 기본 음량을 30% 줄인 값에 맞춤
 let el = null, cur = -1, want = -1, fade = null, blocked = false;
 
