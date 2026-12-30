@@ -1,10 +1,436 @@
 {
-  "note": "그림 시트 목록. cell=칸 크기, frames=열 수, 행은 s se e ne n. alias 는 없는 동작을 다른 동작 그림으로 대신한다.",
-  "sheets": [
-    { "key": "hero_a", "action": "idle", "file": "sprites/hero_a_idle.png", "cell": 256, "frames": 8 },
-    { "key": "hero_a", "action": "walk", "file": "sprites/hero_a_walk.png", "cell": 256, "frames": 10 },
-    { "key": "hero_a", "action": "attack", "file": "sprites/hero_a_attack.png", "cell": 256, "frames": 10 },
-    { "key": "hero_a", "action": "hurt", "file": "sprites/hero_a_hurt.png", "cell": 256, "frames": 4 }
-  ],
-  "images": []
+ "note": "그림 시트 목록. sheets 는 동작 하나짜리 시트, atlases 는 한 파일에 여러 동작을 세로로 쌓은 몬스터 그림(행 s se e ne n). 없는 동작은 다른 동작 그림으로 대신한다.",
+ "sheets": [
+  {
+   "key": "hero_a",
+   "action": "idle",
+   "file": "sprites/hero_a_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a",
+   "action": "walk",
+   "file": "sprites/hero_a_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a",
+   "action": "attack",
+   "file": "sprites/hero_a_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a",
+   "action": "hurt",
+   "file": "sprites/hero_a_hurt.png",
+   "cell": 256,
+   "frames": 4
+  }
+ ],
+ "images": [],
+ "atlases": [
+  {
+   "key": "mob_moss",
+   "file": "sprites/mob_moss.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_bunny",
+   "file": "sprites/mob_bunny.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_shroom",
+   "file": "sprites/mob_shroom.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_bat",
+   "file": "sprites/mob_bat.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_wisp",
+   "file": "sprites/mob_wisp.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_fox",
+   "file": "sprites/mob_fox.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_wraith",
+   "file": "sprites/mob_wraith.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_lantern",
+   "file": "sprites/mob_lantern.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_snowpup",
+   "file": "sprites/mob_snowpup.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_frostslime",
+   "file": "sprites/mob_frostslime.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    },
+    {
+     "action": "attack",
+     "row0": 10,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_frog",
+   "file": "sprites/mob_frog_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ]
+  },
+  {
+   "key": "mob_frog",
+   "file": "sprites/mob_frog_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_frog",
+   "file": "sprites/mob_frog_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_spider",
+   "file": "sprites/mob_spider_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ]
+  },
+  {
+   "key": "mob_spider",
+   "file": "sprites/mob_spider_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_spider",
+   "file": "sprites/mob_spider_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_drake",
+   "file": "sprites/mob_drake_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ]
+  },
+  {
+   "key": "mob_drake",
+   "file": "sprites/mob_drake_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_drake",
+   "file": "sprites/mob_drake_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_golem",
+   "file": "sprites/mob_golem_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ]
+  },
+  {
+   "key": "mob_golem",
+   "file": "sprites/mob_golem_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_golem",
+   "file": "sprites/mob_golem_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_icegolem",
+   "file": "sprites/mob_icegolem_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ]
+  },
+  {
+   "key": "mob_icegolem",
+   "file": "sprites/mob_icegolem_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_icegolem",
+   "file": "sprites/mob_icegolem_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ]
+  }
+ ]
 }

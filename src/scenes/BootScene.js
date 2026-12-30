@@ -34,13 +34,13 @@ export class BootScene extends Phaser.Scene {
     this.manifest = man;
     (man.sheets || []).forEach(s => this.load.image(`${s.key}_${s.action}`, 'assets/' + s.file));
     (man.images || []).forEach(s => this.load.image(s.key, 'assets/' + s.file));
-    (man.atlases || []).forEach(a => this.load.image(`${a.key}__atlas`, 'assets/' + a.file));
+    (man.atlases || []).forEach((a, i) => this.load.image(`${a.key}__atlas${i}`, 'assets/' + a.file));
     this.load.once('complete', () => {
       (man.sheets || []).forEach(s => { if (this.textures.exists(`${s.key}_${s.action}`)) sliceSheet(this, `${s.key}_${s.action}`, s.cell, s.frames, s.dirs); });
       // 한 파일에 여러 동작을 세로로 쌓은 몬스터 아틀라스
-      (man.atlases || []).forEach(a => {
-        if (!this.textures.exists(`${a.key}__atlas`)) return;
-        const img = this.textures.get(`${a.key}__atlas`).getSourceImage();
+      (man.atlases || []).forEach((a, i) => {
+        if (!this.textures.exists(`${a.key}__atlas${i}`)) return;
+        const img = this.textures.get(`${a.key}__atlas${i}`).getSourceImage();
         a.actions.forEach(act => {
           const t = this.textures.addImage(`${a.key}_${act.action}`, img);
           SPRITE.dirs.forEach((d, r) => { for (let i = 0; i < act.frames; i++) t.add(`${d}_${i}`, 0, i * a.cell, (act.row0 + r) * a.cell, a.cell, a.cell); });
