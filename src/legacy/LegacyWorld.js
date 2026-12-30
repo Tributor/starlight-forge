@@ -447,9 +447,9 @@ export class LegacyWorld extends Phaser.Scene {
     const wi = S.eq && S.eq.weapon;
     if (wi && wi.aw) {
       if (!this.aura) { if (!this.textures.exists('lg_glow')) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), rg = g.createRadialGradient(64, 64, 4, 64, 64, 64); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.45, 'rgba(255,255,255,.45)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128); this.textures.addCanvas('lg_glow', c); } this.aura = this.add.image(0, 0, 'lg_glow').setBlendMode(Phaser.BlendModes.ADD); this.auraP = []; for (let i = 0; i < 6; i++) this.auraP.push(this.add.circle(0, 0, 3, 0xffffff).setBlendMode(Phaser.BlendModes.ADD)); }
-      const GR = this.get('GR'), col = Phaser.Display.Color.HexStringToColor((GR && GR[wi.g] && GR[wi.g].c) || '#ff9ef0').color, t = this.get('now');
-      this.aura.setPosition(x, y - 24).setScale(1.05 + 0.08 * Math.sin(t * 4), 1.3 + 0.08 * Math.sin(t * 4)).setTint(col).setAlpha(0.75 * al).setDepth(y - 0.5).setVisible(true);
-      this.auraP.forEach((c, i) => { const a = t * 1.6 + i * Math.PI / 3, r = 30 + 4 * Math.sin(t * 3 + i); c.setPosition(x + Math.cos(a) * r, y - 26 + Math.sin(a) * r * 0.45 - ((t * 22 + i * 9) % 30)).setFillStyle(col, 0.9).setAlpha(al * (0.5 + 0.5 * Math.sin(t * 5 + i))).setDepth(y + (Math.sin(a) > 0 ? 1 : -1)).setVisible(true); });
+      const ast = this.get('awSt') ? this.get('awSt')(wi) : 1, GR = this.get('GR'), col = Phaser.Display.Color.HexStringToColor((GR && GR[wi.g] && GR[wi.g].c) || '#ff9ef0').color, t = this.get('now');
+      this.aura.setPosition(x, y - 24).setScale((0.95 + 0.15 * ast) * (1 + 0.07 * Math.sin(t * 4)), (1.15 + 0.2 * ast) * (1 + 0.07 * Math.sin(t * 4))).setTint(col).setAlpha((0.55 + 0.12 * ast) * al).setDepth(y - 0.5).setVisible(true);
+      this.auraP.forEach((c, i) => { if (i >= 2 * ast) { c.setVisible(false); return; } const a = t * 1.6 + i * Math.PI / 3, r = 30 + 4 * Math.sin(t * 3 + i); c.setPosition(x + Math.cos(a) * r, y - 26 + Math.sin(a) * r * 0.45 - ((t * 22 + i * 9) % 30)).setFillStyle(col, 0.9).setAlpha(al * (0.5 + 0.5 * Math.sin(t * 5 + i))).setDepth(y + (Math.sin(a) > 0 ? 1 : -1)).setVisible(true); });
     } else if (this.aura) { this.aura.setVisible(false); this.auraP.forEach(c => c.setVisible(false)); }
   }
 
@@ -457,7 +457,45 @@ export class LegacyWorld extends Phaser.Scene {
   bodyKey(hk) {
     if (hk !== 'hero_a') return hk;
     const S = this.get('S'), B = this.get('B'), it = S && S.eq && S.eq.body, b = it && B && B[it.b], look = b && b.look;
-    return look && this.textures.exists(`hero_a_${look}_idle`) ? `hero_a_${look}` : hk;
+    if (!look || !this.textures.exists(`hero_a_${look}_idle`)) return hk;
+    const L = this.get('itLook') ? this.get('itLook')(it) : null;
+    return (L && this.tintBody(look, L)) || `hero_a_${look}`;
+  }
+  // 갑옷 부분만(머리 아래, 갑옷 색 범위) 아이콘과 같은 접두어 색으로 물들인 시트를 만든다. 만드는 동안은 원래 색으로 보인다
+  tintBody(look, L) {
+    const key = `hero_a_${look}_t${L.c.slice(1)}${Math.round(L.a * 100)}`;
+    this.tintSt = this.tintSt || {};
+    if (this.tintSt[key] === 2) return key;
+    if (this.tintSt[key]) return null;
+    this.tintSt[key] = 1;
+    const base = `hero_a_${look}`, A = this.anchors[base] || {}, acts = ['idle', 'walk', 'attack', 'atk2', 'atk3', 'hurt'].filter(a => this.textures.exists(`${base}_${a}`));
+    const tr = parseInt(L.c.slice(1, 3), 16), tg = parseInt(L.c.slice(3, 5), 16), tb = parseInt(L.c.slice(5, 7), 16), amt = Math.min(0.85, L.a + 0.12);
+    const inArmor = (h, sv, v) => look === 'robe' ? h > 60 && h < 170 && sv > 0.18 : look === 'scale' ? (h < 18 || h > 335) && sv > 0.42 && v > 0.22 : look === 'silk' ? h > 235 && h < 325 && sv > 0.07 : look === 'frost' ? h > 180 && h < 240 && sv > 0.1 && v > 0.35 : look === 'plate' ? sv < 0.14 && v > 0.32 : look === 'leather' ? h > 12 && h < 42 && sv > 0.3 && v > 0.18 && v < 0.62 : false;
+    const step = (i) => {
+      if (i >= acts.length) { registerAnims(this, key); this.anchors[key] = A; this.tintSt[key] = 2; return; }
+      const act = acts[i], src = this.textures.get(`${base}_${act}`), img = src.getSourceImage();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      const id = g.getImageData(0, 0, c.width, c.height), q = id.data, W = c.width, cell = 256, dirs = ['s', 'se', 'e', 'ne', 'n'];
+      for (let y = 0; y < c.height; y++) {
+        const r = Math.floor(y / cell), cy = y - r * cell, AL = A[act] && A[act][dirs[r]];
+        for (let x = 0; x < W; x++) {
+          const o = (y * W + x) * 4; if (q[o + 3] < 8) continue;
+          const fi = Math.floor(x / cell), an = AL && (AL[fi] || AL[0]); if (an && (cy < an[1] + an[2] * 0.95 || cy > an[1] + an[2] * (look === 'leather' ? 2.1 : 2.35) || ((look === 'plate' || look === 'frost') && Math.abs(x - fi * cell - an[0]) > an[2] * 0.62))) continue;
+          const R = q[o], G = q[o + 1], Bv = q[o + 2], mx = Math.max(R, G, Bv), mn = Math.min(R, G, Bv), v = mx / 255, sv = mx ? (mx - mn) / mx : 0;
+          let h = 0; if (mx !== mn) { const d = mx - mn; h = mx === R ? 60 * (((G - Bv) / d) % 6) : mx === G ? 60 * ((Bv - R) / d + 2) : 60 * ((R - G) / d + 4); if (h < 0) h += 360; }
+          if (!inArmor(h, sv, v)) continue;
+          const Lm = (R * .3 + G * .59 + Bv * .11) / 255, k = Lm < .5 ? 2 * Lm : 1, hi = Lm < .5 ? 0 : (Lm - .5) * 2;
+          q[o] = R * (1 - amt) + (tr * k + (255 - tr) * hi) * amt; q[o + 1] = G * (1 - amt) + (tg * k + (255 - tg) * hi) * amt; q[o + 2] = Bv * (1 - amt) + (tb * k + (255 - tb) * hi) * amt;
+        }
+      }
+      g.putImageData(id, 0, 0);
+      const t = this.textures.addCanvas(`${key}_${act}`, c);
+      for (const n of src.getFrameNames()) { const f = src.get(n); t.add(n, 0, f.cutX, f.cutY, f.cutWidth, f.cutHeight); }
+      t.customData = { ...(src.customData || {}) };
+      setTimeout(() => step(i + 1), 30);
+    };
+    setTimeout(() => step(0), 30);
+    return null;
   }
   // 투구 그림을 아이콘과 같은 접두어 색으로 물들인다(가방 아이콘과 같은 규칙)
   helmTex(it, look, d) {

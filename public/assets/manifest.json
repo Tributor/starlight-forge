@@ -191,6 +191,216 @@
    "file": "sprites/hero_a_plate_hurt.png",
    "cell": 256,
    "frames": 4
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "idle",
+   "file": "sprites/hero_a_robe_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "walk",
+   "file": "sprites/hero_a_robe_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "attack",
+   "file": "sprites/hero_a_robe_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "atk2",
+   "file": "sprites/hero_a_robe_atk2.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "atk3",
+   "file": "sprites/hero_a_robe_atk3.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "hurt",
+   "file": "sprites/hero_a_robe_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "idle",
+   "file": "sprites/hero_a_leather_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "walk",
+   "file": "sprites/hero_a_leather_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "attack",
+   "file": "sprites/hero_a_leather_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "atk2",
+   "file": "sprites/hero_a_leather_atk2.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "atk3",
+   "file": "sprites/hero_a_leather_atk3.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "hurt",
+   "file": "sprites/hero_a_leather_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "idle",
+   "file": "sprites/hero_a_scale_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "walk",
+   "file": "sprites/hero_a_scale_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "attack",
+   "file": "sprites/hero_a_scale_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "atk2",
+   "file": "sprites/hero_a_scale_atk2.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "atk3",
+   "file": "sprites/hero_a_scale_atk3.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "hurt",
+   "file": "sprites/hero_a_scale_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "idle",
+   "file": "sprites/hero_a_silk_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "walk",
+   "file": "sprites/hero_a_silk_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "attack",
+   "file": "sprites/hero_a_silk_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "atk2",
+   "file": "sprites/hero_a_silk_atk2.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "atk3",
+   "file": "sprites/hero_a_silk_atk3.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "hurt",
+   "file": "sprites/hero_a_silk_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "idle",
+   "file": "sprites/hero_a_frost_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "walk",
+   "file": "sprites/hero_a_frost_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "attack",
+   "file": "sprites/hero_a_frost_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "atk2",
+   "file": "sprites/hero_a_frost_atk2.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "atk3",
+   "file": "sprites/hero_a_frost_atk3.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "hurt",
+   "file": "sprites/hero_a_frost_hurt.png",
+   "cell": 256,
+   "frames": 4
   }
  ],
  "images": [],
