@@ -1,6 +1,7 @@
 
 {
 const $=i=>document.getElementById(i);
+const SLOTN3=3; /* 공격 버튼 옆 스킬 칸 수 (12월 30일 요청: 3칸) */
 const cv=$("cv");let cx=cv.getContext("2d");
 let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
@@ -408,7 +409,7 @@ const KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',Key
 window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;wake();if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}else if(e.code==='Space'||e.code==='KeyJ'){useSkill();e.preventDefault()}else if(e.code==='KeyK'||e.code==='ShiftLeft')useDash();else if(e.code==='KeyE')startGather();else if(e.code==='KeyQ')usePot()});
 window.addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
 const tap=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();wake();f()});
-tap('bSk',()=>useSkill());tap('bDs',()=>useDash());tap('bPt',()=>usePot());tap('bGt',()=>startGather());for(let i=0;i<4;i++)tap('s'+(i+1),()=>{const k=S.slots[i];if(k)castAS(k);else{toast('성장 › 기술 슬롯에서 기술을 끼워요');openP('skill')}});
+tap('bSk',()=>useSkill());tap('bDs',()=>useDash());tap('bPt',()=>usePot());tap('bGt',()=>startGather());for(let i=0;i<SLOTN3;i++)tap('s'+(i+1),()=>{const k=S.slots[i];if(k)castAS(k);else{toast('성장 › 기술 슬롯에서 기술을 끼워요');openP('skill')}});
 tap('sndB',()=>{S.snd=SND.mode=(SND.mode+1)%3;applySnd();sfx('click');hud();save()});
 document.querySelectorAll('#menu button').forEach(b=>b.addEventListener('click',()=>{if(!$('intro').hidden)return;sfx('click');openP(b.dataset.m)}));
 function inDir(){const sx=joy.x+(keys.r?1:0)-(keys.l?1:0),sy=joy.y+(keys.d?1:0)-(keys.u?1:0);const l=Math.min(1,Math.hypot(sx,sy));if(l<.01)return[0,0,0];const w=s2w(sx,sy);return[w[0],w[1],l]}
@@ -473,7 +474,9 @@ function update(dt){now+=dt;shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt
   P.hp=Math.min(ST.hp,P.hp+ST.hp*(P.lastHit>3?.03:.004)*dt);
  }
  nearNpc=null;if(P.dead<=0){let b=64;for(const n of npcs){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<b){b=d;nearNpc=n}}}
- nearNode=null;if(P.dead<=0&&!nearNpc){let b=52;for(const n of nodes){if(n.left<=0)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<b){b=d;nearNode=n}}}
+ nearNode=null;if(P.dead<=0&&!nearNpc){let b=78;for(const n of nodes){if(n.left<=0)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<b){b=d;nearNode=n}}}
+  /* 채집물 옆에 멈춰 서면 잠깐 뒤 저절로 채집 (적이 가까우면 하지 않음) */
+  if(nearNode&&!P.gather&&!P.moving&&!P.tg&&!NEARDOOR&&P.dead<=0&&S.autoG!==0){P.idleG=(P.idleG||0)+dt;if(P.idleG>.45){P.idleG=0;P.face=Math.atan2(nearNode.y-P.y,nearNode.x-P.x);P.gather={n:nearNode,t:0,d:1.1*(1-(typeof psv==='function'?psv('c_quick')*.04:0)),s:0}}}else P.idleG=0;
  for(const n of nodes)if(n.left<=0){n.re-=dt;if(n.re<=0)n.left=3}
  for(const p of projs){p.t+=dt;if(p.k==='orb'&&p.tg&&!p.tg.dead){const a=Math.atan2(p.tg.y-p.y,p.tg.x-p.x);p.vx+=(Math.cos(a)*p.sp-p.vx)*Math.min(1,dt*8);p.vy+=(Math.sin(a)*p.sp-p.vy)*Math.min(1,dt*8)}
   p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='orb')parts.push({x:PX(p.x,p.y),y:PY(p.x,p.y)-28,vx:0,vy:0,t:0,l:.3,c:'rgba(150,220,255,.9)',r:4});
@@ -1389,7 +1392,7 @@ function drawRoomFloors(wx0,wx1,wy0,wy1){const col={boss:'rgba(200,40,70,',mid:'
 
 /* ================= 스킬 포인트: 레벨업마다 포인트를 받아 공격 스킬·패시브(전투/제작·생활)를 배우고 올린다 =================
    - 레벨 1마다 1점, 10레벨마다 2점 더.
-   - 공격 스킬은 무기 종류에 맞춰 쓰고, 공격 버튼 둘레 스킬 링(4칸)에 끼운다.
+   - 공격 스킬은 무기 종류에 맞춰 쓰고, 공격 버튼 옆 스킬 칸(3칸)에 끼운다.
    - 패시브는 늘 켜져 있고, 마을 특색과 맞는 패시브는 그 마을에 있을 때 +2레벨로 계산된다. */
 const AS2={
  warcry:{n:'전투의 함성',t:'sword',w:null,r:2,cd:20,d:'10초 동안 공격력 +25%, 치명타 +10%'},
@@ -1425,7 +1428,7 @@ const PSV={
  c_herb:{g:'생활',n:'채집',mx:10,lv:1,d:l=>`나무·약초·섬유를 캘 때 ${l*6}% 확률로 하나 더`},
  c_quick:{g:'생활',n:'손빠른 채집',mx:10,lv:4,d:l=>`채집 시간 -${l*4}%`}};
 const PSK=Object.keys(PSV);
-function spInit(){if(!S)return;if(!S.spl){S.spl={};S.sp=S.lv+Math.floor(S.lv/10)*2;/* 기존 캐릭터: 기본 기술과 예전에 배운 기술은 1레벨로 */for(const k of ASK)if(AS[k].b||(S.as&&S.as[k]&&AS[k].t&&S.sk[AS[k].t]&&S.sk[AS[k].t].r>=AS[k].r)){if(!AS[k].b)S.sp=Math.max(0,S.sp-1);S.spl[k]=1}}if(S.slots.length<4)S.slots.push(null)}
+function spInit(){if(!S)return;if(!S.spl){S.spl={};S.sp=S.lv+Math.floor(S.lv/10)*2;/* 기존 캐릭터: 기본 기술과 예전에 배운 기술은 1레벨로 */for(const k of ASK)if(AS[k].b||(S.as&&S.as[k]&&AS[k].t&&S.sk[AS[k].t]&&S.sk[AS[k].t].r>=AS[k].r)){if(!AS[k].b)S.sp=Math.max(0,S.sp-1);S.spl[k]=1}}if(S.slots.length>SLOTN3)S.slots.length=SLOTN3;while(S.slots.length<SLOTN3)S.slots.push(null)}
 function spLv(k){return (S&&S.spl&&S.spl[k])||0}
 /* 마을 특색과 맞으면 +2 */
 function psv(k){const l=spLv(k);if(!l)return 0;const p=PSV[k];return l+(p&&p.tw&&typeof tpk==='function'&&tpk(p.tw)?2:0)}
@@ -1459,7 +1462,7 @@ asXp=function(k){};
  case'aegis':P.aegis=8;recompute();sfx('magic',{gap:0});fx.push({k:'boom',x:P.x,y:P.y,t:0,d:.6,r:90,c:'#bfe0ff'});wtext(P.x,P.y,62,'수호 결계','#bfe0ff',{sm:1});break}
  hud()}}
 /* 버프 시간·폭탄 화살·결계 회복 */
-function spTick(dt){if(!P)return;if(!S.spl||S.slots.length<4)spInit();for(const b of['warcry','gale','aegis'])if(P[b]>0){P[b]-=dt;if(P[b]<=0){P[b]=0;recompute()}}
+function spTick(dt){if(!P)return;if(!S.spl||S.slots.length!==SLOTN3)spInit();for(const b of['warcry','gale','aegis'])if(P[b]>0){P[b]-=dt;if(P[b]<=0){P[b]=0;recompute()}}
  if(P.aegis>0)P.hp=Math.min(ST.hp,P.hp+ST.hp*.03*dt);
  for(const p of projs)if(p.bomb&&(p.t>p.l||p.hit&&p.hit.size)){fx.push({k:'boom',x:p.x,y:p.y,t:0,d:.45,r:110,c:'#ffb35c'});sfx('boom',{gap:0});shake=.25;for(const o of mobs)if(!o.dead&&Math.hypot(o.x-p.x,o.y-p.y)<110+o.r)hitMob(o,p.bomb,p.sk);p.bomb=0;p.t=9}}
 {const _up2=update;update=function(dt){_up2(dt);if(P&&S)spTick(dt)}}
@@ -1470,7 +1473,7 @@ asPanel=function(){spInit();const wt=wtype();let h=`<div class="card spbox"><div
  <div class="tabs">${[['act','공격 스킬'],['cb','패시브 · 전투'],['cf','패시브 · 제작·생활']].map(([k,n])=>`<button class="${STAB===k?'on':''}" data-a="stab" data-k="${k}">${n}</button>`).join('')}</div>`;
  if(STAB==='act'){for(const k of ASK){const a=AS[k],l=spLv(k),req=asReq(k),can=!a.b&&l<10&&(S.sp||0)>0&&S.lv>=req,at=S.slots.indexOf(k),ok=asLearned(k);const wok=!a.w||a.w===(wt==='staff'?'staff':wt);
    h+=`<div class="skc ${ok?'':'lock'}"><b>${a.n} <span class="muted">${a.w?WN[a.w]+' 전용':'모든 무기'}${a.b?' · 기본 공격 스킬':''}</span></b><span class="rk">${ok?(a.b&&!l?'기본':'Lv '+Math.max(1,l)):'Lv '+req+' 필요'}</span><div class="muted">${a.d} · 재사용 ${asCd(k).toFixed(1)}초${ok?` · 위력 +${Math.round((asMul(k)-1)*100)}%`:''}${a.w&&!wok?' · 지금 무기로는 못 써요':''}</div>
-   <div class="btns" style="margin:4px 0 0">${!a.b?`<button class="btn ${can?'w':'o'}" data-a="splearn" data-k="${k}" ${can?'':'disabled'}>${l?'레벨 올리기':'배우기'} (1점)</button>`:''}${ok&&!a.b?[0,1,2,3].map(i=>`<button class="btn ${at===i?'w':'o'}" data-a="slot" data-k="${k}" data-i="${i}">링 ${i+1}</button>`).join(''):''}</div></div>`}}
+   <div class="btns" style="margin:4px 0 0">${!a.b?`<button class="btn ${can?'w':'o'}" data-a="splearn" data-k="${k}" ${can?'':'disabled'}>${l?'레벨 올리기':'배우기'} (1점)</button>`:''}${ok&&!a.b?[0,1,2].map(i=>`<button class="btn ${at===i?'w':'o'}" data-a="slot" data-k="${k}" data-i="${i}">링 ${i+1}</button>`).join(''):''}</div></div>`}}
  else{const grp=STAB==='cb'?['전투']:['제작','생활'];for(const gname of grp){h+=`<h3 style="margin:10px 0 4px">${gname}</h3>`;for(const k of PSK){const p=PSV[k];if(p.g!==gname)continue;const l=spLv(k),bon=psv(k)-l,can=l<p.mx&&(S.sp||0)>0&&S.lv>=p.lv;
    h+=`<div class="skc ${l?'':'lock'}"><b>${p.n}</b><span class="rk">${l?`Lv ${l}/${p.mx}`:`Lv ${p.lv} 필요`}</span><div class="muted">${l?p.d(psv(k)):p.d(1)+' (1레벨 기준)'}${bon>0?' · 이 마을 보너스 +2레벨':p.tw?` · ${TPK[p.tw]?TPK[p.tw].n:''} 마을에서 +2레벨`:''}</div><div class="btns" style="margin:4px 0 0"><button class="btn ${can?'w':'o'}" data-a="splearn" data-k="${k}" ${can?'':'disabled'}>${l?'레벨 올리기':'배우기'} (1점)</button></div></div>`}}}
  h+=`<div class="btns"><button class="btn r" data-a="spreset">포인트 되돌리기 (골드 ${fmt(spResetCost())})</button></div></div>`;
@@ -2276,8 +2279,8 @@ function hud(){if(!S||!P)return;qTrack();$('hLv').innerHTML=`Lv<br>${S.lv}`;$('h
  const qt=tq?(qOk(tq)?`<b>완료!</b> ${esc(NPCN[tq.npc].n)}에게 가기`:`<b>${esc(tq.t)}</b> ${esc(qDesc(tq))}`):S.bounty?`<b>현상금</b> ${esc(MOBS[S.bounty.mob].n)} ${S.bounty.p}/${S.bounty.n}`:'<b>퀘스트</b> 마을 사람 머리 위 ! 를 찾아 말을 걸어 보세요';
  $('hGoal').innerHTML=`${qt} <span class="muted">· ${gHour()}시 · ${esc(z.n)}${deepOn()?' 심층':''} ${bossAlive?'· 보스 출현':`· 보스까지 ${Math.max(0,bossK()-S.kills)}`}${bf.length?' · '+bf.join('·')+' 효과':''}</span>`;
  const bo=mobs.find(m=>m.boss&&!m.dead);$('boss').hidden=!bo;if(bo){$('bNm').textContent=`${bo.name} Lv ${bo.lv}`;$('bHp').style.width=(bo.hp/bo.mhp*100)+'%'}
- {const bk=WBASE[wtype()];$('bSkN').innerHTML=AS[bk].n.replace(' ','<br>');$('bSk').style.setProperty('--cd',P.cd&&P.cd[bk]>0?P.cd[bk]/asCd(bk):0);for(let i=0;i<4;i++){const k=S.slots[i],el=$('s'+(i+1));if(!el)continue;el.innerHTML=k?AS[k].n.replace(' ','<br>'):'<small>비어 있음</small>';el.classList.toggle('off',!!k&&!asReady(k)&&!(P.cd&&P.cd[k]>0));el.style.setProperty('--cd',k&&P.cd&&P.cd[k]>0?P.cd[k]/asCd(k):0)}}$('bDs').style.setProperty('--cd',P.dsT/2.2);
- $('bPtN').textContent=(S.con.pot1||0)+(S.con.pot2||0);$('bGt').hidden=!nearNpc&&!NEARDOOR;if(!nearNpc&&NEARDOOR)$('bGt').innerHTML=`문 열기<small>${NEARDOOR.boss?'보스방':'중간 보스'}</small>`;if(nearNpc)$('bGt').innerHTML=`대화<small>${esc(nearNpc.nm||nearNpc.n.split(' ')[1]||'')}</small>`;
+ {const bk=WBASE[wtype()];$('bSkN').innerHTML=AS[bk].n.replace(' ','<br>');$('bSk').style.setProperty('--cd',P.cd&&P.cd[bk]>0?P.cd[bk]/asCd(bk):0);for(let i=0;i<SLOTN3;i++){const k=S.slots[i],el=$('s'+(i+1));if(!el)continue;el.innerHTML=k?AS[k].n.replace(' ','<br>'):'<small>비어 있음</small>';el.classList.toggle('off',!!k&&!asReady(k)&&!(P.cd&&P.cd[k]>0));el.style.setProperty('--cd',k&&P.cd&&P.cd[k]>0?P.cd[k]/asCd(k):0)}}$('bDs').style.setProperty('--cd',P.dsT/2.2);
+ $('bPtN').textContent=(S.con.pot1||0)+(S.con.pot2||0);$('bGt').hidden=!nearNpc&&!NEARDOOR&&!nearNode;$('bGt').classList.toggle('gnode',!!(nearNode&&!nearNpc&&!NEARDOOR));if(nearNode&&!nearNpc&&!NEARDOOR)$('bGt').innerHTML=`${({tree:'벌목',ore:'채굴',herb:'약초 캐기',fiber:'풀 베기'})[nearNode.k]||'채집'}<small>${P.gather?'채집 중…':'멈추면 자동'}</small>`;if(!nearNpc&&NEARDOOR)$('bGt').innerHTML=`문 열기<small>${NEARDOOR.boss?'보스방':'중간 보스'}</small>`;if(nearNpc)$('bGt').innerHTML=`대화<small>${esc(nearNpc.nm||nearNpc.n.split(' ')[1]||'')}</small>`;
  $('sndB').textContent=['소리 켬','음악 끔','소리 끔'][SND.mode];
  $('dBag').textContent=S.newb?S.newb:'';$('dSk').textContent=S.skNew?'!':'';$('dCr').textContent=RC.some(r=>B[r.o]&&canCraft(r)&&S.sk[CAT[r.c].sk].r>=r.r&&!S.flags[r.o])?'!':''}
 function toast(t,c){const d=document.createElement('div');d.className='toast';d.textContent=t;if(c)d.style.boxShadow=`inset 3px 0 0 ${c}`;const box=$('toasts');box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),2600)}
@@ -2341,7 +2344,15 @@ function pBag(){let h=tabs('bag',[['eq','장비'],['mat','재료'],['con','소�
  return h}
 function canCraft(r){for(const k in r.m)if((S.mat[k]||0)<r.m[k])return false;return true}
 function outName(o){return B[o]?B[o].n:CON[o][0]}
-function matChips(m){return`<div class="mats">${Object.entries(m).map(([k,n])=>`<span class="mat ${(S.mat[k]||0)<n?'no':''}" style="--c:${MAT[k][1]}">${(typeof artIco==='function'&&artIco(k,18))||'<i></i>'}${MAT[k][0]} ${S.mat[k]||0}/${n}</span>`).join('')}</div>`}
+/* 모자란 재료를 어디서 얻는지: 가 본 곳 중 가장 낮은 지역의 채집물·몬스터 */
+function matWhere(k){if(!MAT[k])return'';const seen=i=>!!(S.vis&&S.vis[i])||i<=(S.maxZ|0);const zs=ZONES.map((z,i)=>[z,i]).sort((a,b)=>a[0].lv-b[0].lv);const pick=f=>zs.find(([z,i])=>f(z)&&seen(i))||zs.find(([z])=>f(z));
+ if(k==='dust')return'장비 분해';
+ const nk={wood:'tree',fiber:'fiber',herb:'herb',glowherb:'herb'}[k];if(nk){const f=pick(z=>z.nodes&&z.nodes[nk]&&(k!=='glowherb'||z.gh>0));if(f)return`${f[0].n} · ${({tree:'나무 벌목',fiber:'풀 베기',herb:'약초 캐기'})[nk]}`}
+ if(k==='ore'){const f=pick(z=>z.nodes&&z.nodes.ore);if(f)return`${f[0].n} · 광석 채굴`}
+ const g=pick(z=>z.go&&z.go[k]>0&&z.nodes&&z.nodes.ore);if(g)return`${g[0].n} · 광석 채굴`;
+ for(const [z] of zs.filter(([z,i])=>seen(i)).concat(zs)){for(const t of z.mobs||[]){const d=MOBS[t];if(d&&d.drop&&d.drop.some(([m])=>m===k))return`${z.n} · ${d.n}`}}
+ return'상점·보스'}
+function matChips(m){const miss=Object.entries(m).filter(([k,n])=>(S.mat[k]||0)<n);return`<div class="mats">${Object.entries(m).map(([k,n])=>`<span class="mat ${(S.mat[k]||0)<n?'no':''}" style="--c:${MAT[k][1]}">${(typeof artIco==='function'&&artIco(k,18))||'<i></i>'}${MAT[k][0]} ${S.mat[k]||0}/${n}</span>`).join('')}</div>${miss.length?`<div class="where">${miss.map(([k])=>`<span><b>${MAT[k][0]}</b> ${esc(matWhere(k))}</span>`).join('')}</div>`:''}`}
 function pCraft(){if(MG)return pMG();const c=TAB.craft,sk=S.sk[CAT[c].sk];let h=tabs('craft',Object.entries(CAT).map(([k,v])=>[k,v.n]));
  h+=`<div class="card"><div class="row"><b class="sp">${SKN[CAT[c].sk].n} 랭크 ${sk.r}</b><span class="muted">${sk.x}/${skNeed(sk.r)}</span></div><div class="bar" style="height:7px;margin-top:6px"><i style="width:${sk.x/skNeed(sk.r)*100}%;background:#ffb340"></i></div><p class="muted" style="margin:6px 0 0">${c==='w'||c==='a'?'가열 → 망치질 → 담금질 순서로 만들어요. 첨가 재료로 등급과 옵션을 끌어올릴 수 있어요.':c==='e'?'룬을 새길 때 마력 주입 타이밍을 맞춰요. 각인석은 가방 › 장비에서 써요.':c==='p'?'불을 알맞게 올리고 저을 타이밍을 맞추면 여러 개가 나와요.':'좋은 채집 도구는 채집량을, 숫돌은 강화 성공률을 올려요.'}</p></div>`;
  for(const r of RC.filter(r=>r.c===c&&(!r.fl||maxFloor()>=r.fl))){const ok=canCraft(r),lock=sk.r<r.r;const b=B[r.o];let desc=b?(b.atk?`공격력 ${b.atk}`:'')+(b.hp?` 체력 ${b.hp}`:'')+(b.def?` 방어 ${b.def}`:'')+(b.gt?` 채집량 +${b.gt}`:'')+(b.mspd?` 이속 +${b.mspd}%`:''):CON[r.o][1];
@@ -2652,6 +2663,16 @@ STG.pil=0;STG.pilC='#fff';STG.ban='';STG.banT=0;STG.banC='#fff';STG.pf=[];
  skXp(sk,bx);gainExp(ex);R.bx=bx;R.ex=ex;setTimeout(()=>toast(`${GR[g].n} 등급 보너스 · 제작 숙련 +${fmt(bx)} · 경험치 +${fmt(ex)}`,GR[g].c),300);save()}}
 
 
+/* ================= 제작 목표: 다음에 무엇을 만들면 얼마나 강해지는지 =================
+   (12월 30일 요청: 사냥 → 재료 → 제작 → 강화 순환이 이 게임의 핵심. 다음 목표가 늘 보이게) */
+let CGM={};function craftGain(o){if(o in CGM)return CGM[o];const b=B[o];if(!b||b.s==='tool')return CGM[o]=0;const uid=S.uid;let it;try{it=mkItem(o,1,{c:1,v:1})}finally{S.uid=uid}const p0=calcStats().power,p1=powerWith(it);return CGM[o]=Math.round(p1-p0)}
+function craftGoal(c){const recs=RC.filter(r=>r.c===c&&(!r.fl||maxFloor()>=r.fl)&&S.sk[CAT[r.c].sk].r>=r.r&&B[r.o]&&B[r.o].s!=='tool');let best=null;
+ for(const r of recs){const g=craftGain(r.o);if(g<=0)continue;const miss=Object.entries(r.m).reduce((a,[k,n])=>a+Math.max(0,n-(S.mat[k]||0)),0);const sc=(canCraft(r)?1e6:0)-miss*50+g;if(!best||sc>best.sc)best={r,g,miss,sc}}return best}
+{const _pc=pCraft;pCraft=function(){if(MG)return _pc();CGM={};let h=_pc();const c=TAB.craft;
+ if(c==='w'||c==='a'){/* 레시피마다 전투력 변화 표시 */let from=0;for(const r of RC.filter(r=>r.c===c&&(!r.fl||maxFloor()>=r.fl))){const nm=`<b>${outName(r.o)}</b>`,i=h.indexOf(nm,from);if(i<0)continue;const g=craftGain(r.o);const chip=g>0?` <span class="chip up">전투력 +${fmt(g)}</span>`:'';h=h.slice(0,i+nm.length)+chip+h.slice(i+nm.length);from=i+nm.length+chip.length}
+  const G=craftGoal(c);const at=h.indexOf('<div class="card rec">');
+  if(G&&at>=0){const ok=canCraft(G.r);const card=`<div class="card goal"><div class="row"><div class="sp"><div class="muted">${ok?'지금 만들 수 있어요':'다음 제작 목표'}</div><b class="gname">${outName(G.r.o)}</b> <span class="chip up">전투력 +${fmt(G.g)}</span>${matChips(G.r.m)}</div>${ok?`<button class="btn w" data-a="craft" data-o="${G.r.o}">제작</button>`:''}</div></div>`;h=h.slice(0,at)+card+h.slice(at)}}
+ return h}}
 /* ================= 새 엔진(Phaser) 연결 =================
    바닥·벽·캐릭터·몬스터·소품은 Phaser가 그리고, 이 캔버스는 그 위에 효과·글자·조명·조이스틱만 그린다. */
 const LGV={ox:0,oy:0,ZM:1,BW:0,BH:0,wx0:0,wx1:0,wy0:0,wy1:0,vx0:0,vx1:0,vy0:0,vy1:0,sx:0,sy:0};

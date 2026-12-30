@@ -315,3 +315,33 @@ button,.btn,.ab,#menu button,.tabs button,h1,h2,h3,.title,.iname,#pT,.pill .nm b
 #sndB{top:calc(env(safe-area-inset-top) + 212px)!important;right:calc(env(safe-area-inset-right) + 10px)!important;height:28px;padding:0 10px;font-size:11px}
 #hGoal,#boss{margin-right:150px}
 @media (orientation:landscape) and (max-height:560px){#mini{top:calc(env(safe-area-inset-top) + 8px)!important;right:calc(env(safe-area-inset-right) + 10px)!important;width:112px!important;height:112px!important}#sndB{top:calc(env(safe-area-inset-top) + 126px)!important}.top{margin-right:126px}#hGoal,#boss{margin-right:126px}}
+
+/* ===== 새 엔진판: 스킬 칸 3개, 누르기 쉬운 크기 ===== */
+#acts .sl{width:70px;height:70px;font-size:12.5px}
+#s1{right:118px;bottom:6px}
+#s2{right:100px;bottom:88px}
+#s3{right:22px;bottom:122px}
+#bGt.gnode{right:150px;bottom:196px;width:92px;height:92px;font-size:18px;background:radial-gradient(circle at 35% 28%,#7fd060,#245a16 72%);border:3px solid #d9f5a0;box-shadow:0 0 0 3px #10300a,0 0 20px rgba(160,255,120,.55);animation:gpulse 1.1s ease-in-out infinite}
+#bGt.gnode small{display:block;font-size:10.5px;opacity:.9;margin-top:3px}
+@keyframes gpulse{50%{box-shadow:0 0 0 3px #10300a,0 0 32px rgba(180,255,140,.85)}}
+.where{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:11.5px;color:#8a6a3a}.where b{color:#b0482c;font-weight:800}
+.chip.up{background:#e9f8d8;color:#2f7a16;border:1px solid #9fd77a;font-weight:800}
+.card.goal{border:2px solid #e8b44a;background:linear-gradient(#fff6dc,#fbe9bf);box-shadow:0 0 0 2px rgba(232,180,74,.25),0 4px 14px rgba(200,140,40,.25)}
+.card.goal{color:#3a2410}.card.goal .muted{color:#8a5a20;font-weight:700}.card.goal .gname{font-size:18px;color:#7a2e0c}.card.goal .mat{opacity:1}
+
+/* ===== 새 엔진판: 큼직한 그림 메뉴 아이콘 ===== */
+#menu button{height:72px!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:2px 0 5px!important;font-size:12.5px!important;position:relative}
+#menu button svg{display:none!important}
+#menu button::before{content:"";display:block;width:46px;height:46px;margin-bottom:1px;background:url(./ui/menu_icons.png) no-repeat;background-size:322px 46px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+#menu button:active::before{transform:scale(.92)}
+#menu button[data-m="bag"]::before{background-position:-0px 0}
+#menu button[data-m="craft"]::before{background-position:-46px 0}
+#menu button[data-m="enh"]::before{background-position:-92px 0}
+#menu button[data-m="skill"]::before{background-position:-138px 0}
+#menu button[data-m="shop"]::before{background-position:-184px 0}
+#menu button[data-m="book"]::before{background-position:-230px 0}
+#menu button[data-m="zone"]::before{background-position:-276px 0}
+#menu .dot{position:absolute;top:3px;right:6px}
+@media (orientation:landscape) and (max-height:560px){#menu button{height:58px!important}#menu button::before{width:36px;height:36px;background-size:252px 36px}#menu button[data-m="bag"]::before{background-position:-0px 0}#menu button[data-m="craft"]::before{background-position:-36px 0}#menu button[data-m="enh"]::before{background-position:-72px 0}#menu button[data-m="skill"]::before{background-position:-108px 0}#menu button[data-m="shop"]::before{background-position:-144px 0}#menu button[data-m="book"]::before{background-position:-180px 0}#menu button[data-m="zone"]::before{background-position:-216px 0}}
+#acts{transform:translateY(-22px) scale(1)!important}
+@media (orientation:landscape) and (max-height:560px){#acts{transform:translateY(-6px) scale(.8)!important}}
