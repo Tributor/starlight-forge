@@ -67,7 +67,7 @@ export class LegacyWorld extends Phaser.Scene {
     // 휴대폰 그래픽 메모리가 모자라 화면이 꺼지면 기존판 그리기로 바로 넘긴다
     const cv = this.game.canvas;
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.giveUp('그래픽 메모리 부족'); }, false);
-    window.__lgdiag = true; // 임시: 폰 화면 문제 확인용 작은 상태 표시
+    // 12/30: 상태 줄은 오류가 있을 때만 보인다
     document.body.classList.add('phw');
   }
 

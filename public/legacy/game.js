@@ -325,19 +325,31 @@ function makeSeq(i){const r=seeded(777+i*131);const minor=[5,6].includes(i);cons
  const prog=minor?[0,8,3,10]:i%2?[0,5,9,7]:[0,7,9,5];const bpm=[96,88,82,90,100,78,72,84][i]||90;const mel=[];let deg=5;
  for(let b=0;b<4;b++)for(let s=0;s<16;s++){const on=[0,3,6,8,11,12,14].includes(s)?r()<.82:r()<.12;if(!on){mel.push(null);continue}deg=clamp(deg+Math.round((r()-.5)*4),0,9);mel.push(root+12+Math.floor(deg/5)*12+sc[deg%5])}
  return{root,prog,mel,bpm,minor,len:64}}
-function bgmTick(){if(musTick(1/60))return;const c=SND.c;if(!c||SND.mode!==0||!S)return;if(SND.zone!==S.zone){SND.zone=S.zone;SND.seq=makeSeq(S.zone);SND.step=0;SND.next=c.currentTime+.15}
+function bgmTick(){if(musTick(1/60))return;const c=SND.c;if(!c||SND.mode!==0||!S)return;const bA=P&&bossActive(),zk=bA?(bA.boss?'B':'M'):MUS.win>performance.now()?'W':S.zone;if(zk==='W'){SND.zone='W';return}if(SND.zone!==zk){SND.zone=zk;SND.seq=bA?bossSeq(!!bA.boss):makeSeq(S.zone);SND.step=0;SND.next=c.currentTime+.15}
  const q=SND.seq,sp=60/q.bpm/4;if(SND.next<c.currentTime-.5)SND.next=c.currentTime+.05;
  while(SND.next<c.currentTime+.3){const st=SND.step,bar=Math.floor(st/16),s=st%16,t=SND.next-c.currentTime;const ch=q.root+q.prog[bar];
   const n=q.mel[st];if(n!=null)tone(midi(n),sp*1.8,{w:'triangle',v:.13,a:.01,at:t,dst:SND.mu});
   if(s===0||s===8)tone(midi(ch-24),sp*7,{w:'sine',v:.22,a:.02,at:t,dst:SND.mu});
   if(s===0){const third=q.minor?3:4;[0,third,7].forEach(k=>tone(midi(ch-12+k),sp*15,{w:'sine',v:.05,a:.3,at:t,dst:SND.mu}))}
   if(s%4===2)noise(.04,{ft:'highpass',f:7000,v:.025,at:t,dst:SND.mu});
+  if(q.boss){if(s%4===0)tone(52,.18,{w:'sine',v:.35,a:.005,at:t,dst:SND.mu});if(s===4||s===12)noise(.12,{ft:'bandpass',f:1800,v:.09,at:t,dst:SND.mu});if(s%2===1)tone(midi(ch-12+(s%4===1?0:7)),sp*.9,{w:'sawtooth',v:.035,a:.005,lp:1400,at:t,dst:SND.mu});if(q.boss>1&&s%8===0)tone(midi(ch-24),sp*6,{w:'sawtooth',v:.07,a:.05,lp:500,at:t,dst:SND.mu})}
   SND.step=(st+1)%q.len;SND.next+=sp}}
 const midi=n=>440*Math.pow(2,(n-69)/12);
+/* 보스 전용 곡: 단조, 빠른 박자, 북과 낮은 금관 느낌. 중간 보스는 조금 가볍게 */
+function bossSeq(big){const q=makeSeq(big?6:5);q.minor=true;q.bpm=big?156:140;q.root=big?50:52;q.prog=big?[0,1,0,-2]:[0,3,0,-2];q.boss=big?2:1;const r=seeded(big?4242:2424),sc=[0,3,5,7,8,10];q.mel=[];for(let st=0;st<64;st++){const on=st%4===0?r()<.9:st%2===0?r()<.45:r()<.15;q.mel.push(on?q.root+12+sc[Math.floor(r()*sc.length)]+(r()<.25?12:0):null)}return q}
+/* 12/30 요청: 중간 보스·보스가 나오면 화면이 어두워지고 이름이 크게 뜨며, 위쪽에 체력 막대와 전용 배경음 */
+function bossIntro(m,kind){try{let d=document.createElement('div');d.className='bintro'+(kind==='중간 보스'?' mid':'');d.innerHTML=`<div class="bw">⚠ 경고 ⚠</div><div class="bk">${esc(kind)}</div><div class="bn">${esc(m.name)}</div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);
+ const c=SND.c;if(c&&SND.mode<2){tone(55,1.6,{w:'sawtooth',v:.12,lp:300});tone(82,1.6,{w:'sawtooth',v:.08,lp:400,at:.05});[0,.45,.9].forEach(t=>tone(880,.25,{w:'square',v:.05,at:t,lp:2000}))}shake=Math.max(shake,.45)}catch(e){}}
+function bossActive(){let b=null,bd=1e9;for(const m of mobs){if(m.dead||!(m.boss||m.mid))continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<1600&&d<bd){bd=d;b=m}}return b}
+function bossBar(){let el=document.getElementById('bossHP');const b=P&&bossActive();if(!b){if(el)el.style.display='none';return}if(!el){el=document.createElement('div');el.id='bossHP';el.innerHTML='<b></b><div class="bt"><i class="lag"></i><i class="cur"></i></div><span></span>';document.body.appendChild(el)}
+ el.style.display='block';el.classList.toggle('mid',!!b.mid&&!b.boss);const f=Math.max(0,b.hp/b.mhp);el.querySelector('b').textContent=b.name;el.querySelector('.cur').style.width=(f*100)+'%';b._lag=b._lag==null?f:Math.max(f,b._lag-.004);el.querySelector('.lag').style.width=(b._lag*100)+'%';el.querySelector('span').textContent=fmt(Math.ceil(b.hp))+' / '+fmt(b.mhp)}
+function victoryJingle(){const c=SND.c;if(!c||SND.mode>=2)return;[0,4,7,12,16,19,24].forEach((s,i)=>tone(523*Math.pow(2,s/12),.35,{w:'triangle',v:.1,at:i*.09}));tone(131,1.2,{w:'sine',v:.15,at:.1});MUS.win=performance.now()+3500}
+
 /* 오케스트라 배경음 (Higgsfield로 만든 곡). 파일을 못 읽으면 위의 합성 배경음으로 돌아가요 */
 const MUSIC_URLS=typeof MUSIC_SRCS!=='undefined'?MUSIC_SRCS:[];const ZMUS=[0,1,1,3,3,2,2,3];
-const MUS={el:null,cur:-1,ok:MUSIC_URLS.length===4,vol:0,fail:false};
+const MUS={el:null,cur:-1,ok:MUSIC_URLS.length>=4,vol:0,fail:false,win:0};
 function musTick(dt){if(!MUS.ok||MUS.fail||!S)return false;if(!MUS.el){if(typeof Audio==='undefined'){MUS.fail=true;return false}MUS.el=new Audio();MUS.el.loop=true;MUS.el.preload='auto';MUS.el.playsInline=true;MUS.el.addEventListener('error',()=>{MUS.fail=true})}
+ const bA=P&&bossActive();if(bA||MUS.win>performance.now()){/* 보스전: 오케스트라 곡을 줄이고 보스 전용 합성 곡으로 */if(MUS.el&&MUS.cur>=0){MUS.vol=Math.max(0,MUS.vol-dt*1.5);MUS.el.volume=MUS.vol;if(MUS.vol<=.01){MUS.el.pause();MUS.cur=-3}}return false}
  const want=SND.mode===0&&SND.c?(ZONES[S.zone].mb!=null?ZONES[S.zone].mb:ZMUS[S.zone])||0:-1,el=MUS.el;
  if(want!==MUS.cur){if(MUS.cur===-2&&performance.now()<MUS.ra)return true;if(MUS.vol>.02&&MUS.cur>=0){MUS.vol=Math.max(0,MUS.vol-dt*1.2);el.volume=MUS.vol;return true}MUS.cur=want;if(want<0){el.pause();return true}el.src=MUSIC_URLS[want];el.currentTime=0;const p=el.play();if(p&&p.catch)p.catch(()=>{MUS.cur=-2;MUS.ra=performance.now()+1500})}
  if(MUS.cur>=0){MUS.vol=Math.min(.385,MUS.vol+dt*.5);el.volume=MUS.vol}return true}
@@ -432,7 +444,7 @@ function spawnMob(boss,near){const z=ZONES[S.zone];let x,y,tr=0;
  else{const sp0=spawnPos(boss);x=sp0.x;y=sp0.y}
  const t=boss?z.boss.t:pick(z.mobs),d=MOBS[t],lv=boss?z.lv+6:z.lv+ri(0,4),m=1+.33*(lv-1);
  const o={t,d,lv,x,y,boss:!!boss,name:boss?z.boss.n:d.n,mhp:Math.round(d.hp*m*(boss?(z.dun?18:12):z.dun?.85:1)),atk:d.atk*(1+.22*(lv-1))*(boss?2:1),spd:d.spd*(boss?.8:1),r:d.r*(boss?2.1:1),atkT:1,hit:0,kbx:0,kby:0,aggro:!!near,wx:x,wy:y,wt:0,ph:Math.random()*7,vx:1,dead:false,dt:0,skT:3,shT:rand(1,2.5),ch:null};
- modMob(o);o.hp=o.mhp;mobs.push(o);if(near)fx.push({k:'boom',x,y,t:0,d:.4,r:30,c:'#c39bff'});if(boss){bossAlive=true;toast(`${z.dun?'층 보스':'필드 보스'} '${o.name}' 출현!`,z.dun?'#ff9be0':'#ff9f7a');sfx('boss');shake=.4}return o}
+ modMob(o);o.hp=o.mhp;mobs.push(o);if(near)fx.push({k:'boom',x,y,t:0,d:.4,r:30,c:'#c39bff'});if(boss){bossAlive=true;toast(`${z.dun?'층 보스':'필드 보스'} '${o.name}' 출현!`,z.dun?'#ff9be0':'#ff9f7a');sfx('boss');shake=.4;bossIntro(o,z.dun?'층 보스':'필드 보스')}return o}
 
 /* ---------- 입력 ---------- */
 const joy={id:null,ox:0,oy:0,x:0,y:0},keys={};
@@ -467,7 +479,7 @@ function killMob(m,sk){m.dead=true;m.dt=.45;onKill(m);const lm=P.lbuf>0?2:1;cons
  const gch=m.boss?1:m.mid?.7:m.elite?.05:.012;if(Math.random()<gch*(m.boss||m.mid?1:lm*(tpk('hunt')?1.4:1)))loot.push({x:m.x+rand(-18,18),y:m.y+rand(-12,12),it:genDrop(m.lv+(m.boss?3:m.mid?2:0),!!(m.boss||m.mid)),t:0});
  if(m.boss&&Math.random()<.6)loot.push({x:m.x+rand(-30,30),y:m.y+rand(-20,20),it:genDrop(m.lv+5,true),t:0});
  if(m.boss){const z=ZONES[S.zone];bossAlive=false;S.kills=0;S.bosses++;S.bk[S.zone]=(S.bk[S.zone]||0)+1;floorBossKill(m,z);bossChest(m,z);addMat('dust',8+z.it*4,m.x,m.y);if(z.it>=3)addMat('star',ri(1,z.it),m.x,m.y);if(z.it>=5)addMat('mithril',ri(2,4),m.x,m.y);
-  toast(`${m.name} 처치!`,'#ffb02e');shake=.5;flash=.6;flashC='#fff3c4';sfx('big');burst(m.x,m.y,m.r,40,['#ffd34a','#fff','#ff9f7a'],320);for(const o of mobs)if(o.minion&&!o.dead){o.hp=0;killMob(o)}}
+  toast(`${m.name} 처치!`,'#ffb02e');shake=.5;victoryJingle();flash=.6;flashC='#fff3c4';sfx('big');burst(m.x,m.y,m.r,40,['#ffd34a','#fff','#ff9f7a'],320);for(const o of mobs)if(o.minion&&!o.dead){o.hp=0;killMob(o)}}
  else if(!m.minion){S.kills++;if(S.kills>=bossK()&&!bossAlive)spawnMob(true)}}
 function hurtPlayer(a,o={}){if(P.inv>0||P.dead>0||P.dash>0)return;if(P.guard>0){a*=.3;guardHit()}const DK=100+Math.max(0,ZONES[S.zone].lv-60)*14;const dmg=Math.max(1,Math.round(a*DK/(DK+ST.def*2)*rand(.9,1.1)));P.hp-=dmg;P.lastHit=0;P.hurt=.2;P.gather=null;if(o.slow)P.slow=1.6;
  texts.push({x:PX(P.x,P.y),y:PY(P.x,P.y)-58,s:'-'+fmt(dmg),c:'#ff4d6d',t:0,vy:-120,vx:rand(-20,20)});shake=Math.max(shake,.14);sfx('hurt');
@@ -1464,7 +1476,7 @@ function roomPack(R,opt){const z=ZONES[S.zone];R.pt=now;const t=roomDepth(R);con
  else if(R.k==='treas'||R.k==='garden'||R.k==='key'){for(let k=0;k<ri(8,12);k++)mk(0);if(Math.random()<.5)mk(1)}
  else if(R.k==='key'||R.k==='treas'){for(let k=0;k<2;k++)mk(R.k==='key')}
  else if(R.k==='side'||R.k==='garden')for(let k=0;k<3;k++)mk(0);
- else if(R.k==='mid'){const o=mk(0);o.elite=0;o.mid=1;o.mhp=Math.round(o.mhp*11);o.hp=o.mhp;o.atk*=1.9;o.r*=1.8;o.spd*=.9;o.name='중간 보스 '+MOBS[o.t].n;for(let k=0;k<4;k++)mk(0);toast(`'${o.name}'이(가) 길을 막아요!`,'#ff9be0');sfx('boss')}}
+ else if(R.k==='mid'){const o=mk(0);o.elite=0;o.mid=1;o.mhp=Math.round(o.mhp*11);o.hp=o.mhp;o.atk*=1.9;o.r*=1.8;o.spd*=.9;o.name='중간 보스 '+MOBS[o.t].n;for(let k=0;k<4;k++)mk(0);toast(`'${o.name}'이(가) 길을 막아요!`,'#ff9be0');sfx('boss');bossIntro(o,'중간 보스')}}
 function seal(R,on){if(!R.ring)return;for(const c of R.ring)WMAP.g[c]=on?3:1;WMAP.sealed=on?R:null;if(on){toast('문이 봉인됐어요! 방 안의 적을 모두 쓰러뜨리세요','#c9a6ff');sfx('magic')}}
 function walkCode(x,y){const c=Math.floor(x/CELL),d=Math.floor(y/CELL);return WMAP.g[d*WMAP.n+c]}
 function openChest(c){const z=ZONES[S.zone];const cg=chestG(c),CG=CHG[cg];c.open=true;c.ot=performance.now()/1000;sfx('chest',{g:cg});setTimeout(()=>burst(c.x,c.y,20+cg*8,30,[CG.c,'#fff',CG.c],260+cg*40),330);
@@ -2749,11 +2761,15 @@ case'reset':if(!rsConfirm){rsConfirm=true;break}try{localStorage.removeItem(KEY)
 /* ---------- 루프 ---------- */
 let last=0;
 /* 미니맵은 오른쪽 위 전투력·골드 칸 바로 아래에 둔다 (12/30 요청: 겹침) */
+/* 12/30 요청: 미니맵 바로 아래에 지금 층과 있는 곳 */
+function floorTag(){if(!S||!P)return;let el=document.getElementById('flTag');if(!el){el=document.createElement('div');el.id='flTag';document.body.appendChild(el)}const m=document.getElementById('mini');if(!m)return;const b=m.getBoundingClientRect();if(!b.width){el.style.display='none';return}el.style.display='block';el.style.top=Math.round(b.bottom+4)+'px';el.style.left=Math.round(b.left+b.width/2)+'px';
+ const z=ZONES[S.zone],fl=zFlN(S.zone);let w;if(WMAP){const R=roomAt(P.x,P.y);w=R&&R.k==='boss'?'보스방':R&&R.k==='mid'?'중간 보스방':'던전'}else w=(TOWN&&Math.hypot(P.x-CX,P.y-CY)<(typeof TWR==='function'?TWR():700))?'마을':'필드';const t=`<b>${fl}층</b> / 101층 · ${w}`;if(el._t!==t){el._t=t;el.innerHTML=t;el.className=w.includes('보스')?'boss':''}const sb=document.getElementById('sndB');if(sb){const eb=el.getBoundingClientRect(),sr=sb.getBoundingClientRect();if(sr.top<eb.bottom+2&&sr.bottom>eb.top&&sr.right>eb.left&&sr.left<eb.right){sb.style.setProperty('top',Math.round(eb.top-2)+'px','important');sb.style.setProperty('right',Math.round(innerWidth-eb.left+6)+'px','important');sb.style.setProperty('left','auto','important')}}}
 function placeMini(){const m=document.getElementById('mini'),r=document.querySelector('.res');if(!m||!r)return;const b=r.getBoundingClientRect(),mb=m.getBoundingClientRect();if(!b.height)return;const t=Math.round(b.bottom+8);if(placeMini.t!==t||Math.abs(mb.top-t)>2){placeMini.t=t;m.style.setProperty('top',t+'px','important');const sb=document.getElementById('sndB');if(sb&&innerHeight<=560&&innerWidth>innerHeight)sb.style.setProperty('top',(t+mb.height+6)+'px','important')}}
 function loop(ts){requestAnimationFrame(loop);try{let dt=Math.min(.05,((ts-last)/1000)||0);last=ts;PDT=dt;
  if(hitstop>0){hitstop-=dt;dt=dt*.15}
  if(!paused)update(dt);
  if(PAN==='bag')dollDraw();
+ try{floorTag()}catch(e){}
  if(MG&&!MG.done&&MG.stage!=='prep'){MG.jt=(MG.jt||0)+dt;const tl=Math.max(0,5-MG.jt),tb=$('mgT');if(tb){tb.style.width=(tl/5*100)+'%';tb.classList.toggle('low',tl<1.6)}const tt=$('mgTn');if(tt)tt.textContent=tl.toFixed(1)+'초';if(MG.jt>5){if(MG.holding){MG.holding=false;heatSnd(false)}sfx('miss',{gap:0});mgNext(0,'시간 초과!');renderP()}}
  if(MG&&!MG.done){MG.t+=dt;if(MG.stage==='heat'){if(MG.holding){MG.heatV=Math.min(1,MG.heatV+dt*(.5+(B[MG.o]?B[MG.o].t:1)*.04));heatLevel(MG.heatV);if(MG.heatV>=1)heatUp()}const hb=$('mgH');if(hb)hb.style.left=(MG.heatV*100)+'%'}else{const m=$('mgM');if(m)m.style.left=(mgPos()*100)+'%'}}
  if(PAN==='craft'||PAN==='enh')stgTick(dt);
