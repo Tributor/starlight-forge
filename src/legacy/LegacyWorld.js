@@ -405,8 +405,10 @@ export class LegacyWorld extends Phaser.Scene {
     if (act === gk) hk = 'hero_a'; // 채집할 때는 무기 대신 도끼·곡괭이를 든 그림
     // 칼 평타는 베기 → 되베기 → 찌르기 순서로 이어진다(잠깐 쉬면 처음부터)
     const swingStart = P.swing > 0 && (this.prev.swing <= 0 || P.swing > this.prev.swing + 0.01);
-    if (swingStart && !(P.spin > 0)) { const t = this.get('now'); this.swN = t - (this.swT || -9) < 1.3 ? ((this.swN || 0) + 1) % 3 : 0; this.swT = t; }
-    if (act === 'attack' && hk === 'hero_a' && !(P.spin > 0) && !P.combo) { const v = ['attack', 'atk2', 'atk3'][this.swN || 0]; if (this.anims.exists(`hero_a_${v}_s`)) act = v; }
+    // 12/30 요청: 평타는 가로베기 → 되베기 → 내려찍기 → 올려베기 → 찌르기 다섯 동작을 돌고, 치명타·스킬은 따로 움직인다
+    if (swingStart && !(P.spin > 0)) { const t = this.get('now'); this.swN = t - (this.swT || -9) < 1.3 ? ((this.swN || 0) + 1) % 5 : 0; this.swT = t; this.swCrit = 0; }
+    if (P.critT > 0.3) this.swCrit = 1;
+    if (act === 'attack' && hk === 'hero_a' && !(P.spin > 0)) { const v = ['attack', 'atk2', 'atk3', 'attack', 'atk3'][(P.combo ? (P.combo.n || 0) : (this.swN || 0)) % 5]; if (this.anims.exists(`hero_a_${v}_s`)) act = v; }
     const k = `${hk}_${act}_${sd}`;
     this.heroKey = hk;
     const spr = this.player;
@@ -420,8 +422,21 @@ export class LegacyWorld extends Phaser.Scene {
     this.prev.swing = P.swing;
     const sc = 66 / 256 / 0.62;
     let al = 1; if (P.dead > 0) al = 0.45; else if (P.inv > 0 && P.dash <= 0 && Math.floor(this.get('now') * 18) % 2) al = 0.6;
-    spr.setScale(sc).setFlipX(flip).setPosition(x, y).setDepth(y).setAlpha(al).setAngle(P.dead > 0 ? 75 : 0);
-    if (P.hurt > 0) spr.setTintFill(0xff5060).setAlpha(al * (0.55 + 0.45 * Math.cos(P.hurt * 40))); else spr.clearTint();
+    let ox = 0, oy = 0, pang = 0, scm = 1; const dirv = flip ? -1 : 1;
+    if (atk && P.dead <= 0) {
+      const pr = Math.max(0, Math.min(1, 1 - P.swing / 0.25)), e = Math.sin(pr * Math.PI), n = (this.swN || 0) % 5;
+      if (P.rush) { ox = dirv * 12; pang = dirv * 8; }
+      else if (wt === 'bow') { ox = -dirv * 5 * e; pang = (n % 2 ? -4 : 3) * e * dirv; }
+      else if (wt === 'staff') { oy = -(n % 2 ? 8 : 3) * e; pang = (n % 3 - 1) * 5 * e * dirv; }
+      else if (wt === 'fist') { ox = dirv * (n % 2 ? 10 : 6) * e; oy = n === 2 ? -6 * e : 0; }
+      else if (n === 2) { oy = -4 * e; scm = 1 + 0.05 * e; pang = dirv * 6 * e; }
+      else if (n === 3) { oy = -12 * e; pang = -dirv * 10 * e; }
+      else if (n === 4) { ox = dirv * 16 * e; pang = dirv * 5 * e; }
+      else if (n === 1) { pang = -dirv * 4 * e; }
+      if (this.swCrit) { scm *= 1 + 0.14 * e; oy -= 6 * e; pang += dirv * 8 * e; }
+    }
+    spr.setScale(sc * scm).setFlipX(flip).setPosition(x + ox, y + oy).setDepth(y).setAlpha(al).setAngle(P.dead > 0 ? 75 : pang);
+    if (P.hurt > 0) spr.setTintFill(0xff5060).setAlpha(al * (0.55 + 0.45 * Math.cos(P.hurt * 40))); else if (this.swCrit && atk) spr.setTint(0xffe9a0); else spr.clearTint();
     if (P.hurt > 0 && P.hurt < 0.12) spr.clearTint();
     this.pShadow.setPosition(x, y + 1).setScale(0.5, 0.46).setDepth(y - 1);
     this.syncHelm(S, spr, sc, flip, al);
