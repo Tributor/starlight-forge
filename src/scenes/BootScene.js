@@ -7,7 +7,9 @@ import { SPRITE } from '../config.js';
 // 목록은 코드에 함께 묶는다: 휴대폰 앱 화면에서 파일 요청(XHR)이 막혀도 시작할 수 있게
 import MANIFEST from '../../public/assets/manifest.json';
 import ANCHORS_HERO_A from '../../public/assets/anchors_hero_a.json';
-const ANCHORS = { hero_a: ANCHORS_HERO_A };
+import ANCHORS_HERO_BOW from '../../public/assets/anchors_hero_bow.json';
+import ANCHORS_HERO_STAFF from '../../public/assets/anchors_hero_staff.json';
+const ANCHORS = { hero_a: ANCHORS_HERO_A, hero_bow: ANCHORS_HERO_BOW, hero_staff: ANCHORS_HERO_STAFF };
 
 // 진짜 그림이 있는 캐릭터의 빠진 동작은 자동 그림 대신 비슷한 동작으로 채운다
 // (피격 → 대기 앞 4장, 쓰러짐 → 피격 또는 대기). 쓰러짐은 코드에서 흐려지며 사라진다.

@@ -14,7 +14,12 @@ for sh in man['sheets']:
     for r, d in enumerate(DIRS):
         L = []
         for i in range(n):
-            a = im[r * cell:(r + 1) * cell, i * cell:(i + 1) * cell, 3] > 120
+            px = im[r * cell:(r + 1) * cell, i * cell:(i + 1) * cell].astype(int)
+            a = px[..., 3] > 120
+            # 지팡이 끝 수정(푸른 빛)은 머리로 치지 않는다
+            blue = (px[..., 2] > px[..., 0] + 25) & (px[..., 2] > 140) & (px[..., 1] > px[..., 0])
+            ys0 = np.nonzero(a)[0]
+            if len(ys0): a = a & ~(blue & (np.arange(cell)[:, None] < ys0.min() + (ys0.max() - ys0.min()) * .4))
             ys, xs = np.nonzero(a)
             if len(ys) < 50: L.append(L[-1] if L else [cell / 2, cell * .2, 40]); continue
             y0, y1 = ys.min(), ys.max(); H = y1 - y0

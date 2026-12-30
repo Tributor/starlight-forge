@@ -41,7 +41,7 @@ export class LegacyWorld extends Phaser.Scene {
     const lg = window.LG; this.lg = lg; this.get = lg.get;
     this.PX = this.get('PX'); this.PY = this.get('PY');
     this.FLAT = this.get('FLAT');
-    for (const k of ['hero_a', 'npc_dorna', 'npc_runa', 'npc_miru']) registerAnims(this, k);
+    for (const k of ['hero_a', 'hero_bow', 'hero_staff', 'npc_dorna', 'npc_runa', 'npc_miru']) registerAnims(this, k);
     this.mobKeys = new Set();
     for (const a of (this.cache.json.get('manifest')?.atlases || [])) { registerAnims(this, a.key); this.mobKeys.add(a.key); }
     this.makeShadow();

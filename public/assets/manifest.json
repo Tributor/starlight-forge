@@ -58,6 +58,62 @@
    "dirs": [
     "se"
    ]
+  },
+  {
+   "key": "hero_bow",
+   "action": "idle",
+   "file": "sprites/hero_bow_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_bow",
+   "action": "walk",
+   "file": "sprites/hero_bow_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow",
+   "action": "attack",
+   "file": "sprites/hero_bow_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow",
+   "action": "hurt",
+   "file": "sprites/hero_bow_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_staff",
+   "action": "idle",
+   "file": "sprites/hero_staff_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_staff",
+   "action": "walk",
+   "file": "sprites/hero_staff_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_staff",
+   "action": "attack",
+   "file": "sprites/hero_staff_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_staff",
+   "action": "hurt",
+   "file": "sprites/hero_staff_hurt.png",
+   "cell": 256,
+   "frames": 4
   }
  ],
  "images": [],
@@ -680,6 +736,8 @@
   }
  ],
  "anchors": [
-  "hero_a"
+  "hero_a",
+  "hero_bow",
+  "hero_staff"
  ]
 }
