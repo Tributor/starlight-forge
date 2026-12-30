@@ -2,6 +2,17 @@
 {
 const $=i=>document.getElementById(i);
 const SLOTN3=3; /* 공격 버튼 옆 스킬 칸 수 (12월 30일 요청: 3칸) */
+const LGV={ox:0,oy:0,ZM:1,BW:0,BH:0,wx0:0,wx1:0,wy0:0,wy1:0,vx0:0,vx1:0,vy0:0,vy1:0,sx:0,sy:0};
+const LGR={S:()=>S,P:()=>P,ZONES:()=>ZONES,WMAP:()=>WMAP,WS:()=>WS,CX:()=>CX,CY:()=>CY,paths:()=>paths,sh:()=>sh,circ:()=>circ,groundTex:()=>groundTex,townGround:()=>townGround,drawRoomFloors:()=>drawRoomFloors,VD:()=>VD,nodes:()=>nodes,npcs:()=>npcs,loot:()=>loot,drawDecor:()=>drawDecor,drawNode:()=>drawNode,drawNPC:()=>drawNPC,drawLoot:()=>drawLoot,npcMark:()=>npcMark,PET:()=>PET,drawPet:()=>drawPet,mobs:()=>mobs,drawMob:()=>drawMob,now:()=>now,PX:()=>PX,PY:()=>PY,FLAT:()=>FLAT,sang:()=>sang,wtype:()=>wtype,B:()=>B,ART:()=>ART,TLZ:()=>TLZ,OL:()=>OL,mkItem:()=>mkItem,recompute:()=>recompute,enterZone:()=>enterZone,nearNode:()=>nearNode,nearNpc:()=>nearNpc,NEARDOOR:()=>NEARDOOR,paused:()=>paused,calcStats:()=>calcStats};
+window.LG={get:k=>{const f=LGR[k];if(!f)return undefined;try{return f()}catch(e){return undefined}},setCx:c=>{const o=cx;cx=c;texCache=null;TPAT=null;return o},LGV};
+/* 화면에 작게 띄우는 문제 표시: 휴대폰에서 무엇이 막혔는지 캡처로 알 수 있게 */
+const DIAG={errs:[],el:null,t:0};
+function diagErr(m){m=String(m||'').slice(0,160);if(DIAG.errs.includes(m))return;DIAG.errs.push(m);if(DIAG.errs.length>4)DIAG.errs.shift();diagShow()}
+function diagShow(){if(!DIAG.el){DIAG.el=document.createElement('div');DIAG.el.id='diag';document.body.appendChild(DIAG.el)}const ph=window.PHW;const st=ph?(ph.ready?(performance.now()-(ph.alive||0)<1500?'새 엔진':'새 엔진 멈춤→기존 그리기'):'새 엔진 준비 중'):'새 엔진 없음';DIAG.el.textContent='['+st+(window.__game&&__game.renderer?' · '+(__game.renderer.type===2?'WebGL':'Canvas'):'')+(window.__lgload?' · '+window.__lgload:'')+'] '+DIAG.errs.join(' | ');DIAG.el.style.display=DIAG.errs.length||window.__lgdiag?'block':'none';DIAG.el.style.background=DIAG.errs.length?'rgba(150,20,20,.85)':'rgba(0,0,0,.35)'}
+window.addEventListener('error',e=>diagErr((e.message||'오류')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:'')));
+window.addEventListener('unhandledrejection',e=>diagErr('약속 실패: '+(e.reason&&e.reason.message||e.reason)));
+window.__diagErr=diagErr;setTimeout(()=>{window.__lgdiag=true;diagShow()},4000);
+
 const cv=$("cv");let cx=cv.getContext("2d");
 let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
@@ -2481,7 +2492,7 @@ $('pB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b|
 
 /* ---------- 루프 ---------- */
 let last=0;
-function loop(ts){let dt=Math.min(.05,((ts-last)/1000)||0);last=ts;PDT=dt;
+function loop(ts){requestAnimationFrame(loop);try{let dt=Math.min(.05,((ts-last)/1000)||0);last=ts;PDT=dt;
  if(hitstop>0){hitstop-=dt;dt=dt*.15}
  if(!paused)update(dt);
  if(MG&&!MG.done){MG.t+=dt;if(MG.stage==='heat'){if(MG.holding){MG.heatV=Math.min(1,MG.heatV+dt*(.5+(B[MG.o]?B[MG.o].t:1)*.04));heatLevel(MG.heatV);if(MG.heatV>=1)heatUp()}const hb=$('mgH');if(hb)hb.style.left=(MG.heatV*100)+'%'}else{const m=$('mgM');if(m)m.style.left=(mgPos()*100)+'%'}}
@@ -2489,7 +2500,7 @@ function loop(ts){let dt=Math.min(.05,((ts-last)/1000)||0);last=ts;PDT=dt;
  if(ART.ok&&!$('intro').hidden&&!$('iNew').hidden)drawPreview('ipv',S.look,0);
  if(PAN==='look')drawPreview('pv',playerLook(),1);else if(PAN==='npc'&&TALK)drawPreview('pv',Object.assign({},TALK.lk,{npcK:TALK.k,boot:'#8a5a34',glove:TALK.lk.skin,prop:TALK.prop,apron:TALK.k==='dorna',npc:1}),0);
  bgmTick();
- render();if(window.PHW&&PHW.ready)PHW.step(ts,dt);hudT-=dt;if(hudT<=0&&!paused){hudT=.1;hud()}requestAnimationFrame(loop)}
+ try{render()}catch(e){diagErr('그리기 오류: '+e.message);try{cx.setTransform(1,0,0,1,0,0)}catch(_){}}if(window.PHW&&PHW.ready)PHW.step(ts,dt);DIAG.t-=dt;if(DIAG.t<=0){DIAG.t=1;diagShow()}hudT-=dt;if(hudT<=0&&!paused){hudT=.1;try{hud()}catch(e){diagErr("상단 표시 오류: "+e.message)}}}catch(e){diagErr("진행 오류: "+e.message)}}
 
 /* ---------- 시작 ---------- */
 function start(d){hasSave=load(d||{});SND.mode=S.snd|0;enterZone(clamp(S.zone|0,0,ZONES.length-1));
@@ -2498,9 +2509,9 @@ function start(d){hasSave=load(d||{});SND.mode=S.snd|0;enterZone(clamp(S.zone|0,
  if(hasSave){$('iNew').hidden=true;$('iTx').textContent=`${S.name} · Lv ${S.lv} · ${titleOf()}`;$('iGo').textContent='이어하기'}
  $('iGo').addEventListener('click',()=>{au();if(!hasSave){const n=$('nmIn').value.trim().slice(0,8);if(n)S.name=n}$('intro').hidden=true;paused=false;hintT=hasSave?6:25;save();hud();sfx('craft',{gap:0});if(!hasSave)toast('목표를 따라가 보세요. 위쪽에 보여요');floorEnter(S.zone)});
  $('hGoal').addEventListener('pointerdown',e=>{e.stopPropagation();if(!$('intro').hidden||!$('panel').hidden)return;sfx('click');openP('quest')});
- window.claude?.hot?.snapshot?.(()=>({S}));
- requestAnimationFrame(loop)}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+ requestAnimationFrame(loop);
+ try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){diagErr('저장 연결 오류: '+e.message)}}
+try{window.claude?.hot?.ready?window.claude.hot.ready(d=>{try{start(d)}catch(e){diagErr('시작 오류: '+e.message);console.error(e)}}):start(window.claude?.hot?.data??{})}catch(e){diagErr('시작 오류: '+e.message);console.error(e)}
 
 /* ---------- 대화·퀘스트·외형 ---------- */
 function openNpc(n){TALK=n;openP('npc');sfx('click')}
@@ -2675,7 +2686,6 @@ function craftGoal(c){const recs=RC.filter(r=>r.c===c&&(!r.fl||maxFloor()>=r.fl)
  return h}}
 /* ================= 새 엔진(Phaser) 연결 =================
    바닥·벽·캐릭터·몬스터·소품은 Phaser가 그리고, 이 캔버스는 그 위에 효과·글자·조명·조이스틱만 그린다. */
-const LGV={ox:0,oy:0,ZM:1,BW:0,BH:0,wx0:0,wx1:0,wy0:0,wy1:0,vx0:0,vx1:0,vy0:0,vy1:0,sx:0,sy:0};
 function drawPlayerFX(){const x=PX(P.x,P.y),y=PY(P.x,P.y);let maxE=0;for(const [k] of SLOTS)if(S.eq[k])maxE=Math.max(maxE,S.eq[k].e);
  if(maxE>=10&&P.dead<=0){const gc=S.eq.weapon?GR[S.eq.weapon.g].c:'#ffd34a';cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.35+.15*Math.sin(now*4);cx.strokeStyle=gc;cx.lineWidth=3;cx.setLineDash([10,8]);cx.lineDashOffset=-now*30;cx.beginPath();cx.ellipse(x,y,26,10,0,0,Math.PI*2);cx.stroke();cx.setLineDash([]);if(maxE>=15)for(let i=0;i<5;i++){const a=now*2+i*1.256;nol(()=>circ(x+Math.cos(a)*24,y-24+Math.sin(a)*8-Math.sin(now*3+i)*6,2.2,'#fff'))}cx.restore()}
  if(P.slow>0){cx.globalAlpha=.6;cx.strokeStyle='#e8e2ff';cx.lineWidth=1;for(let i=0;i<6;i++){cx.beginPath();cx.moveTo(x,y-14);cx.lineTo(x+Math.cos(i)*18,y-14+Math.sin(i)*12);cx.stroke()}cx.globalAlpha=1}
@@ -2710,6 +2720,4 @@ function renderWorldPH(W,H){const z=ZONES[S.zone];OL=null;
  return{ox,oy}}
 /* Phaser 쪽에서 이 게임의 상태를 읽고, 옛 그림 함수로 소품을 구워 쓰게 하는 다리 */
 /* eval 없이 이름표로 읽는다 (휴대폰 앱 화면의 보안 규칙이 eval을 막을 수 있음) */
-const LGR={S:()=>S,P:()=>P,ZONES:()=>ZONES,WMAP:()=>WMAP,WS:()=>WS,CX:()=>CX,CY:()=>CY,paths:()=>paths,sh:()=>sh,circ:()=>circ,groundTex:()=>groundTex,townGround:()=>townGround,drawRoomFloors:()=>drawRoomFloors,VD:()=>VD,nodes:()=>nodes,npcs:()=>npcs,loot:()=>loot,drawDecor:()=>drawDecor,drawNode:()=>drawNode,drawNPC:()=>drawNPC,drawLoot:()=>drawLoot,npcMark:()=>npcMark,PET:()=>PET,drawPet:()=>drawPet,mobs:()=>mobs,drawMob:()=>drawMob,now:()=>now,PX:()=>PX,PY:()=>PY,FLAT:()=>FLAT,sang:()=>sang,wtype:()=>wtype,B:()=>B,ART:()=>ART,TLZ:()=>TLZ,OL:()=>OL,mkItem:()=>mkItem,recompute:()=>recompute,enterZone:()=>enterZone,nearNode:()=>nearNode,nearNpc:()=>nearNpc,NEARDOOR:()=>NEARDOOR,paused:()=>paused,calcStats:()=>calcStats};
-window.LG={get:k=>{const f=LGR[k];if(!f)return undefined;try{return f()}catch(e){return undefined}},setCx:c=>{const o=cx;cx=c;texCache=null;TPAT=null;return o},LGV};
 }

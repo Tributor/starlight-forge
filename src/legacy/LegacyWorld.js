@@ -60,13 +60,42 @@ export class LegacyWorld extends Phaser.Scene {
     this.fitCanvas();
     // 이후로는 기존판 루프가 화면을 그린 직후에 한 걸음씩 돌린다(두 화면이 같은 순간을 그림)
     this.game.loop.stop();
-    window.PHW = { ready: true, alive: performance.now(), step: (ts, dt) => { try { this.game.step(ts, dt * 1000); } catch (e) { console.warn('phaser step', e); } } };
+    window.PHW = { ready: true, alive: performance.now(), lost: false, step: (ts, dt) => {
+      if (window.PHW.lost) return;
+      try { this.game.step(ts, dt * 1000); } catch (e) { console.warn('phaser step', e); window.__diagErr?.('새 엔진 오류: ' + e.message); }
+    } };
+    // 휴대폰 그래픽 메모리가 모자라 화면이 꺼지면 기존판 그리기로 바로 넘긴다
+    const cv = this.game.canvas;
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.giveUp('그래픽 메모리 부족'); }, false);
+    window.__lgdiag = true; // 임시: 폰 화면 문제 확인용 작은 상태 표시
     document.body.classList.add('phw');
   }
 
+  // 새 엔진 화면이 비어 있으면(그래픽 오류) 기존판이 세계까지 직접 그리게 한다
+  giveUp(why) {
+    if (window.PHW.lost) return;
+    window.PHW.lost = true; window.PHW.alive = 0;
+    document.body.classList.remove('phw');
+    const el = document.getElementById('game'); if (el) el.style.display = 'none';
+    window.__diagErr?.(why + ': 기존 그리기로 전환');
+  }
+
+  // 가끔 화면 가운데 한 점을 읽어 정말 그려지는지 확인(바탕색은 불투명이라 0이면 안 그려진 것)
+  checkPixel() {
+    const r = this.game.renderer; if (!r || !r.snapshotPixel) return;
+    if (r.contextLost) { this.giveUp('그래픽 화면 꺼짐'); return; }
+    r.snapshotPixel(Math.floor(this.scale.width / 2), Math.floor(this.scale.height / 3), c => {
+      if (c && c.alpha === 0) { this.blank = (this.blank || 0) + 1; if (this.blank >= 3) this.giveUp('새 엔진 화면이 비어 있음'); }
+      else this.blank = 0;
+    });
+  }
+
   fitCanvas() {
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.round(window.innerWidth * this.dpr), h = Math.round(window.innerHeight * this.dpr);
+    const iw = Math.max(1, window.innerWidth), ih = Math.max(1, window.innerHeight);
+    // 큰 화면(펼친 폴드·태블릿)에서는 해상도를 조금 낮춰 그래픽 메모리를 아낀다
+    this.dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2400000 / (iw * ih))));
+    const w = Math.round(iw * this.dpr), h = Math.round(ih * this.dpr);
+    this.fitW = iw; this.fitH = ih;
     this.scale.resize(w, h); this.scale.setZoom(1 / this.dpr);
   }
 
@@ -99,7 +128,9 @@ export class LegacyWorld extends Phaser.Scene {
     this.syncPlayer(P, S);
     this.syncMobs(z);
     this.sweep();
-    window.PHW.alive = performance.now(); // 새 엔진이 끝까지 그렸다는 표시(멈추면 기존판 그리기로 돌아감)
+    if (window.innerWidth !== this.fitW || window.innerHeight !== this.fitH) this.fitCanvas();
+    if (this.frame === 20 || this.frame % 240 === 0) this.checkPixel();
+    if (!window.PHW.lost) window.PHW.alive = performance.now(); // 새 엔진이 끝까지 그렸다는 표시(멈추면 기존판 그리기로 돌아감)
   }
 
   artVersion() {

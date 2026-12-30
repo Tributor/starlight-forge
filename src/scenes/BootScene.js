@@ -4,6 +4,10 @@ import { makeTiles, makeProps, makeCharacterSheet, makeWallShade } from '../syst
 import { sliceSheet } from '../systems/anims.js';
 import { bus } from '../core/EventBus.js';
 import { SPRITE } from '../config.js';
+// 목록은 코드에 함께 묶는다: 휴대폰 앱 화면에서 파일 요청(XHR)이 막혀도 시작할 수 있게
+import MANIFEST from '../../public/assets/manifest.json';
+import ANCHORS_HERO_A from '../../public/assets/anchors_hero_a.json';
+const ANCHORS = { hero_a: ANCHORS_HERO_A };
 
 // 진짜 그림이 있는 캐릭터의 빠진 동작은 자동 그림 대신 비슷한 동작으로 채운다
 // (피격 → 대기 앞 4장, 쓰러짐 → 피격 또는 대기). 쓰러짐은 코드에서 흐려지며 사라진다.
@@ -25,9 +29,10 @@ function aliasMissing(scene, sheets) {
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
   preload() {
-    this.load.on('loaderror', f => console.warn('asset missing', f.key));
-    this.load.on('progress', v => bus.emit('loading', v));
-    this.load.json('manifest', 'assets/manifest.json');
+    this.load.on('loaderror', f => { console.warn('asset missing', f.key); window.__diagErr?.('그림 못 불러옴: ' + f.key); });
+    this.load.on('progress', v => { bus.emit('loading', v); window.__lgload = '그림 ' + Math.round(v * 100) + '%'; });
+    this.cache.json.add('manifest', MANIFEST);
+    for (const [k, v] of Object.entries(ANCHORS)) this.cache.json.add('anchors_' + k, v);
   }
   create() {
     const man = this.cache.json.get('manifest') || { sheets: [], images: [] };
@@ -37,7 +42,6 @@ export class BootScene extends Phaser.Scene {
     (man.atlases || []).forEach((a, i) => this.load.image(`${a.key}__atlas${i}`, 'assets/' + a.file));
     (man.tilesets || []).forEach(t => this.load.image(`tileset_${t.theme}`, 'assets/' + t.file));
     if (man.propAtlas) this.load.image('props__atlas', 'assets/' + man.propAtlas.file);
-    (man.anchors || []).forEach(k => this.load.json('anchors_' + k, `assets/anchors_${k}.json`));
     this.load.once('complete', () => {
       (man.sheets || []).forEach(s => { if (this.textures.exists(`${s.key}_${s.action}`)) sliceSheet(this, `${s.key}_${s.action}`, s.cell, s.frames, s.dirs); });
       // 한 파일에 여러 동작을 세로로 쌓은 몬스터 아틀라스

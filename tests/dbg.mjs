@@ -3,7 +3,7 @@ const root=path.resolve(process.env.DIST||'dist');
 const server=http.createServer((req,res)=>{let f=path.join(root,decodeURIComponent(req.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);res.end();return}res.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'}[path.extname(f)]||'application/octet-stream'});res.end(b)})}).listen(0);
 const {chromium}=await import('playwright-core');const sc=(await import('@sparticuz/chromium')).default;
 const browser=await chromium.launch({executablePath:await sc.executablePath(),args:[...sc.args,'--use-gl=angle','--use-angle=swiftshader'],headless:true});
-const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});
+const VW=+(process.env.VW||390),VH=+(process.env.VH||844),DSF=+(process.env.DSF||2);const page=await browser.newPage({viewport:{width:VW,height:VH},deviceScaleFactor:DSF,hasTouch:true,isMobile:true,userAgent:process.env.UA||undefined});
 page.on('console',m=>console.log('C',m.type(),m.text().slice(0,200)));page.on('pageerror',e=>console.log('E',e.message));
 await page.goto(`http://localhost:${server.address().port}/index.html`);
 await page.waitForFunction(()=>window.PHW&&PHW.ready,null,{timeout:30000});
