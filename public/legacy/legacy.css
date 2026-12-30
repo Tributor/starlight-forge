@@ -418,3 +418,24 @@ body.pbusy #diag{display:none!important}
 .dmid{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .dmid canvas{width:100%;max-width:220px;aspect-ratio:360/460;border-radius:14px;background:linear-gradient(#3b2a1f,#5a3e2a);box-shadow:inset 0 0 20px rgba(0,0,0,.5);cursor:pointer}
 .dmid .btn{padding:4px 12px;font-size:12px}
+/* 판정 기호: 금색 별, 초록 동그라미, 빨간 엑스 */
+.hits.big{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.jm{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:22px;font-weight:900;line-height:1;background:rgba(0,0,0,.06)}
+.jm.j3{color:#fff;background:radial-gradient(#ffe066,#f08c00);box-shadow:0 0 10px rgba(255,190,40,.8);text-shadow:0 1px 2px rgba(120,60,0,.6)}
+.jm.j2,.jm.j1{color:#fff;background:radial-gradient(#8ce99a,#2b8a3e)}.jm.j1{background:radial-gradient(#b2f2bb,#40c057)}
+.jm.j0{color:#fff;background:radial-gradient(#ff8787,#c92a2a)}
+.jm.jc{color:#e8590c;background:#fff3bf;animation:jc .6s ease-in-out infinite alternate}.jm.jn{color:#adb5bd}
+@keyframes jc{to{transform:scale(1.15)}}
+.jpop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:none;z-index:9;display:flex;flex-direction:column;align-items:center;animation:jpop .9s cubic-bezier(.2,1.6,.4,1) forwards}
+.jpop i{font-style:normal;font-size:96px;font-weight:900;line-height:1;-webkit-text-stroke:3px rgba(0,0,0,.35)}
+.jpop span{font-size:22px;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;margin-top:-4px}
+.jpop.j3 i{color:#ffd43b;filter:drop-shadow(0 0 14px #ffb700)}.jpop.j2 i,.jpop.j1 i{color:#51cf66;filter:drop-shadow(0 0 10px #2b8a3e)}.jpop.j0 i{color:#ff4d4d;filter:drop-shadow(0 0 10px #a00)}
+@keyframes jpop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25);opacity:1}60%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-160%) scale(.4);opacity:0}}
+/* 제작 경험치 */
+.xpcard .xl{display:flex;gap:8px;align-items:baseline;font-size:13px}.xpcard .xl span{flex:1}.xpcard .xl b{color:#2b8a3e}.xpcard .xl em{font-style:normal;font-weight:900;color:#e8590c;animation:jc .5s ease-in-out infinite alternate}
+.xpcard .xt{height:12px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden;margin:3px 0 8px}.xpcard .xt i{display:block;height:100%;background:linear-gradient(90deg,#74c0fc,#4dabf7)}
+.xpcard .ch .xt i{background:linear-gradient(90deg,#ffd43b,#fab005)}
+.cldlg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:grid;place-items:center}
+.cldlg .cbox{background:#fbf1dc;border-radius:16px;padding:18px 20px;max-width:340px;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#3b2a1f}.cldlg h3{margin:0 0 8px}.cldlg p{margin:4px 0}
+.cldlg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:grid;place-items:center}
+.cldlg .cbox{background:#fbf1dc;border-radius:16px;padding:18px 20px;max-width:340px;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#3b2a1f}.cldlg h3{margin:0 0 8px}.cldlg p{margin:4px 0}
