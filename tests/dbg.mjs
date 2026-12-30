@@ -4,6 +4,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,decodeURICompone
 const {chromium}=await import('playwright-core');const sc=(await import('@sparticuz/chromium')).default;
 const browser=await chromium.launch({executablePath:await sc.executablePath(),args:[...sc.args,'--use-gl=angle','--use-angle=swiftshader'],headless:true});
 const VW=+(process.env.VW||390),VH=+(process.env.VH||844),DSF=+(process.env.DSF||2);const page=await browser.newPage({viewport:{width:VW,height:VH},deviceScaleFactor:DSF,hasTouch:true,isMobile:true,userAgent:process.env.UA||undefined});
+if(process.env.HOT)await page.addInitScript(()=>{window.claude={hot:{ready:cb=>setTimeout(()=>cb({}),400),snapshot:()=>{}}}});
 page.on('console',m=>console.log('C',m.type(),m.text().slice(0,200)));page.on('pageerror',e=>console.log('E',e.message));
 await page.goto(`http://localhost:${server.address().port}/index.html`);
 await page.waitForFunction(()=>window.PHW&&PHW.ready,null,{timeout:30000});

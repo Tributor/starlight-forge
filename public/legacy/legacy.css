@@ -371,3 +371,24 @@ body.pbusy #autoW{display:none}
 #bPt .ski{inset:12% 16% 14%}#bPt small{position:absolute;right:2px;bottom:0;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:#2a1206;border:1px solid var(--gold,#e8c478);color:#ffe9a8;font:700 12px 'Gothic A1',sans-serif;text-align:center}
 #bDs .ski{inset:12% 16% 24%}
 .ab.sl.off .ski{filter:grayscale(1) brightness(.6)}
+/* 제작·강화 한 화면 보기 */
+@media (min-width:700px){
+ #panel[data-p=craft] .sheet,#panel[data-p=enh] .sheet{max-width:min(1180px,97vw)!important}
+ .two{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:12px;align-items:start}
+ .two>.col>.card:last-child{margin-bottom:0}
+ .two .stage{margin-bottom:8px}.two .stage canvas{aspect-ratio:2.4/1}
+ .two .catg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+ .two .tog.cat{padding:6px 8px;font-size:12px;line-height:1.3}.two .tog.cat b{font-size:13px}.two .tog.cat small{font-size:11px}
+ .two .card{padding:10px 12px}.two .big{margin-top:8px}
+ .two .grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+}
+@media (orientation:landscape) and (max-height:700px){.stage canvas{aspect-ratio:2.8/1}}
+@media (min-width:700px){
+ .two .catg{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .two .tog.cat{padding:5px 7px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:0}
+ .two .tog.cat span{font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+ .two .tog.cat small{font-size:10.5px}
+ .two .card h3{margin:0 0 4px}.two .card>p.muted{margin:0 0 6px!important;font-size:12px}
+}
+@media (min-width:860px){.two .catg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+body.pbusy #diag{display:none!important}

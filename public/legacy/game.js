@@ -669,13 +669,13 @@ function autoTick(dt){if(!S.auto||paused||!P||P.dead>0)return;const[,,il]=inDir(
  if(S.bag.length>=BAGMAX){S.auto=0;autoBtn();toast('가방이 가득 차서 자동 사냥을 멈췄어요. 가방을 정리해 주세요','#ffb3a0');return}
  AUTO.potT-=dt;const th=(S.autoPot==null?45:S.autoPot)/100;if(th>0&&AUTO.potT<=0&&P.hp<ST.hp*th&&((S.con.pot1||0)+(S.con.pot2||0))>0){AUTO.potT=2.5;usePot()}
  const wt=wtype(),R=WR[wt];let tg=null,b=1e9;
- for(const m of mobs){if(m.dead||(m.askip||0)>now)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<620&&d<b&&(d<R+20||autoClear(P.x,P.y,m.x,m.y))){b=d;tg=m}}
+ for(const m of mobs){if(m.dead||(m.askip||0)>now)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<(S.autoG!==0?430:620)&&d<b&&(d<R+20||autoClear(P.x,P.y,m.x,m.y))){b=d;tg=m}}
  AUTO.skT-=dt;if(tg&&b<R+150&&AUTO.skT<=0){const ks=[WBASE[wt],...(S.slots||[])].filter(Boolean);for(const k of ks){if(!asReady(k))continue;if(k==='mend'&&P.hp>ST.hp*.6)continue;castAS(k);AUTO.skT=.7;break}}
  if(P.gather||P.go||P.dash>0)return;
  const mv=Math.hypot(P.x-AUTO.lx,P.y-AUTO.ly);AUTO.lx=P.x;AUTO.ly=P.y;
  if(tg){if(b>R*.8){autoMove(tg.x,tg.y);if(mv<.3){AUTO.st+=dt;if(AUTO.st>1.4){tg.askip=now+6;AUTO.st=0}}else AUTO.st=0}return}
  let lb=null,ld=420;for(const l of loot){const d=Math.hypot(l.x-P.x,l.y-P.y);if(d<ld&&autoClear(P.x,P.y,l.x,l.y)){ld=d;lb=l}}if(lb){autoMove(lb.x,lb.y);return}
- if(S.autoG!==0){let nb=null,nd=520;for(const n of nodes){if(n.left<=0)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<nd&&autoClear(P.x,P.y,n.x,n.y)){nd=d;nb=n}}if(nb){P.go={k:'node',o:nb};return}}}
+ if(S.autoG!==0){let nb=null,nd=900;for(const n of nodes){if(n.left<=0)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<nd&&autoClear(P.x,P.y,n.x,n.y)){nd=d;nb=n}}if(nb){P.go={k:'node',o:nb};return}}}
 function pAuto(){const th=S.autoPot==null?45:S.autoPot;const opt=v=>`<button class="btn${th===v?'':' o'}" data-a="autopot" data-v="${v}">${v?v+'% 아래':'안 씀'}</button>`;
  return `<div class="card"><div class="row"><h3 class="sp">자동 사냥</h3><button class="btn${S.auto?'':' o'}" data-a="autotog">${S.auto?'켜짐':'꺼짐'}</button></div><p class="muted">가까운 몬스터를 찾아가 싸우고, 쓸 수 있는 스킬을 알아서 써요. 떨어진 아이템도 주워요. 조이스틱을 움직이면 잠깐 직접 조종하고, 손을 떼면 다시 자동으로 돌아와요.</p></div>
  <div class="card"><h3>물약 자동 사용</h3><p class="muted">체력이 이만큼 아래로 내려가면 물약을 마셔요.</p><div class="btns">${[0,30,45,60].map(opt).join('')}</div></div>
@@ -2364,7 +2364,7 @@ function openP(k){document.body.classList.add('pbusy');if(PAN==='bag'&&k!=='bag'
 function closeP(){if(MG&&MG.stage!=='prep'&&!MG.done)return;if(ENB)return;if(PAN==='bag')for(const x of S.bag)delete x.nw;if(MG&&MG.stage==='prep')MG=null;MG=null;PAN=null;document.body.classList.remove('pbusy');$('panel').hidden=true;paused=false;heatSnd(false);recompute();save();hud()}
 $('pX').addEventListener('click',closeP);
 $('panel').addEventListener('click',e=>{if(e.target.id==='panel')closeP()});
-function renderP(){const T={bag:'가방',craft:'제작 공방',enh:'별빛 강화',skill:'성장 · 칭호',zone:'탑 지도 · 층 이동',npc:TALK?TALK.n:'대화',quest:'퀘스트',look:'외형 꾸미기',shop:'상점 · 거래소',book:'모험 수첩',auto:'자동 사냥'};$('pT').textContent=T[PAN];const f={bag:pBag,craft:pCraft,enh:pEnh,skill:pSkill,zone:pZone,npc:pNpc,quest:pQuest,look:pLook,shop:pShop,book:pBook,auto:pAuto}[PAN];const sc=$('pB').scrollTop;$('pB').innerHTML=f();$('pB').scrollTop=sc}
+function renderP(){const T={bag:'가방',craft:'제작 공방',enh:'별빛 강화',skill:'성장 · 칭호',zone:'탑 지도 · 층 이동',npc:TALK?TALK.n:'대화',quest:'퀘스트',look:'외형 꾸미기',shop:'상점 · 거래소',book:'모험 수첩',auto:'자동 사냥'};$('pT').textContent=T[PAN];$('panel').dataset.p=PAN;const f={bag:pBag,craft:pCraft,enh:pEnh,skill:pSkill,zone:pZone,npc:pNpc,quest:pQuest,look:pLook,shop:pShop,book:pBook,auto:pAuto}[PAN];const sc=$('pB').scrollTop;$('pB').innerHTML=f();$('pB').scrollTop=sc}
 function findIt(id){if(id==null)return null;for(const [k] of SLOTS)if(S.eq[k]&&S.eq[k].id===id)return{it:S.eq[k],eq:k};const it=S.bag.find(i=>i.id===id);return it?{it,eq:null}:null}
 function itBtn(it,o={}){const better=!o.noUp&&!o.eq&&powerWith(it)>ST.power;return`<button class="it${o.sel?' sel':''}" data-a="${o.a||'sel'}" data-id="${it.id}" style="--g:${GR[it.g].c}" aria-label="${esc(iname(it))}">${icoIt(it,48)}${it.e?`<em class="en${it.e>=10?' hi':''}">+${it.e}</em>`:''}${it.u?'<i class="ub">★</i>':''}${it.nw?'<i class="nw">NEW</i>':''}${better?'<i class="up">▲</i>':''}</button>`}
 function statLines(it){const m=mainOf(it),L=[];if(m.atk)L.push(['공격력',fmt(m.atk)]);if(m.def)L.push(['방어력',fmt(m.def)]);if(m.hp)L.push(['최대 체력',fmt(m.hp)]);if(m.mspd)L.push(['이동 속도',`+${m.mspd.toFixed(1)}%`]);if(m.gt)L.push(['채집량',`+${m.gt}`]);const sm=subMul(it);
@@ -2437,9 +2437,9 @@ function finishCraft(){cntAdd('craft');const{r,o}=MG,skk=CAT[r.c].sk,rk=craftRk(
  else{const cnt=r.c==='p'?1+(ratio>=.66?1:0)+(ratio>=1?1:0)+(rk>=10?1:0):r.c==='e'?1+(ratio>=1?1:0)+(rk>=8?1:0):1+(ratio>=1?1:0);S.con[o]=(S.con[o]||0)+cnt;skXp(skk,Math.round((8+r.r*3)*(rk>r.r+6?.35:1)));MG.res={cnt,ratio};STG.ray=.8;STG.rayC='#ffe27a';sBurst(W2,Hh*.5,40,['#fff','#ffe27a','#bfe8ff'],280);sfx('craft',{gap:0})}
  save()}
 function pMG(){const{r,o}=MG,b=B[o],rk=S.sk[CAT[r.c].sk].r;const gc=MG.res&&MG.res.it?GR[MG.res.it.g].c:'#ff8a3d';
- const stage=`<div class="stage"><canvas id="stg" width="600" height="300"></canvas>${MG.done||MG.stage==='prep'?`<div class="sico${MG.done?' rev':''}" id="mgI" style="--g:${gc}">${icoOf(o)}</div>`:''}</div>`;
+ const stage=`<div class="stage"><canvas id="stg" width="600" height="300"></canvas>${MG.done||MG.stage==='prep'?`<div class="sico${MG.done?' rev':''}" id="mgI" style="--g:${gc}">${icoOf(o)}</div>`:''}</div><!--/stage-->`;
  if(MG.stage==='prep'){return stage+`<div class="card"><div class="iname">${outName(o)}</div>${b&&b.set?`<span class="chip">${SETS[b.set].n} 세트</span>`:''}${matChips(r.m)}</div>
-  <div class="card"><h3>첨가 재료 (선택)</h3><p class="muted" style="margin:0 0 8px">넣고 싶은 재료를 고르세요. 제작을 시작하면 함께 쓰여요.</p><div class="catg">${CATA.filter(ca=>!(b.s==='tool'&&['essence','frost','spore'].includes(ca.k))).map(ca=>{const have=(S.mat[ca.k]||0)-(r.m[ca.k]||0);return`<button class="tog cat ${MG.cats[ca.k]?'on':''}" data-a="cata" data-k="${ca.k}" ${have>=ca.q?'':'disabled'}><b>${MAT[ca.k][0]} ×${ca.q}</b><span>${ca.d}</span><small>보유 ${S.mat[ca.k]||0}</small></button>`}).join('')}</div></div>
+  <div class="card"><h3>첨가 재료 (선택)</h3><p class="muted" style="margin:0 0 8px">넣고 싶은 재료를 고르세요. 제작을 시작하면 함께 쓰여요.</p><div class="catg">${CATA.filter(ca=>!(b.s==='tool'&&['essence','frost','spore'].includes(ca.k))).slice().sort((x,y)=>((S.mat[y.k]||0)>=y.q)-((S.mat[x.k]||0)>=x.q)).map(ca=>{const have=(S.mat[ca.k]||0)-(r.m[ca.k]||0);return`<button class="tog cat ${MG.cats[ca.k]?'on':''}" data-a="cata" data-k="${ca.k}" ${have>=ca.q?'':'disabled'}><b>${MAT[ca.k][0]} ×${ca.q}</b><span>${ca.d}</span><small>보유 ${S.mat[ca.k]||0}</small></button>`}).join('')}</div></div>
   <button class="big" data-a="mgstart">가열부터 시작</button><div class="btns"><button class="btn o" data-a="mgback">취소</button></div>`}
  if(MG.done){const it=MG.res.it;let h=stage+`<div class="hits">${MG.sc.map(s=>['✕','○','◎','★'][s]).join(' ')}</div>`;
   if(it)h+=`<div class="res-b s" style="color:${GR[it.g].c}">${GR[it.g].n} ${esc(it.nm||B[it.b].n)} 완성!</div>`+itCard(it,null);else h+=`<div class="res-b s">${CON[o][0]} ${MG.res.cnt}개 완성!</div>`;
@@ -2454,7 +2454,7 @@ function pMG(){const{r,o}=MG,b=B[o],rk=S.sk[CAT[r.c].sk].r;const gc=MG.res&&MG.r
  return stage+`<div class="mg"><b>${outName(o)}</b> · ${stN} ${MG.si+1}/${MG.steps.length}
  <div class="mgbar">${zz(pw*3.5,'z3')}${zz(pw*2,'z2')}${zz(pw,'z1')}<b id="mgM" style="left:${mgPos()*100}%"></b></div>
  ${fb}${prog}<button class="big" data-p="strike">${MG.stage==='quench'?'물에 담그기!':MG.stage==='stir'?'젓기!':MG.stage==='inscribe'?'주입!':'두드리기!'}</button><p class="muted">막대가 노란 칸에 올 때 누르세요. ★가 많을수록 높은 등급이 나와요.</p></div>`}
-function pEnh(){const s=findIt(enSel);const all=[...SLOTS.map(([k])=>S.eq[k]).filter(Boolean),...S.bag];let h=`<div class="stage"><canvas id="stg" width="600" height="300"></canvas>${s?`<div class="sico${ENB?' charge':''}" id="enI" style="--g:${GR[s.it.g].c}">${icoIt(s.it)}${s.it.e?`<em>+${s.it.e}</em>`:''}</div>`:''}</div>`;
+function pEnh(){const s=findIt(enSel);const all=[...SLOTS.map(([k])=>S.eq[k]).filter(Boolean),...S.bag];let h=`<div class="stage"><canvas id="stg" width="600" height="300"></canvas>${s?`<div class="sico${ENB?' charge':''}" id="enI" style="--g:${GR[s.it.g].c}">${icoIt(s.it)}${s.it.e?`<em>+${s.it.e}</em>`:''}</div>`:''}</div><!--/stage-->`;
  if(ENR)h+=`<div class="res-b ${ENR.c}">${esc(ENR.t)}</div>`;
  if(s){const it=s.it,e=it.e;const sp=stPick(it);const rate=enRate(it,sp);const cost=enCost(it);const cur=mainOf(it),nxt=mainOf(Object.assign({},it,{e:e+1}));const mk=cur.atk?'atk':cur.def?'def':cur.hp?'hp':null;
   const risk=ENO.ward?'단계 유지 (수호의 기름)':e<5?'단계 유지':e<10?'1단계 하락':e<15?'1단계 하락 · 10% 확률로 파괴':'1단계 하락 · 15% 확률로 파괴';
@@ -2548,6 +2548,7 @@ function start(d){hasSave=load(d||{});SND.mode=S.snd|0;enterZone(clamp(S.zone|0,
  $('hGoal').addEventListener('pointerdown',e=>{e.stopPropagation();if(!$('intro').hidden||!$('panel').hidden)return;sfx('click');openP('quest')});
  $('bDs').innerHTML=skIco('dash','구르기');
  {const ab=document.createElement('div');ab.id='autoW';ab.innerHTML='<button class="pill" id="autoB"></button><button class="pill" id="autoS" aria-label="자동 사냥 설정">⚙</button>';document.body.appendChild(ab);ab.style.display='none';$('autoB').addEventListener('click',e=>{e.stopPropagation();if(paused)return;S.auto=S.auto?0:1;autoBtn();sfx('click');toast(S.auto?'자동 사냥을 켰어요':'자동 사냥을 껐어요');save()});$('autoS').addEventListener('click',e=>{e.stopPropagation();if(!$('intro').hidden)return;sfx('click');openP('auto')});autoBtn()}
+ if(window.__introReady)try{introPanes()}catch(e){diagErr('시작 화면 오류: '+e.message)}
  requestAnimationFrame(loop);
  try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){diagErr('저장 연결 오류: '+e.message)}}
 try{window.claude?.hot?.ready?window.claude.hot.ready(d=>{try{start(d)}catch(e){diagErr('시작 오류: '+e.message);console.error(e)}}):start(window.claude?.hot?.data??{})}catch(e){diagErr('시작 오류: '+e.message);console.error(e)}
@@ -2671,7 +2672,7 @@ $('pB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b|
 
 /* ================= 시작 화면 메뉴: 이어하기 · 새로 시작 · 캐릭터 · 설정 · 게임 소개 · 친구와 함께(준비 중) ================= */
 const GVER=11;
-(function(){const pane=$('iPane');if(!pane)return;const has=typeof hasSave!=='undefined'&&hasSave;
+function introPanes(){if(introPanes.done)return;introPanes.done=1;const pane=$('iPane');if(!pane)return;const has=typeof hasSave!=='undefined'&&hasSave;
  const show=(h)=>{pane.innerHTML=h;pane.hidden=false;sfx('click')};
  if(has){$('iNew').hidden=true;$('iNewB').hidden=false;const old=(S.ver||0)<GVER;$('iTx').textContent=`${S.name} · Lv ${S.lv} · ${titleOf()}${old?' · 새 버전이 나왔어요':''}`;if(old)$('iTx').insertAdjacentHTML('afterend','<p style="color:#ffd27a;font-size:12.5px;margin:-6px 0 10px">예전 저장으로 이어해도 되고, 새로 시작해서 처음부터 해 봐도 좋아요.</p>')}
  else{$('iNewB').hidden=true;$('iChar').hidden=true}
@@ -2693,7 +2694,7 @@ const GVER=11;
 <h4>제작과 강화</h4>재료를 모아 망치질로 무기와 갑옷을 만들고, 강화석으로 +20까지 강화해요. 장비는 일반·고급·희귀·걸작·전설 다섯 등급이에요.
 <h4>필드 보스</h4>필드의 둥지에 정해진 시간마다 필드 보스가 나와요. 지도에서 남은 시간을 볼 수 있어요.`);
  $('iCoop').onclick=()=>show(`<h4>친구와 함께 (준비 중)</h4>친구를 초대해 보스와 사냥 던전을 같이 도는 기능을 준비하고 있어요. 계정과 서버가 생기면 열려요.`);
-})();
+}
 /* ================= 제작 연출 더하기: 등급 빛기둥 · 대성공/전설 문구 · 실패 연기 · 완벽한 망치질 표시 ================= */
 STG.pil=0;STG.pilC='#fff';STG.ban='';STG.banT=0;STG.banC='#fff';STG.pf=[];
 {const _fc2=finishCraft;finishCraft=function(){_fc2();const R=MG&&MG.res;if(!R)return;const it=R.it;
@@ -2759,4 +2760,14 @@ function renderWorldPH(W,H){const z=ZONES[S.zone];OL=null;
  return{ox,oy}}
 /* Phaser 쪽에서 이 게임의 상태를 읽고, 옛 그림 함수로 소품을 구워 쓰게 하는 다리 */
 /* eval 없이 이름표로 읽는다 (휴대폰 앱 화면의 보안 규칙이 eval을 막을 수 있음) */
+
+/* ================= 제작·강화 창 한 화면 보기 (12월 30일 요청) =================
+   넓은 화면에서는 왼쪽(작업대 그림·아이템·필요 재료)과 오른쪽(첨가 재료·버튼)을 나란히 둔다 */
+function twoCol(a,b){return `<div class="two"><div class="col">${a}</div><div class="col">${b}</div></div>`}
+{const _m=pMG;pMG=function(){const h=_m(),i=h.indexOf('<!--/stage-->');if(i<0)return h;let a=h.slice(0,i),b=h.slice(i+13);
+ if(MG&&MG.stage==='prep'){const j=b.indexOf('<div class="card"><h3>첨가');if(j>0){a+=b.slice(0,j);b=b.slice(j)}const q=b.indexOf('<button class="big" data-a="mgstart"');if(q>0){a+=b.slice(q);b=b.slice(0,q)}}
+ return twoCol(a,b)}}
+{const _e=pEnh;pEnh=function(){const h=_e(),i=h.indexOf('<!--/stage-->');if(i<0)return h;const a=h.slice(0,i),b=h.slice(i+13),k=b.indexOf('<div class="card"><h3>장비 고르기</h3>');
+ return k>=0?twoCol(a+b.slice(k),b.slice(0,k)):twoCol(a,b)}}
+window.__introReady=1;if(typeof S!=='undefined'&&S)try{introPanes()}catch(e){diagErr('시작 화면 오류: '+e.message)}
 }
