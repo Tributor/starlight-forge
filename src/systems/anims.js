@@ -4,13 +4,14 @@ import { SPRITE } from '../config.js';
 const FPS = { idle: 8, walk: 14, attack: 18, hurt: 12, death: 10 };
 
 export function registerAnims(scene, key) {
-  for (const [act, n] of Object.entries(SPRITE.actions)) {
+  for (const act of Object.keys(SPRITE.actions)) {
     const tkey = `${key}_${act}`; if (!scene.textures.exists(tkey)) continue;
     const t = scene.textures.get(tkey);
     for (const d of SPRITE.dirs) {
       const ak = `${key}_${act}_${d}`; if (scene.anims.exists(ak)) continue;
       const frames = [];
-      for (let i = 0; i < n; i++) if (t.has(`${d}_${i}`)) frames.push({ key: tkey, frame: `${d}_${i}` });
+      const take = t.customData?.alias === 'idle' && act === 'hurt' ? 4 : 64; // 별칭이면 원본 프레임 수만큼
+      for (let i = 0; i < Math.min(take, 64); i++) { if (!t.has(`${d}_${i}`)) break; frames.push({ key: tkey, frame: `${d}_${i}` }); }
       if (!frames.length) continue;
       scene.anims.create({ key: ak, frames, frameRate: FPS[act] || 10, repeat: act === 'idle' || act === 'walk' ? -1 : 0 });
     }

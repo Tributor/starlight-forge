@@ -9,7 +9,7 @@ export const FONT = '"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun G
 // 스프라이트 시트 규격 (docs/ART_STYLE.md 와 같아야 함)
 export const SPRITE = {
   cell: 256,           // 한 프레임 크기(px)
-  scale: 0.42,         // 게임 안 표시 배율
+  scale: 0.5,          // 게임 안 표시 배율 (셀 256 → 128px)
   dirs: ['s', 'se', 'e', 'ne', 'n'], // 시트의 행 순서. sw/w/nw 는 좌우 반전
   actions: { idle: 8, walk: 10, attack: 10, hurt: 4, death: 8 }
 };

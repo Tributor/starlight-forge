@@ -53,6 +53,8 @@ export class Monster extends Actor {
         break;
       }
       case 'windup':
+        if (this.sprite.anims.getProgress() >= 0.4) this.sprite.anims.pause();
+        this.lockUntil = this.scene.time.now + 200;
         if (this.t >= this.wup) this.release(w);
         break;
       case 'dash': {
@@ -78,13 +80,16 @@ export class Monster extends Actor {
   windup(kind, sec) {
     this.state = 'windup'; this.t = 0; this.wup = sec; this.wkind = kind;
     const w = this.scene.world;
-    this.play('attack', true); this.sprite.anims.pause(); // 예고 동안 자세 고정
+    // 공격 그림의 앞부분(준비 동작)을 예고 시간에 맞춰 천천히 재생하고, 나머지는 공격 순간에 재생
+    this.play('attack', true);
+    const an = this.sprite.anims.currentAnim;
+    if (an) this.sprite.anims.timeScale = (an.frames.length / an.frameRate * 0.4) / Math.max(0.2, sec);
     if (kind === 'melee') this.tele = w.telegraph(this.x, this.y, 1.1 + this.r, sec);
     if (kind === 'charge') { this.dv = norm(w.player.x - this.x, w.player.y - this.y); this.tele = w.telegraphLine(this, this.dv, 4.5, sec); }
     if (kind === 'shot') this.sprite.setTint(0xfff0a0);
   }
   release(w) {
-    this.sprite.anims.resume();
+    this.sprite.anims.timeScale = 1; this.sprite.anims.resume(); this.lockUntil = this.scene.time.now + 250;
     if (this.baseTint) this.sprite.setTint(this.baseTint); else this.sprite.clearTint();
     const p = w.player;
     if (this.wkind === 'melee') { if (Math.hypot(p.x - this.x, p.y - this.y) < 1.2 + this.r + p.r) w.hitPlayer(this.atk, this); this.state = 'chase'; this.cd = 1.1 + Math.random() * 0.5; }
@@ -115,8 +120,12 @@ export class Monster extends Actor {
   }
   die() {
     this.dead = true; this.state = 'dead'; this.tele?.destroy();
-    this.play('death', true);
-    this.scene.tweens.add({ targets: [this.sprite, this.shadow], alpha: 0, delay: 350, duration: 400, onComplete: () => this.destroy() });
+    this.play('death', true); this.sprite.anims.timeScale = 1;
+    this.sprite.setTintFill(0xffffff);
+    this.scene.time.delayedCall(60, () => { if (this.sprite.active) { this.sprite.clearTint(); if (this.baseTint) this.sprite.setTint(this.baseTint); } });
+    const sy = this.sprite.scaleY;
+    this.scene.tweens.add({ targets: this.sprite, scaleY: sy * 0.25, scaleX: this.sprite.scaleX * 1.3, alpha: 0, delay: 200, duration: 380, ease: 'Quad.in' });
+    this.scene.tweens.add({ targets: this.shadow, alpha: 0, delay: 250, duration: 400, onComplete: () => this.destroy() });
     this.hpBar?.clear(); this.label?.destroy();
   }
 }

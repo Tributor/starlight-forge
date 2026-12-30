@@ -104,7 +104,7 @@ export function genField(floor) {
     const cx = rng.int(14, W - 14), cy = rng.int(14, H - 14), rr = rng.int(2, 4);
     for (let y = -rr; y <= rr; y++) for (let x = -rr; x <= rr; x++) if (x * x + y * y <= rr * rr) g.set(cx + x, cy + y, T.WATER);
   }
-  const start = { x: 12, y: 12 }, dEnt = { x: W - 14, y: H - 14 };
+  const start = { x: 17, y: 17 }, dEnt = { x: W - 19, y: H - 19 }; // 섬 모양 안쪽에 두어야 가장자리 벽에 끼지 않는다
   // 시작~던전 입구까지 길
   carveLine(g, start, { x: W / 2 | 0, y: H / 2 | 0 }, T.PATH, 2, rng);
   carveLine(g, { x: W / 2 | 0, y: H / 2 | 0 }, dEnt, T.PATH, 2, rng);

@@ -1,1 +1,10 @@
-{ "sheets": [], "images": [] }
+{
+  "note": "그림 시트 목록. cell=칸 크기, frames=열 수, 행은 s se e ne n. alias 는 없는 동작을 다른 동작 그림으로 대신한다.",
+  "sheets": [
+    { "key": "hero_a", "action": "idle", "file": "sprites/hero_a_idle.png", "cell": 256, "frames": 8 },
+    { "key": "hero_a", "action": "walk", "file": "sprites/hero_a_walk.png", "cell": 256, "frames": 10 },
+    { "key": "hero_a", "action": "attack", "file": "sprites/hero_a_attack.png", "cell": 256, "frames": 10 },
+    { "key": "hero_a", "action": "hurt", "file": "sprites/hero_a_hurt.png", "cell": 256, "frames": 4 }
+  ],
+  "images": []
+}
