@@ -1,0 +1,20 @@
+{
+  "name": "starlight-forge",
+  "private": true,
+  "version": "0.1.0",
+  "description": "별빛 공방 - 모바일 쿼터뷰 액션 RPG (Phaser 3)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "node tests/data.test.mjs && node tests/mapgen.test.mjs",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}

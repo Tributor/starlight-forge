@@ -1,0 +1,25 @@
+// 시트 → Phaser 애니메이션 등록. 이름 규칙: `${key}_${action}_${dir}`
+import { SPRITE } from '../config.js';
+
+const FPS = { idle: 8, walk: 14, attack: 18, hurt: 12, death: 10 };
+
+export function registerAnims(scene, key) {
+  for (const [act, n] of Object.entries(SPRITE.actions)) {
+    const tkey = `${key}_${act}`; if (!scene.textures.exists(tkey)) continue;
+    const t = scene.textures.get(tkey);
+    for (const d of SPRITE.dirs) {
+      const ak = `${key}_${act}_${d}`; if (scene.anims.exists(ak)) continue;
+      const frames = [];
+      for (let i = 0; i < n; i++) if (t.has(`${d}_${i}`)) frames.push({ key: tkey, frame: `${d}_${i}` });
+      if (!frames.length) continue;
+      scene.anims.create({ key: ak, frames, frameRate: FPS[act] || 10, repeat: act === 'idle' || act === 'walk' ? -1 : 0 });
+    }
+  }
+}
+
+// 실제 그림 시트: 격자(행=방향, 열=프레임)를 프레임 이름으로 쪼갠다
+export function sliceSheet(scene, tkey, cell, frames, dirs = SPRITE.dirs) {
+  const t = scene.textures.get(tkey);
+  dirs.forEach((d, r) => { for (let i = 0; i < frames; i++) t.add(`${d}_${i}`, 0, i * cell, r * cell, cell, cell); });
+  t.customData = { cell, placeholder: false };
+}
