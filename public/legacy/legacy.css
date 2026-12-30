@@ -392,3 +392,7 @@ body.pbusy #autoW{display:none}
 }
 @media (min-width:860px){.two .catg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 body.pbusy #diag{display:none!important}
+/* 12/30 요청: 가로 화면 강화·제작 창에서 큰 버튼과 아래 안내 글씨가 겹치지 않게 */
+.big{height:auto!important;min-height:64px;padding:10px 14px;line-height:1.2;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center;flex-wrap:wrap}
+.big+p.muted,.two .card>.big+p.muted{margin:12px 0 0!important;line-height:1.45;position:static}
+@media (orientation:landscape) and (max-height:620px){.big{min-height:54px;font-size:22px}}

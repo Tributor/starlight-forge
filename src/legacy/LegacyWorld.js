@@ -142,6 +142,7 @@ export class LegacyWorld extends Phaser.Scene {
   enterZone(zk, z, WMAP) {
     this.zoneKey = zk; this.theme = pickTheme(z);
     this.dropBakes(true);
+    if (this.doorTx) { for (const e of this.doorTx.values()) { e.img.destroy(); if (this.textures.exists(e.key)) this.textures.remove(e.key); } this.doorTx.clear(); }
     for (const c of this.chunks.values()) { c.img?.destroy(); if (this.textures.exists(c.key)) this.textures.remove(c.key); }
     this.chunks.clear();
     for (const s of this.mobSpr.values()) { s.spr.destroy(); s.sh.destroy(); }
@@ -256,11 +257,12 @@ export class LegacyWorld extends Phaser.Scene {
     for (const d of VD) {
       if (!inV(d.px, d.py, 260)) continue;
       const flat = this.FLAT.has(d.t);
-      const big = d.t === 'house' || d.t === 'shop' || d.t === 'fount' || (d.t && d.t[0] === 't' && d.t.length > 3) || d.t === 'portal';
+      const big = d.t === 'house' || d.t === 'shop' || d.t === 'fount' || (d.t && d.t[0] === 't' && d.t.length > 3) || d.t === 'portal' || d.t === 'door';
       let sig = '';
-      if (d.t === 'door') sig = d.D.open ? 'o' : 'c';
+      if (d.t === 'door') { const at = d.D.ot != null ? performance.now() / 1000 - d.D.ot : 9; sig = (d.D.open ? 'o' : 'c') + (at < 1.9 ? 'a' : '') + (window.LG.get('WMAP')?.key ? 'k' : ''); d.__live = at < 1.9 ? 1 : 0; }
       else if (d.t === 'chest') { const at = d.c.ot != null ? performance.now() / 1000 - d.c.ot : 9; sig = (d.c.open ? 'o' : 'c') + (at < 1.7 ? 'a' : ''); d.__live = at < 1.7 ? 1 : (!d.c.open ? 3 : 0); }
-      const live = d.t === 'portal' ? 4 : d.t === 'chest' ? d.__live : 0;
+      const live = d.t === 'portal' ? 4 : (d.t === 'chest' || d.t === 'door') ? d.__live : 0;
+      if (d.t === 'door') { this.doorEnt(d, sig, () => drawDecor(d, z)); continue; }
       this.ent(d, sig, () => drawDecor(d, z), d.px, d.py, big ? 640 : 320, flat ? -1e5 + d.py : d.py, live, d.t === 'twall' || d.t === 'ttower' || d.t === 'tgate' || d.t === 'house' || d.t === 'shop');
     }
     for (const n of nodes) {
@@ -285,6 +287,7 @@ export class LegacyWorld extends Phaser.Scene {
   ent(o, sig, draw, ax, ay, size, depth, live, fade, moving) {
     let e = this.ents.get(o);
     const need = !e || e.sig !== sig || (live && this.frame - e.at >= live) || e.stale;
+    if (e && e.img && e.sig && sig && e.sig[0] !== sig[0]) { e.img.destroy(); e.img = null; } // 닫힘↔열림이 바뀌면 그림을 새로 만든다
     if (need) {
       if (!e || !e.img || this.bakeQ < BAKE_PER_FRAME || live) {
         if (!live) this.bakeQ++;
@@ -305,6 +308,31 @@ export class LegacyWorld extends Phaser.Scene {
     const dx = moving ? 0 : 0;
     e.img.setPosition(ax + e.offX + dx, ay + e.offY).setDepth(depth).setVisible(true);
     if (fade) { const pc = this.Pp; const near = Math.abs(pc[0] - ax) < 90 && pc[1] < ay && ay - pc[1] < 150; e.img.setAlpha(near ? 0.45 : 1); }
+  }
+
+  // 문: 열리는 연출이 매 프레임 바뀌므로 문마다 캔버스 그림 하나를 두고 다시 그린다
+  doorEnt(d, sig, draw) {
+    if (!this.doorTx) this.doorTx = new Map();
+    let e = this.doorTx.get(d);
+    const R = BAKE_RES, size = 600, ay0 = 0.8;
+    if (!e) {
+      const key = 'lgdoor_' + (this._dn = (this._dn || 0) + 1);
+      const cvs = document.createElement('canvas'); cvs.width = cvs.height = size * R; cvs.getContext('2d', { willReadFrequently: true });
+      const tex = this.textures.addCanvas(key, cvs);
+      e = { key, tex, img: this.add.image(0, 0, key).setOrigin(0, 0).setScale(1 / R), sig: null, at: 0 };
+      this.doorTx.set(d, e);
+    }
+    const live = d.__live;
+    if (e.sig !== sig || (live && this.frame - e.at >= 1)) {
+      const g = e.tex.context; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, size * R, size * R);
+      g.setTransform(R, 0, 0, R, (size / 2 - d.px) * R, (size * ay0 - d.py) * R);
+      const old = this.lg.setCx(g); window.__LGBAKE = 1;
+      try { draw(); } catch (err) { /* 문 하나 실패해도 계속 */ } finally { this.lg.setCx(old); window.__LGBAKE = 0; }
+      e.tex.refresh(); e.sig = sig; e.at = this.frame;
+    }
+    e.seen = this.frame;
+    const pc = this.Pp, near = d.D.open && Math.abs(pc[0] - d.px) < 140 && pc[1] < d.py + 40 && d.py - pc[1] < 200;
+    e.img.setPosition(d.px - size / 2, d.py - size * ay0).setDepth(d.py + 95).setAlpha(near ? 0.5 : 1).setVisible(true);
   }
 
   bake(draw, ax, ay, size, reuseKey) {
@@ -348,6 +376,7 @@ export class LegacyWorld extends Phaser.Scene {
       if (e.img) e.img.setVisible(false);
       if (this.frame - (e.seen || 0) > 900) { e.img?.destroy(); if (e.tex && this.textures.exists(e.tex)) this.textures.remove(e.tex); this.ents.delete(o); }
     }
+    if (this.doorTx) for (const e of this.doorTx.values()) if (e.seen !== this.frame) e.img.setVisible(false);
     for (const [k, c] of this.chunks) { if (c.img) c.img.setVisible(c.seen === this.frame); if (this.frame - c.seen > 300) { c.img?.destroy(); if (this.textures.exists(k)) this.textures.remove(k); this.chunks.delete(k); } }
     for (const [m, s] of this.mobSpr) if (s.seen !== this.frame) { s.spr.destroy(); s.sh.destroy(); this.mobSpr.delete(m); }
     for (const [n, s] of this.npcSpr) if (s.seen !== this.frame) { s.spr.setVisible(false); s.sh.setVisible(false); }
