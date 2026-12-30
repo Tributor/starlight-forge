@@ -41,7 +41,7 @@ export class LegacyWorld extends Phaser.Scene {
     const lg = window.LG; this.lg = lg; this.get = lg.get;
     this.PX = this.get('PX'); this.PY = this.get('PY');
     this.FLAT = this.get('FLAT');
-    for (const k of ['hero_a', 'hero_bow', 'hero_staff', 'npc_dorna', 'npc_runa', 'npc_miru']) registerAnims(this, k);
+    for (const k of ['hero_a', 'hero_bow', 'hero_staff', 'npc_dorna', 'npc_runa', 'npc_miru', ...['robe', 'leather', 'plate', 'scale', 'silk', 'frost'].map(l => 'hero_a_' + l)]) registerAnims(this, k);
     this.mobKeys = new Set();
     for (const a of (this.cache.json.get('manifest')?.atlases || [])) { registerAnims(this, a.key); this.mobKeys.add(a.key); }
     this.makeShadow();
@@ -52,7 +52,8 @@ export class LegacyWorld extends Phaser.Scene {
     this.player = this.add.sprite(0, 0, 'hero_a_idle', 's_0').setOrigin(0.5, 0.86);
     this.helm = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 1).setVisible(false);
     this.anchors = {};
-    for (const k of ['hero_a', 'hero_bow', 'hero_staff']) { const j = this.cache.json.get('anchors_' + k); if (j) this.anchors[k] = j; }
+    window.__dollDraw = (g, w, h, di, t) => { try { return this.drawDoll(g, w, h, di, t); } catch (e) { return false; } };
+    for (const k of (this.registry.get('anchorKeys') || ['hero_a', 'hero_bow', 'hero_staff'])) { const j = this.cache.json.get('anchors_' + k); if (j) this.anchors[k] = j; }
     this.pShadow = this.add.image(0, 0, 'lg_shadow');
     this.prev = { swing: 0, combo: 0 };
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -409,6 +410,8 @@ export class LegacyWorld extends Phaser.Scene {
     if (swingStart && !(P.spin > 0)) { const t = this.get('now'); this.swN = t - (this.swT || -9) < 1.3 ? ((this.swN || 0) + 1) % 5 : 0; this.swT = t; this.swCrit = 0; }
     if (P.critT > 0.3) this.swCrit = 1;
     if (act === 'attack' && hk === 'hero_a' && !(P.spin > 0)) { const v = ['attack', 'atk2', 'atk3', 'attack', 'atk3'][(P.combo ? (P.combo.n || 0) : (this.swN || 0)) % 5]; if (this.anims.exists(`hero_a_${v}_s`)) act = v; }
+    // 입은 갑옷에 맞는 그림(시트가 있는 동작만, 없으면 기본 그림)
+    { const bk = this.bodyKey(hk); if (bk !== hk && this.anims.exists(`${bk}_${act}_${sd}`)) hk = bk; }
     const k = `${hk}_${act}_${sd}`;
     this.heroKey = hk;
     const spr = this.player;
@@ -442,10 +445,52 @@ export class LegacyWorld extends Phaser.Scene {
     this.syncHelm(S, spr, sc, flip, al);
   }
 
+  // 몸통 장비의 생김새(look)로 갑옷을 입은 시트를 고른다
+  bodyKey(hk) {
+    if (hk !== 'hero_a') return hk;
+    const S = this.get('S'), B = this.get('B'), it = S && S.eq && S.eq.body, b = it && B && B[it.b], look = b && b.look;
+    return look && this.textures.exists(`hero_a_${look}_idle`) ? `hero_a_${look}` : hk;
+  }
+  // 투구 그림을 아이콘과 같은 접두어 색으로 물들인다(가방 아이콘과 같은 규칙)
+  helmTex(it, look, d) {
+    const L = this.get('itLook') ? this.get('itLook')(it) : null;
+    if (!L) return ['helms', `${look}_${d}`];
+    const key = `hc_${look}_${d}_${L.c}_${L.a}`;
+    if (!this.textures.exists(key)) {
+      const f = this.textures.getFrame('helms', `${look}_${d}`); if (!f) return ['helms', `${look}_${d}`];
+      const c = document.createElement('canvas'); c.width = f.cutWidth; c.height = f.cutHeight; const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, f.cutWidth, f.cutHeight);
+      const id = g.getImageData(0, 0, c.width, c.height), q = id.data, tr = parseInt(L.c.slice(1, 3), 16), tg = parseInt(L.c.slice(3, 5), 16), tb = parseInt(L.c.slice(5, 7), 16), amt = L.a;
+      for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const Lm = (q[i] * .3 + q[i + 1] * .59 + q[i + 2] * .11) / 255, k = Lm < .5 ? 2 * Lm : 1, hi = Lm < .5 ? 0 : (Lm - .5) * 2; q[i] = q[i] * (1 - amt) + (tr * k + (255 - tr) * hi) * amt; q[i + 1] = q[i + 1] * (1 - amt) + (tg * k + (255 - tg) * hi) * amt; q[i + 2] = q[i + 2] * (1 - amt) + (tb * k + (255 - tb) * hi) * amt; }
+      g.putImageData(id, 0, 0); this.textures.addCanvas(key, c);
+    }
+    return [key, null];
+  }
+  // 12/30 요청: 가방 화면의 캐릭터도 필드와 같은 그림·같은 장비 모습으로 그린다
+  drawDoll(g, W, H, di, t) {
+    const S = this.get('S'); if (!S) return false;
+    const D8 = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'], d = D8[((di % 8) + 8) % 8], [sd, flip] = sheetDir(d);
+    const hk = this.bodyKey(this.heroKey && this.heroKey.startsWith('hero_bow') ? 'hero_bow' : this.heroKey && this.heroKey.startsWith('hero_staff') ? 'hero_staff' : 'hero_a'), key = hk + '_idle';
+    if (!this.textures.exists(key)) return false;
+    const tex = this.textures.get(key), names = tex.getFrameNames().filter(n => n.startsWith(sd + '_'));
+    const fi = Math.floor(t * 8) % Math.max(1, names.length), fr = tex.get(`${sd}_${fi}`); if (!fr) return false;
+    const img = fr.source.image, cell = 256, sc = Math.min(W, H) / cell * 1.25, ox = W / 2, oy = H * 0.92;
+    g.save(); g.translate(ox, oy); if (flip) g.scale(-1, 1);
+    g.drawImage(img, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, -cell * 0.5 * sc, -cell * 0.86 * sc, cell * sc, cell * sc);
+    // 투구
+    const B = this.get('B'), it = S.eq && S.eq.head, b = it && B[it.b], HL = this.registry.get('helms'), look = it && (HL && HL[it.b] ? it.b : b && b.art);
+    const A = this.anchors[hk] || this.anchors.hero_a, L = A && A.idle && A.idle[sd], an = L && (L[fi] || L[0]);
+    if (HL && HL[look] && HL[look][sd] && an && this.textures.exists('helms')) {
+      const r = HL[look][sd], [hx, hy, fw, fh, hox, hoy, ww] = r, hw = an[2], w = ww * hw, cxh = an[0] + hox * hw + w / 2, top = an[1] + hoy * hw;
+      const [hk2, hn2] = this.helmTex(it, look, sd), hf = hn2 ? this.textures.getFrame(hk2, hn2) : this.textures.get(hk2).get();
+      if (hf) { g.drawImage(hf.source.image, hf.cutX, hf.cutY, hf.cutWidth, hf.cutHeight, (cxh - cell / 2 - w / 2) * sc, (top - cell * 0.86) * sc, w * sc, w * sc * fh / fw); }
+    }
+    g.restore(); return true;
+  }
   // 투구: 방향마다 캐릭터가 실제로 쓴 모습에서 오려 낸 그림을, 프레임마다 잰 머리 위치(가운데·정수리·폭)에 맞춰 씌운다
   syncHelm(S, spr, sc, flip, al) {
     const B = this.get('B'), it = S.eq && S.eq.head, b = it && B[it.b];
-    const H = this.registry.get('helms'), look = b && b.look;
+    const H = this.registry.get('helms'), look = it && (H && H[it.b] ? it.b : b && b.art);
     if (!H || !H[look] || !this.textures.exists('helms')) { this.helm.setVisible(false); return; }
     const fr = spr.frame.name || 's_0', [d, idx] = fr.split('_'), act = (spr.texture.key.split('_').pop());
     const A = this.anchors[this.heroKey] || this.anchors.hero_a; const L = A && A[act] && A[act][d]; const an = L && (L[+idx] || L[0]);
@@ -453,7 +498,7 @@ export class LegacyWorld extends Phaser.Scene {
     if (!an || !r) { this.helm.setVisible(false); return; }
     const [, , fw, fh, ox, oy, ww] = r, hw = an[2], cell = 256;
     const w = ww * hw, cxh = an[0] + ox * hw + w / 2, top = an[1] + oy * hw;
-    this.helm.setTexture('helms', `${look}_${d}`).setOrigin(0.5, 0);
+    { const [hk2, hn2] = this.helmTex(it, look, d); if (hn2) this.helm.setTexture(hk2, hn2); else this.helm.setTexture(hk2); } this.helm.setOrigin(0.5, 0);
     this.helm.setDisplaySize(w * sc, w * sc * fh / fw);
     this.helm.setFlipX(flip).setPosition(spr.x + (cxh - cell / 2) * sc * (flip ? -1 : 1), spr.y + (top - cell * 0.86) * sc)
       .setDepth(spr.depth + 0.02).setAlpha(al).setAngle(spr.angle).setVisible(spr.visible);

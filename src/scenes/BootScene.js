@@ -10,7 +10,10 @@ import ANCHORS_HERO_A from '../../public/assets/anchors_hero_a.json';
 import ANCHORS_HERO_BOW from '../../public/assets/anchors_hero_bow.json';
 import ANCHORS_HERO_STAFF from '../../public/assets/anchors_hero_staff.json';
 import HELMS from '../../public/assets/helms.json';
+// 갑옷별 주인공 시트(hero_a_plate 등)의 머리 위치도 함께 읽는다
+const ANCHORS_MORE = import.meta.glob('../../public/assets/anchors_hero_a_*.json', { eager: true, import: 'default' });
 const ANCHORS = { hero_a: ANCHORS_HERO_A, hero_bow: ANCHORS_HERO_BOW, hero_staff: ANCHORS_HERO_STAFF };
+for (const [p, v] of Object.entries(ANCHORS_MORE)) ANCHORS[p.split('/').pop().replace(/^anchors_|\.json$/g, '')] = v;
 
 // 진짜 그림이 있는 캐릭터의 빠진 동작은 자동 그림 대신 비슷한 동작으로 채운다
 // (피격 → 대기 앞 4장, 쓰러짐 → 피격 또는 대기). 쓰러짐은 코드에서 흐려지며 사라진다.
@@ -36,6 +39,7 @@ export class BootScene extends Phaser.Scene {
     this.load.on('progress', v => { bus.emit('loading', v); window.__lgload = '그림 ' + Math.round(v * 100) + '%'; });
     this.cache.json.add('manifest', MANIFEST);
     for (const [k, v] of Object.entries(ANCHORS)) this.cache.json.add('anchors_' + k, v);
+    this.registry.set('anchorKeys', Object.keys(ANCHORS));
   }
   create() {
     const man = this.cache.json.get('manifest') || { sheets: [], images: [] };

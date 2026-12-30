@@ -149,6 +149,48 @@
    "file": "sprites/hero_a_pick.png",
    "cell": 256,
    "frames": 8
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "idle",
+   "file": "sprites/hero_a_plate_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "walk",
+   "file": "sprites/hero_a_plate_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "attack",
+   "file": "sprites/hero_a_plate_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "atk2",
+   "file": "sprites/hero_a_plate_atk2.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "atk3",
+   "file": "sprites/hero_a_plate_atk3.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "hurt",
+   "file": "sprites/hero_a_plate_hurt.png",
+   "cell": 256,
+   "frames": 4
   }
  ],
  "images": [],
