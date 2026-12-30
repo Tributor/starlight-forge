@@ -11,7 +11,7 @@ export const SPRITE = {
   cell: 256,           // 한 프레임 크기(px)
   scale: 0.5,          // 게임 안 표시 배율 (셀 256 → 128px)
   dirs: ['s', 'se', 'e', 'ne', 'n'], // 시트의 행 순서. sw/w/nw 는 좌우 반전
-  actions: { idle: 8, walk: 10, attack: 10, hurt: 4, death: 8 }
+  actions: { idle: 8, walk: 10, attack: 10, atk2: 10, atk3: 10, chop: 8, mine: 8, pick: 8, hurt: 4, death: 8 }
 };
 
 export const COLORS = {

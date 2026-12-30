@@ -369,16 +369,22 @@ export class LegacyWorld extends Phaser.Scene {
     const ang = sang(P.face); const d = dirOf(ang); const [sd, flip] = sheetDir(d);
     const atk = P.swing > 0 || P.combo || P.rapid || P.charge || P.spin > 0;
     let act = 'idle';
-    if (P.dead > 0) act = 'hurt'; else if (atk) act = 'attack'; else if (P.hurt > 0.15) act = 'hurt'; else if (P.moving) act = 'walk';
+    const gk = P.gather && P.gather.n ? ({ tree: 'chop', ore: 'mine' })[P.gather.n.k] || 'pick' : null;
+    if (P.dead > 0) act = 'hurt'; else if (atk) act = 'attack'; else if (P.hurt > 0.15) act = 'hurt'; else if (gk && this.anims.exists(`hero_a_${gk}_s`)) act = gk; else if (P.moving) act = 'walk';
     const wt = this.get('wtype') ? this.get('wtype')() : 'sword';
-    const hk = wt === 'bow' && this.anims.exists(`hero_bow_idle_s`) ? 'hero_bow' : wt === 'staff' && this.anims.exists(`hero_staff_idle_s`) ? 'hero_staff' : 'hero_a';
+    let hk = wt === 'bow' && this.anims.exists(`hero_bow_idle_s`) ? 'hero_bow' : wt === 'staff' && this.anims.exists(`hero_staff_idle_s`) ? 'hero_staff' : 'hero_a';
+    if (act === gk) hk = 'hero_a'; // 채집할 때는 무기 대신 도끼·곡괭이를 든 그림
+    // 칼 평타는 베기 → 되베기 → 찌르기 순서로 이어진다(잠깐 쉬면 처음부터)
+    const swingStart = P.swing > 0 && (this.prev.swing <= 0 || P.swing > this.prev.swing + 0.01);
+    if (swingStart && !(P.spin > 0)) { const t = this.get('now'); this.swN = t - (this.swT || -9) < 1.3 ? ((this.swN || 0) + 1) % 3 : 0; this.swT = t; }
+    if (act === 'attack' && hk === 'hero_a' && !(P.spin > 0) && !P.combo) { const v = ['attack', 'atk2', 'atk3'][this.swN || 0]; if (this.anims.exists(`hero_a_${v}_s`)) act = v; }
     const k = `${hk}_${act}_${sd}`;
     this.heroKey = hk;
     const spr = this.player;
     const started = P.swing > 0 && (this.prev.swing <= 0 || P.swing > this.prev.swing + 0.01);
     if (this.anims.exists(k)) {
-      if (spr.anims.currentAnim?.key !== k || (act === 'attack' && started)) spr.play(k);
-      if (act === 'attack') spr.anims.timeScale = 1.25;
+      if (spr.anims.currentAnim?.key !== k || ((act === 'attack' || act === 'atk2' || act === 'atk3') && started)) spr.play(k);
+      if (act === 'attack' || act === 'atk2' || act === 'atk3') spr.anims.timeScale = 1.25;
       else if (act === 'walk') spr.anims.timeScale = Math.max(0.6, Math.min(1.6, (P.spd || 165) / 165));
       else spr.anims.timeScale = 1;
     }

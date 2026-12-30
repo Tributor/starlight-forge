@@ -1,7 +1,7 @@
 // 시트 → Phaser 애니메이션 등록. 이름 규칙: `${key}_${action}_${dir}`
 import { SPRITE } from '../config.js';
 
-const FPS = { idle: 8, walk: 17, attack: 26, hurt: 14, death: 10 };
+const FPS = { idle: 8, walk: 17, attack: 26, atk2: 28, atk3: 28, chop: 11, mine: 11, pick: 9, hurt: 14, death: 10 };
 
 export function registerAnims(scene, key) {
   for (const act of Object.keys(SPRITE.actions)) {
@@ -13,7 +13,7 @@ export function registerAnims(scene, key) {
       const take = t.customData?.alias === 'idle' && act === 'hurt' ? 4 : 64; // 별칭이면 원본 프레임 수만큼
       for (let i = 0; i < Math.min(take, 64); i++) { if (!t.has(`${d}_${i}`)) break; frames.push({ key: tkey, frame: `${d}_${i}` }); }
       if (!frames.length) continue;
-      scene.anims.create({ key: ak, frames, frameRate: FPS[act] || 10, repeat: act === 'idle' || act === 'walk' ? -1 : 0 });
+      scene.anims.create({ key: ak, frames, frameRate: FPS[act] || 10, repeat: ['idle', 'walk', 'chop', 'mine', 'pick'].includes(act) ? -1 : 0 });
     }
   }
 }

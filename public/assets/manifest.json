@@ -114,6 +114,41 @@
    "file": "sprites/hero_staff_hurt.png",
    "cell": 256,
    "frames": 4
+  },
+  {
+   "key": "hero_a",
+   "action": "atk2",
+   "file": "sprites/hero_a_atk2.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a",
+   "action": "atk3",
+   "file": "sprites/hero_a_atk3.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a",
+   "action": "chop",
+   "file": "sprites/hero_a_chop.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a",
+   "action": "mine",
+   "file": "sprites/hero_a_mine.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a",
+   "action": "pick",
+   "file": "sprites/hero_a_pick.png",
+   "cell": 256,
+   "frames": 8
   }
  ],
  "images": [],
