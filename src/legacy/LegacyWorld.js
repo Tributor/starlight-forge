@@ -34,6 +34,57 @@ function sheetDir(d) { // 시트에는 s se e ne n 만 있고 나머지는 좌�
 }
 const FLY = new Set(['bat', 'wisp', 'lantern', 'wraith']);
 
+// 12/30 요청: 장갑·신발도 투구처럼 종류마다 생김새가 다르게 — 물들인 손·발 덩어리마다 장식을 그린다
+function gearBlobs(M, W, H, cell, val, cx0, cy0, mid) {
+  // 손·발은 몸 가운데를 기준으로 왼쪽·오른쪽 하나씩. 튀는 점은 빼고(5~95%) 덩어리 크기를 잰다
+  const sides = [[], []];
+  for (let y = 0; y < cell && cy0 + y < H; y++) for (let x = 0; x < cell; x++) if (M[(cy0 + y) * W + cx0 + x] === val) sides[cx0 + x < mid ? 0 : 1].push(cx0 + x, cy0 + y);
+  const out = [];
+  for (const P of sides) {
+    const n = P.length / 2; if (n < (val === 2 ? 40 : 14)) continue;
+    const xs = [], ys = []; for (let i = 0; i < P.length; i += 2) { xs.push(P[i]); ys.push(P[i + 1]); }
+    xs.sort((p, q) => p - q); ys.sort((p, q) => p - q); const pc = (A, f) => A[Math.min(A.length - 1, Math.floor(A.length * f))];
+    out.push({ x0: pc(xs, 0.05), x1: pc(xs, 0.95), y0: pc(ys, 0.06), y1: pc(ys, 0.96), n });
+  }
+  return out;
+}
+function gearDeco(g, M, W, H, cell, AA, dirs, gid, bid) {
+  const ln = (pts, fill, stroke, lw = 2) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = stroke; g.lineJoin = 'round'; g.stroke(); };
+  for (let r = 0; r * cell < H; r++) for (let fi = 0; fi * cell < W; fi++) {
+    const L = AA && AA[dirs[r]], an = L && (L[fi] || L[0]); if (!an) continue;
+    const mid = fi * cell + an[0], hw = an[2], back = dirs[r] === 'n', side = dirs[r] === 'e';
+    if (gid) for (const b0 of gearBlobs(M, W, H, cell, 1, fi * cell, r * cell, mid)) {
+      const out0 = (b0.x0 + b0.x1) / 2 < mid ? -1 : 1, cap = hw * 0.3, b = { ...b0 }; if (b.x1 - b.x0 > cap) { if (out0 < 0) b.x1 = b.x0 + cap; else b.x0 = b.x1 - cap; }
+      const w = b.x1 - b.x0 + 1, cx = (b.x0 + b.x1) / 2, out = out0, top = b.y0;
+      if (gid === 'gl2') { // 강철 건틀릿: 넓게 벌어진 소매와 손등 판
+        ln([[b.x0 - 3, top + 1], [b.x1 + 3, top + 1], [b.x1 + 1, top + 6], [b.x0 - 1, top + 6]], '#dfe6ef', '#5d6878');
+        ln([[cx - w * 0.3, top + 9], [cx + w * 0.3, top + 9], [cx + w * 0.25, top + 13], [cx - w * 0.25, top + 13]], '#f4f7fb', '#6c7888', 1.5);
+      } else if (gid === 'gl3') { // 거미비단 장갑: 손목에 묶은 리본
+        g.save(); g.fillStyle = '#f3c8ff'; g.strokeStyle = '#7a3fa0'; g.lineWidth = 1.5;
+        ln([[cx + out * 1, top + 2], [cx + out * 8, top - 3], [cx + out * 9, top + 5]], '#f3c8ff', '#7a3fa0', 1.5);
+        ln([[cx + out * 1, top + 3], [cx + out * 6, top + 9], [cx + out * 2, top + 10]], '#e9b0ff', '#7a3fa0', 1.5); g.restore();
+      } else if (gid === 'gl4') { // 서리꽃 건틀릿: 소매 위로 솟은 얼음 가시
+        for (let i = 0; i < 3; i++) { const sx = b.x0 + (w * (i + 0.5)) / 3, hgt = i === 1 ? 9 : 6; ln([[sx - 3, top + 3], [sx, top - hgt], [sx + 3, top + 3]], '#effcff', '#4f9fd0', 1.5); }
+      }
+    }
+    if (bid) for (const b0 of gearBlobs(M, W, H, cell, 2, fi * cell, r * cell, mid)) {
+      const b = { ...b0 }, cap = hw * 0.4; if (b.x1 - b.x0 > cap) { const m = (b.x0 + b.x1) / 2; b.x0 = m - cap / 2; b.x1 = m + cap / 2; }
+      const w = b.x1 - b.x0 + 1, cx = (b.x0 + b.x1) / 2, out = side ? -1 : cx < mid ? -1 : 1, top = b.y0;
+      if (bid === 'bt2') { // 바람 장화: 발목 바깥으로 펼친 작은 날개
+        const ax = out < 0 ? b.x0 + 2 : b.x1 - 2, ay = top + 6;
+        for (let i = 0; i < 3; i++) ln([[ax, ay + i * 3], [ax + out * (14 - i * 3), ay - 6 + i * 4], [ax + out * (11 - i * 3), ay + 1 + i * 4]], i ? '#dff4ff' : '#ffffff', '#4b8fc8', 1.5);
+      } else if (bid === 'bt3') { // 거미비단 신: 앞쪽 리본
+        const bx = back ? cx : cx + (side ? 4 : 0), by = top + 4;
+        ln([[bx, by], [bx - 7, by - 4], [bx - 7, by + 4]], '#f3c8ff', '#7a3fa0', 1.5); ln([[bx, by], [bx + 7, by - 4], [bx + 7, by + 4]], '#f3c8ff', '#7a3fa0', 1.5);
+        g.fillStyle = '#c77dff'; g.beginPath(); g.arc(bx, by, 2.2, 0, Math.PI * 2); g.fill();
+      } else if (bid === 'bt4') { // 서리꽃 장화: 흰 털 테두리와 얼음 가시
+        g.fillStyle = '#ffffff'; g.strokeStyle = '#8fb9d8'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(cx, top + 3, w / 2 + 1, 3, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        const sx = out < 0 ? b.x0 : b.x1; ln([[sx, top + 8], [sx + out * 8, top + 4], [sx, top + 14]], '#effcff', '#4f9fd0', 1.5);
+      }
+    }
+  }
+}
+
 export class LegacyWorld extends Phaser.Scene {
   constructor() { super('LegacyWorld'); }
 
@@ -463,13 +514,13 @@ export class LegacyWorld extends Phaser.Scene {
     // 장갑·신발도 등급 색(접두어가 있으면 그 색)으로 그림에 보이게 한다
     const gear = (slot, tc) => { const g = S && S.eq && S.eq[slot], gb = g && B && B[g.b]; if (!gb) return null; const gl = lk ? lk(g) : null; return gl ? gl.c : tc[Math.min(tc.length - 1, gb.t || 1)]; };
     const gc = gear('hands', [null, '#c8915a', '#d9a066', '#d4dbe6', '#b99cff', '#bfe6ff']), bc = gear('feet', [null, '#8a5a34', '#a8703e', '#6fb7ff', '#a48fe0', '#9fd3ff']);
-    const base = look ? `hero_a_${look}` : 'hero_a';
+    const base = look ? `hero_a_${look}` : 'hero_a', gid = S.eq.hands && S.eq.hands.b, bid = S.eq.feet && S.eq.feet.b;
     if (!L && !gc && !bc) return base;
-    return this.tintBody(look, L, gc, bc) || base;
+    return this.tintBody(look, L, gc, bc, gc && gid, bc && bid) || base;
   }
   // 갑옷 부분(머리 아래, 갑옷 색 범위)은 접두어 색, 장갑(손)·신발(발) 부분은 그 장비 색으로 물들인 시트를 만든다. 만드는 동안은 원래 색으로 보인다
-  tintBody(look, L, gc, bc) {
-    const key = `hero_a_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) : 'x'}_${bc ? bc.slice(1) : 'x'}`;
+  tintBody(look, L, gc, bc, gid, bid) {
+    const key = `hero_a_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) + (gid || '') : 'x'}_${bc ? bc.slice(1) + (bid || '') : 'x'}`;
     this.tintSt = this.tintSt || {};
     if (this.tintSt[key] === 2) return key;
     if (this.tintSt[key]) return null;
@@ -485,7 +536,7 @@ export class LegacyWorld extends Phaser.Scene {
       if (i >= acts.length) { registerAnims(this, key); this.anchors[key] = A; this.tintSt[key] = 2; return; }
       const act = acts[i], src = this.textures.get(`${base}_${act}`), img = src.getSourceImage();
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-      const id = g.getImageData(0, 0, c.width, c.height), q = id.data, W = c.width, cell = 256, dirs = ['s', 'se', 'e', 'ne', 'n'];
+      const id = g.getImageData(0, 0, c.width, c.height), q = id.data, W = c.width, cell = 256, dirs = ['s', 'se', 'e', 'ne', 'n'], M = new Uint8Array(W * c.height);
       for (let y = 0; y < c.height; y++) {
         const r = Math.floor(y / cell), cy = y - r * cell, AL = A[act] && A[act][dirs[r]];
         for (let x = 0; x < W; x++) {
@@ -495,13 +546,14 @@ export class LegacyWorld extends Phaser.Scene {
           const R = q[o], G = q[o + 1], Bv = q[o + 2], mx = Math.max(R, G, Bv), mn = Math.min(R, G, Bv), v = mx / 255, sv = mx ? (mx - mn) / mx : 0;
           let h = 0; if (mx !== mn) { const d = mx - mn; h = mx === R ? 60 * (((G - Bv) / d) % 6) : mx === G ? 60 * ((Bv - R) / d + 2) : 60 * ((R - G) / d + 4); if (h < 0) h += 360; }
           // 신발: 발 쪽 갈색
-          if (TB && yy > 2.22 && brown(h, sv, v)) { paint(q, o, TB); continue; }
+          if (TB && yy > 2.22 && brown(h, sv, v) && v > 0.24) { paint(q, o, TB); M[y * W + x] = 2; continue; }
           // 장갑: 팔 끝 높이의 갈색(몸통 가운데 앞치마·허리띠는 빼고)
-          if (TG && yy > 1.25 && yy < 2.0 && dx > (brownBody ? 0.31 : 0.28) && brown(h, sv, v)) { paint(q, o, TG); continue; }
+          if (TG && yy > 1.25 && yy < 2.0 && dx > (brownBody ? 0.31 : 0.28) && brown(h, sv, v)) { paint(q, o, TG); M[y * W + x] = 1; continue; }
           if (TA && look && yy <= (look === 'leather' ? 2.1 : 2.35) && !((look === 'plate' || look === 'frost') && dx > 0.62) && inArmor(h, sv, v)) paint(q, o, TA);
         }
       }
       g.putImageData(id, 0, 0);
+      if (gid || bid) gearDeco(g, M, W, c.height, cell, A[act], dirs, gid, bid);
       const t = this.textures.addCanvas(`${key}_${act}`, c);
       for (const n of src.getFrameNames()) { const f = src.get(n); t.add(n, 0, f.cutX, f.cutY, f.cutWidth, f.cutHeight); }
       t.customData = { ...(src.customData || {}) };
