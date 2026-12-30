@@ -471,3 +471,4 @@ body.pbusy #diag{display:none!important}
 #bigmap .bmo{display:flex;align-items:center;gap:4px;color:#e8c478;font-size:12px;background:rgba(42,27,16,.85);border:1px solid #a87a32;border-radius:6px;padding:0 6px;height:36px}
 #bigmap .bmo input{width:80px}
 .stl dt.sub.mk,.stl dt.sub.mk+dd{color:#a35cf0;font-weight:700}
+.tabs{flex-wrap:wrap;overflow-x:visible}

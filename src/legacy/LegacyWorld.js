@@ -443,6 +443,14 @@ export class LegacyWorld extends Phaser.Scene {
     if (P.hurt > 0 && P.hurt < 0.12) spr.clearTint();
     this.pShadow.setPosition(x, y + 1).setScale(0.5, 0.46).setDepth(y - 1);
     this.syncHelm(S, spr, sc, flip, al);
+    // 각성한 무기: 몸 주위에 빛의 기운(무기 등급 색)이 맴돈다
+    const wi = S.eq && S.eq.weapon;
+    if (wi && wi.aw) {
+      if (!this.aura) { if (!this.textures.exists('lg_glow')) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), rg = g.createRadialGradient(64, 64, 4, 64, 64, 64); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.45, 'rgba(255,255,255,.45)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128); this.textures.addCanvas('lg_glow', c); } this.aura = this.add.image(0, 0, 'lg_glow').setBlendMode(Phaser.BlendModes.ADD); this.auraP = []; for (let i = 0; i < 6; i++) this.auraP.push(this.add.circle(0, 0, 3, 0xffffff).setBlendMode(Phaser.BlendModes.ADD)); }
+      const GR = this.get('GR'), col = Phaser.Display.Color.HexStringToColor((GR && GR[wi.g] && GR[wi.g].c) || '#ff9ef0').color, t = this.get('now');
+      this.aura.setPosition(x, y - 24).setScale(1.05 + 0.08 * Math.sin(t * 4), 1.3 + 0.08 * Math.sin(t * 4)).setTint(col).setAlpha(0.75 * al).setDepth(y - 0.5).setVisible(true);
+      this.auraP.forEach((c, i) => { const a = t * 1.6 + i * Math.PI / 3, r = 30 + 4 * Math.sin(t * 3 + i); c.setPosition(x + Math.cos(a) * r, y - 26 + Math.sin(a) * r * 0.45 - ((t * 22 + i * 9) % 30)).setFillStyle(col, 0.9).setAlpha(al * (0.5 + 0.5 * Math.sin(t * 5 + i))).setDepth(y + (Math.sin(a) > 0 ? 1 : -1)).setVisible(true); });
+    } else if (this.aura) { this.aura.setVisible(false); this.auraP.forEach(c => c.setVisible(false)); }
   }
 
   // 몸통 장비의 생김새(look)로 갑옷을 입은 시트를 고른다
