@@ -61,7 +61,7 @@ export class LegacyWorld extends Phaser.Scene {
     this.fitCanvas();
     // 이후로는 기존판 루프가 화면을 그린 직후에 한 걸음씩 돌린다(두 화면이 같은 순간을 그림)
     this.game.loop.stop();
-    window.PHW = { ready: true, alive: performance.now(), lost: false, step: (ts, dt) => {
+    window.PHW = { scene: this, ready: true, alive: performance.now(), lost: false, step: (ts, dt) => {
       if (window.PHW.lost) return;
       try { this.game.step(ts, dt * 1000); } catch (e) { console.warn('phaser step', e); window.__diagErr?.('새 엔진 오류: ' + e.message); }
     } };
@@ -457,21 +457,30 @@ export class LegacyWorld extends Phaser.Scene {
   // 몸통 장비의 생김새(look)로 갑옷을 입은 시트를 고른다
   bodyKey(hk) {
     if (hk !== 'hero_a') return hk;
-    const S = this.get('S'), B = this.get('B'), it = this.vis(S && S.eq && S.eq.body), b = it && B && B[it.b], look = b && b.look;
-    if (!look || !this.textures.exists(`hero_a_${look}_idle`)) return hk;
-    const L = this.get('itLook') ? this.get('itLook')(it) : null;
-    return (L && this.tintBody(look, L)) || `hero_a_${look}`;
+    const S = this.get('S'), B = this.get('B'), lk = this.get('itLook'), it = this.vis(S && S.eq && S.eq.body), b = it && B && B[it.b];
+    let look = b && b.look; if (look && !this.textures.exists(`hero_a_${look}_idle`)) look = null;
+    const L = look && lk ? lk(it) : null;
+    // 장갑·신발도 등급 색(접두어가 있으면 그 색)으로 그림에 보이게 한다
+    const gear = (slot, tc) => { const g = S && S.eq && S.eq[slot], gb = g && B && B[g.b]; if (!gb) return null; const gl = lk ? lk(g) : null; return gl ? gl.c : tc[Math.min(tc.length - 1, gb.t || 1)]; };
+    const gc = gear('hands', [null, '#c8915a', '#d9a066', '#d4dbe6', '#b99cff', '#bfe6ff']), bc = gear('feet', [null, '#8a5a34', '#a8703e', '#6fb7ff', '#a48fe0', '#9fd3ff']);
+    const base = look ? `hero_a_${look}` : 'hero_a';
+    if (!L && !gc && !bc) return base;
+    return this.tintBody(look, L, gc, bc) || base;
   }
-  // 갑옷 부분만(머리 아래, 갑옷 색 범위) 아이콘과 같은 접두어 색으로 물들인 시트를 만든다. 만드는 동안은 원래 색으로 보인다
-  tintBody(look, L) {
-    const key = `hero_a_${look}_t${L.c.slice(1)}${Math.round(L.a * 100)}`;
+  // 갑옷 부분(머리 아래, 갑옷 색 범위)은 접두어 색, 장갑(손)·신발(발) 부분은 그 장비 색으로 물들인 시트를 만든다. 만드는 동안은 원래 색으로 보인다
+  tintBody(look, L, gc, bc) {
+    const key = `hero_a_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) : 'x'}_${bc ? bc.slice(1) : 'x'}`;
     this.tintSt = this.tintSt || {};
     if (this.tintSt[key] === 2) return key;
     if (this.tintSt[key]) return null;
     this.tintSt[key] = 1;
-    const base = `hero_a_${look}`, A = this.anchors[base] || {}, acts = ['idle', 'walk', 'attack', 'atk2', 'atk3', 'hurt'].filter(a => this.textures.exists(`${base}_${a}`));
-    const tr = parseInt(L.c.slice(1, 3), 16), tg = parseInt(L.c.slice(3, 5), 16), tb = parseInt(L.c.slice(5, 7), 16), amt = Math.min(0.85, L.a + 0.12);
+    const base = look ? `hero_a_${look}` : 'hero_a', A = this.anchors[base] || {}, acts = ['idle', 'walk', 'attack', 'atk2', 'atk3', 'hurt', 'chop', 'mine', 'pick'].filter(a => this.textures.exists(`${base}_${a}`));
+    const rgb = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+    const TA = L ? [...rgb(L.c), Math.min(0.85, L.a + 0.12)] : null, TG = gc ? [...rgb(gc), 0.78] : null, TB = bc ? [...rgb(bc), 0.72] : null;
+    const brownBody = !look || look === 'leather';
     const inArmor = (h, sv, v) => look === 'robe' ? h > 60 && h < 170 && sv > 0.18 : look === 'scale' ? (h < 18 || h > 335) && sv > 0.42 && v > 0.22 : look === 'silk' ? h > 235 && h < 325 && sv > 0.07 : look === 'frost' ? h > 180 && h < 240 && sv > 0.1 && v > 0.35 : look === 'plate' ? sv < 0.14 && v > 0.32 : look === 'leather' ? h > 12 && h < 42 && sv > 0.3 && v > 0.18 && v < 0.62 : false;
+    const brown = (h, sv, v) => h > 4 && h < 42 && sv > 0.25 && v > 0.1 && v < 0.85;
+    const paint = (q, o, T) => { const R = q[o], G = q[o + 1], Bv = q[o + 2], Lm = (R * .3 + G * .59 + Bv * .11) / 255, k = Lm < .5 ? 2 * Lm : 1, hi = Lm < .5 ? 0 : (Lm - .5) * 2, m = T[3]; q[o] = R * (1 - m) + (T[0] * k + (255 - T[0]) * hi) * m; q[o + 1] = G * (1 - m) + (T[1] * k + (255 - T[1]) * hi) * m; q[o + 2] = Bv * (1 - m) + (T[2] * k + (255 - T[2]) * hi) * m; };
     const step = (i) => {
       if (i >= acts.length) { registerAnims(this, key); this.anchors[key] = A; this.tintSt[key] = 2; return; }
       const act = acts[i], src = this.textures.get(`${base}_${act}`), img = src.getSourceImage();
@@ -481,12 +490,15 @@ export class LegacyWorld extends Phaser.Scene {
         const r = Math.floor(y / cell), cy = y - r * cell, AL = A[act] && A[act][dirs[r]];
         for (let x = 0; x < W; x++) {
           const o = (y * W + x) * 4; if (q[o + 3] < 8) continue;
-          const fi = Math.floor(x / cell), an = AL && (AL[fi] || AL[0]); if (an && (cy < an[1] + an[2] * 0.95 || cy > an[1] + an[2] * (look === 'leather' ? 2.1 : 2.35) || ((look === 'plate' || look === 'frost') && Math.abs(x - fi * cell - an[0]) > an[2] * 0.62))) continue;
+          const fi = Math.floor(x / cell), an = AL && (AL[fi] || AL[0]); if (!an) continue;
+          const yy = (cy - an[1]) / an[2], dx = Math.abs(x - fi * cell - an[0]) / an[2]; if (yy < 0.95) continue;
           const R = q[o], G = q[o + 1], Bv = q[o + 2], mx = Math.max(R, G, Bv), mn = Math.min(R, G, Bv), v = mx / 255, sv = mx ? (mx - mn) / mx : 0;
           let h = 0; if (mx !== mn) { const d = mx - mn; h = mx === R ? 60 * (((G - Bv) / d) % 6) : mx === G ? 60 * ((Bv - R) / d + 2) : 60 * ((R - G) / d + 4); if (h < 0) h += 360; }
-          if (!inArmor(h, sv, v)) continue;
-          const Lm = (R * .3 + G * .59 + Bv * .11) / 255, k = Lm < .5 ? 2 * Lm : 1, hi = Lm < .5 ? 0 : (Lm - .5) * 2;
-          q[o] = R * (1 - amt) + (tr * k + (255 - tr) * hi) * amt; q[o + 1] = G * (1 - amt) + (tg * k + (255 - tg) * hi) * amt; q[o + 2] = Bv * (1 - amt) + (tb * k + (255 - tb) * hi) * amt;
+          // 신발: 발 쪽 갈색
+          if (TB && yy > 2.22 && brown(h, sv, v)) { paint(q, o, TB); continue; }
+          // 장갑: 팔 끝 높이의 갈색(몸통 가운데 앞치마·허리띠는 빼고)
+          if (TG && yy > 1.25 && yy < 2.0 && dx > (brownBody ? 0.31 : 0.28) && brown(h, sv, v)) { paint(q, o, TG); continue; }
+          if (TA && look && yy <= (look === 'leather' ? 2.1 : 2.35) && !((look === 'plate' || look === 'frost') && dx > 0.62) && inArmor(h, sv, v)) paint(q, o, TA);
         }
       }
       g.putImageData(id, 0, 0);
