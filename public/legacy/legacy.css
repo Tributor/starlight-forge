@@ -483,3 +483,4 @@ body.pbusy #diag{display:none!important}
 #mkill{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:31;pointer-events:none;font-family:'Do Hyeon',sans-serif;font-size:34px;color:#fff6c9;text-shadow:0 3px 0 #7a2a10,0 0 16px rgba(255,120,40,.85);opacity:0;white-space:nowrap}
 #mkill.on{animation:mkpop 1.3s ease-out forwards}#mkill.big{font-size:44px;color:#ffd34a}
 @keyframes mkpop{0%{opacity:0;transform:translateX(-50%) scale(2)}12%{opacity:1;transform:translateX(-50%) scale(.95)}20%{transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-18px)}}
+.xpg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.xpg .tog{display:flex;flex-direction:column;align-items:flex-start;padding:6px 8px}.xpg .tog small{font-size:11px;opacity:.8}
