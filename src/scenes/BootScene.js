@@ -70,7 +70,7 @@ export class BootScene extends Phaser.Scene {
       makeTiles(this); makeProps(this); makeWallShade(this);
       makeCharacterSheet(this, 'hero_a');
       bus.emit('loading', 1);
-      this.scene.start('Title');
+      this.scene.start(window.LG ? 'LegacyWorld' : 'Title');
     });
     this.load.start();
   }

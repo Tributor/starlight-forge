@@ -1,0 +1,400 @@
+// 새 엔진 세계 그리기: 게임 규칙·저장·창은 기존판 코드(public/legacy/game.js)가 맡고,
+// 이 장면은 그 상태를 읽어 바닥·벽·주인공·몬스터·마을 사람을 Phaser로 그린다.
+// 새 그림이 없는 소품(집, 성벽, 문, 상자, 채집물, 떨어진 아이템 등)은 기존판의 그림 함수를
+// 한 번 캔버스에 구워 Phaser 그림으로 올린다. 깊이(앞뒤)는 화면 y로 정렬한다.
+import Phaser from 'phaser';
+import { registerAnims } from '../systems/anims.js';
+
+const CELL = 100;                 // 기존판 한 칸(월드 단위)
+const IA = 0.7071, IB = 0.39;     // 기존판 투영
+const TW = CELL * IA * 2, TH = CELL * IB * 2; // 한 칸이 화면에서 차지하는 마름모 크기
+const SUB = 2;                    // 한 칸을 2×2 작은 타일로 깔아 그림이 덜 늘어나게
+const SX = TW / SUB / 64 * 1.03, SY = TH / SUB / 32 * 1.04; // 64×32 타일을 작은 마름모에 맞추는 배율(이음새 겹침 조금)
+const BAKE_PER_FRAME = 8;
+const WALL_LAYER = 40 * (TH / SUB / 32 * 1.04); // 작은 돌블록 앞면 높이(화면 px)
+const BAKE_RES = 2;               // 구울 때 해상도 배율(휴대폰에서 선명하게)
+
+// 테마별 대표색(바닥 g, 던전 바닥 d): 구역 색과 가장 가까운 타일 세트를 고른다
+const THEMES = {
+  meadow: ['#97be69', '#5a503e'], lake: ['#9dc892', '#5c6660'], forest: ['#789a54', '#3f4230'], mine: ['#c6a780', '#91755b'],
+  canyon: ['#d09674', '#805442'], desert: ['#e3c58f', '#8c704f'], snow: ['#e9f1f4', '#78868e'], swamp: ['#747749', '#302e20'],
+  volcano: ['#6f5448', '#382b26'], sky: ['#c3dfaf', '#999fa3']
+};
+const rgb = h => { h = (h || '#888').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+function pickTheme(z) {
+  if (z.snow) return 'snow';
+  const c = rgb(z.g); let best = 'meadow', bd = 1e9;
+  for (const [k, v] of Object.entries(THEMES)) { const t = rgb(v[z.dun ? 1 : 0]); const d = (t[0] - c[0]) ** 2 + (t[1] - c[1]) ** 2 + (t[2] - c[2]) ** 2; if (d < bd) { bd = d; best = k; } }
+  return best;
+}
+const DIRS = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']; // 화면 각도 0=오른쪽부터 시계 방향
+function dirOf(ang) { const i = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8; return DIRS[i]; }
+function sheetDir(d) { // 시트에는 s se e ne n 만 있고 나머지는 좌우 반전
+  if (d === 'sw') return ['se', true]; if (d === 'w') return ['e', true]; if (d === 'nw') return ['ne', true]; return [d, false];
+}
+const FLY = new Set(['bat', 'wisp', 'lantern', 'wraith']);
+
+export class LegacyWorld extends Phaser.Scene {
+  constructor() { super('LegacyWorld'); }
+
+  create() {
+    const lg = window.LG; this.lg = lg; this.get = lg.get;
+    this.PX = this.get('PX'); this.PY = this.get('PY');
+    this.FLAT = this.get('FLAT');
+    for (const k of ['hero_a', 'npc_dorna', 'npc_runa', 'npc_miru']) registerAnims(this, k);
+    this.mobKeys = new Set();
+    for (const a of (this.cache.json.get('manifest')?.atlases || [])) { registerAnims(this, a.key); this.mobKeys.add(a.key); }
+    this.makeShadow();
+    this.tiles = []; this.walls = []; this.chunks = new Map();
+    this.floorTint = 0xffffff; this.wallTint = 0xffffff;
+    this.ents = new Map(); this.bakeQ = 0; this.frame = 0; this.zoneKey = null; this.artVer = '';
+    this.mobSpr = new Map(); this.npcSpr = new Map();
+    this.player = this.add.sprite(0, 0, 'hero_a_idle', 's_0').setOrigin(0.5, 0.86);
+    this.pShadow = this.add.image(0, 0, 'lg_shadow');
+    this.prev = { swing: 0, combo: 0 };
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    window.addEventListener('resize', () => this.fitCanvas());
+    this.fitCanvas();
+    // 이후로는 기존판 루프가 화면을 그린 직후에 한 걸음씩 돌린다(두 화면이 같은 순간을 그림)
+    this.game.loop.stop();
+    window.PHW = { ready: true, step: (ts, dt) => { this.game.step(ts, dt * 1000); } };
+    document.body.classList.add('phw');
+  }
+
+  fitCanvas() {
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(window.innerWidth * this.dpr), h = Math.round(window.innerHeight * this.dpr);
+    this.scale.resize(w, h); this.scale.setZoom(1 / this.dpr);
+  }
+
+  makeShadow() {
+    if (this.textures.exists('lg_shadow')) return;
+    const c = document.createElement('canvas'); c.width = 64; c.height = 24; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 12, 2, 32, 12, 32); gr.addColorStop(0, 'rgba(30,30,40,.45)'); gr.addColorStop(1, 'rgba(30,30,40,0)');
+    g.fillStyle = gr; g.scale(1, 12 / 32); g.beginPath(); g.arc(32, 32, 32, 0, 7); g.fill();
+    this.textures.addCanvas('lg_shadow', c);
+  }
+
+  // ---------- 매 프레임 ----------
+  update() {
+    const g = this.get, S = g('S'), P = g('P'); if (!S || !P) return;
+    const V = this.lg.LGV; if (!V.ZM || !V.W) return;
+    this.frame++;
+    const ZONES = g('ZONES'), z = ZONES[S.zone], WMAP = g('WMAP');
+    const zk = S.zone + ':' + (WMAP ? WMAP.zi + ':' + WMAP.n : 'f') + ':' + g('WS');
+    if (zk !== this.zoneKey) this.enterZone(zk, z, WMAP);
+    const av = this.artVersion(); if (av !== this.artVer) { this.artVer = av; this.dropBakes(); }
+
+    // 카메라: 기존판 캔버스와 같은 원점·배율
+    const cam = this.cameras.main, Z = V.ZM * this.dpr, cw = cam.width, ch = cam.height;
+    cam.setZoom(Z); cam.setScroll(-V.ox - cw / 2 + cw / (2 * Z), -V.oy - ch / 2 + ch / (2 * Z));
+    this.view = V; this.z = z; this.WMAP = WMAP; this.Pp = [this.PX(P.x, P.y), this.PY(P.x, P.y)];
+
+    this.drawGround(z, WMAP, V);
+    this.bakeQ = 0;
+    this.syncEntities(z, WMAP, V, P, S);
+    this.syncPlayer(P, S);
+    this.syncMobs(z);
+    this.sweep();
+  }
+
+  artVersion() {
+    const ART = this.get('ART'), TLZ = this.get('TLZ') || {};
+    let n = 0; for (const k in TLZ) if (TLZ[k].ok) n++;
+    return (ART && ART.ok ? 1 : 0) + ':' + n;
+  }
+
+  enterZone(zk, z, WMAP) {
+    this.zoneKey = zk; this.theme = pickTheme(z);
+    this.dropBakes(true);
+    for (const c of this.chunks.values()) { c.img?.destroy(); if (this.textures.exists(c.key)) this.textures.remove(c.key); }
+    this.chunks.clear();
+    for (const s of this.mobSpr.values()) { s.spr.destroy(); s.sh.destroy(); }
+    this.mobSpr.clear();
+    const bg = z.dun ? '#1c2024' : shade(z.g, -0.4);
+    // 던전은 기존판처럼 어둡게: 바닥과 벽에 어두운 색을 곱한다
+    this.floorTint = z.dun ? 0x9a9aa4 : 0xffffff; this.wallTint = z.dun ? 0xb4b0ac : 0xffffff;
+    this.cameras.main.setBackgroundColor(bg);
+  }
+
+  // ---------- 바닥 ----------
+  drawGround(z, WMAP, V) {
+    const tk = 'tileset_' + this.theme; if (!this.textures.exists(tk)) return;
+    const WS = this.get('WS');
+    const i0 = Math.max(0, Math.floor(V.wx0 / CELL)), i1 = Math.min(Math.ceil(WS / CELL) - 1, Math.floor(V.wx1 / CELL));
+    const j0 = Math.max(0, Math.floor(V.wy0 / CELL)), j1 = Math.min(Math.ceil(WS / CELL) - 1, Math.floor(V.wy1 / CELL));
+    let ti = 0, wi = 0; const n = WMAP?.n, G = WMAP?.g;
+    const pc = this.Pp;
+    const h = CELL / SUB;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const cx = (i + 0.5) * CELL, cy = (j + 0.5) * CELL, px = (cx - cy) * IA, py = (cx + cy) * IB;
+      if (px < V.vx0 - TW || px > V.vx1 + TW || py < V.vy0 - TH - 140 || py > V.vy1 + TH) continue;
+      let kind = 'g';
+      if (WMAP) {
+        const k = j * n + i, v = G[k];
+        if (!v) {
+          // 걸을 수 있는 칸과 맞닿은 벽 칸에만 돌벽: 작은 돌블록 2×2를 두 층으로 쌓는다
+          if (!(G[k + 1] || G[k - 1] || G[k + n] || G[k - n] || G[k + n + 1] || G[k + n - 1] || G[k - n + 1] || G[k - n - 1])) continue;
+          const X1 = (i + 1) * CELL, Y1 = (j + 1) * CELL, bx = (X1 - Y1) * IA, by = (X1 + Y1) * IB;
+          let al = 1; if (by > pc[1] && by - pc[1] < 260 && Math.abs(bx - pc[0]) < 110) al = 0.42;
+          for (let lay = 0; lay < 2; lay++) for (let b = 0; b < SUB; b++) for (let a = 0; a < SUB; a++) {
+            const sx1 = i * CELL + (a + 1) * h, sy1 = j * CELL + (b + 1) * h, qx = (sx1 - sy1) * IA, qy = (sx1 + sy1) * IB - lay * WALL_LAYER;
+            const si = i * SUB + a, sj = j * SUB + b;
+            this.wall(wi++, tk, `dw_${(si + lay) & 3}_${sj & 3}`, qx, qy, al, by - 8 - (SUB - 1 - a + SUB - 1 - b) * 0.01 + lay * 0.05);
+          }
+          continue;
+        }
+        kind = 'd';
+      }
+      for (let b = 0; b < SUB; b++) for (let a = 0; a < SUB; a++) {
+        const qx0 = i * CELL + (a + 0.5) * h, qy0 = j * CELL + (b + 0.5) * h, si = i * SUB + a, sj = j * SUB + b;
+        this.tile(ti++, tk, `${kind}_${si & 3}_${sj & 3}`, (qx0 - qy0) * IA, (qx0 + qy0) * IB);
+      }
+    }
+    for (let k = ti; k < this.tiles.length; k++) this.tiles[k].setVisible(false);
+    for (let k = wi; k < this.walls.length; k++) this.walls[k].setVisible(false);
+    // 길·광장·방 무늬는 구역 조각마다 한 번 구워 바닥 위에 깐다
+    this.groundChunks(z, WMAP, V);
+  }
+  tile(i, tk, fr, x, y) {
+    let im = this.tiles[i];
+    if (!im) { im = this.add.image(0, 0, tk, fr).setScale(SX, SY).setDepth(-3e5); this.tiles[i] = im; }
+    if (im.texture.key !== tk || im.frame.name !== fr) im.setTexture(tk, fr);
+    im.setPosition(x, y).setVisible(true);
+    if (im.tintTopLeft !== this.floorTint) im.setTint(this.floorTint);
+  }
+  wall(i, tk, fr, x, y, al, d) {
+    let im = this.walls[i];
+    if (!im) { im = this.add.image(0, 0, tk, fr).setOrigin(0.5, 1).setScale(SX, SY); this.walls[i] = im; }
+    if (im.texture.key !== tk || im.frame.name !== fr) im.setTexture(tk, fr);
+    im.setPosition(x, y).setAlpha(al).setDepth(d).setVisible(true);
+    if (im.tintTopLeft !== this.wallTint) im.setTint(this.wallTint);
+  }
+
+  groundChunks(z, WMAP, V) {
+    const WCHK = 800, WS = this.get('WS');
+    const a = Math.max(0, Math.floor(V.wx0 / WCHK)), b = Math.min(Math.floor(WS / WCHK), Math.floor(V.wx1 / WCHK));
+    const c = Math.max(0, Math.floor(V.wy0 / WCHK)), d = Math.min(Math.floor(WS / WCHK), Math.floor(V.wy1 / WCHK));
+    for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) {
+      const key = `lgc_${this.zoneKey}_${i}_${j}`;
+      let ch = this.chunks.get(key);
+      if (!ch) { if (this.bakeQ >= BAKE_PER_FRAME) continue; this.bakeQ++; ch = this.bakeChunk(key, i * WCHK, j * WCHK, WCHK, z, WMAP); this.chunks.set(key, ch); }
+      ch.seen = this.frame;
+    }
+  }
+  bakeChunk(key, x0, y0, s, z, WMAP) {
+    const pxMin = (x0 - (y0 + s)) * IA, pxMax = ((x0 + s) - y0) * IA, pyMin = (x0 + y0) * IB, pyMax = (x0 + s + y0 + s) * IB;
+    const R = 1.25, w = Math.ceil((pxMax - pxMin) * R), h = Math.ceil((pyMax - pyMin) * R);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+    g.scale(R, R); g.translate(-pxMin, -pyMin); g.transform(IA, IB, -IA, IB, 0, 0);
+    g.beginPath(); g.rect(x0, y0, s, s); g.clip();
+    const G = this.get, old = this.lg.setCx(g); window.__LGBAKE = 1; let drew = false;
+    try {
+      if (!WMAP) {
+        const CX = G('CX'), CY = G('CY'), paths = G('paths') || [], sh = G('sh'), circ = G('circ'), TX = G('groundTex')(z);
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        g.strokeStyle = sh(z.path, -0.12); g.lineWidth = 56; for (const pt of paths) { g.beginPath(); pt.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+        g.strokeStyle = TX.pp || z.path; g.lineWidth = 48; for (const pt of paths) { g.beginPath(); pt.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+        circ(CX, CY, 176, sh(z.path, -0.12)); circ(CX, CY, 170, TX.pp || z.path);
+        g.strokeStyle = sh(z.path, -0.08); g.lineWidth = 2;
+        for (let k = 0; k < 12; k++) { const an = k * Math.PI / 6; g.beginPath(); g.moveTo(CX + Math.cos(an) * 110, CY + Math.sin(an) * 110); g.lineTo(CX + Math.cos(an) * 170, CY + Math.sin(an) * 170); g.stroke(); }
+        g.beginPath(); g.arc(CX, CY, 110, 0, Math.PI * 2); g.stroke();
+        const tg = G('townGround'); if (tg) tg(z);
+        drew = true;
+      } else {
+        const drf = G('drawRoomFloors'); if (drf) { drf(x0, x0 + s, y0, y0 + s); drew = true; }
+      }
+    } catch (e) { console.warn('chunk bake', e); }
+    finally { this.lg.setCx(old); window.__LGBAKE = 0; }
+    if (!drew) return { key, seen: this.frame };
+    if (this.textures.exists(key)) this.textures.remove(key);
+    this.textures.addCanvas(key, cv);
+    const img = this.add.image(pxMin, pyMin, key).setOrigin(0, 0).setScale(1 / R).setDepth(-2.9e5);
+    return { key, img, seen: this.frame };
+  }
+
+  // ---------- 소품·마을 사람·채집물·아이템 ----------
+  syncEntities(z, WMAP, V, P, S) {
+    const G = this.get, VD = G('VD') || [], nodes = G('nodes') || [], npcs = G('npcs') || [], loot = G('loot') || [];
+    const inV = (x, y, m = 0) => x > V.vx0 - m && x < V.vx1 + m && y > V.vy0 - m && y < V.vy1 + m + 200;
+    const drawDecor = G('drawDecor'), drawNode = G('drawNode'), drawNPC = G('drawNPC'), drawLoot = G('drawLoot');
+    for (const d of VD) {
+      if (!inV(d.px, d.py, 260)) continue;
+      const flat = this.FLAT.has(d.t);
+      const big = d.t === 'house' || d.t === 'shop' || d.t === 'fount' || (d.t && d.t[0] === 't' && d.t.length > 3) || d.t === 'portal';
+      let sig = '';
+      if (d.t === 'door') sig = d.D.open ? 'o' : 'c';
+      else if (d.t === 'chest') sig = d.c.open ? 'o' : 'c';
+      const live = d.t === 'portal' ? 4 : 0;
+      this.ent(d, sig, () => drawDecor(d, z), d.px, d.py, big ? 640 : 320, flat ? -1e5 + d.py : d.py, live, d.t === 'twall' || d.t === 'ttower' || d.t === 'tgate' || d.t === 'house' || d.t === 'shop');
+    }
+    for (const n of nodes) {
+      if (!inV(n.px, n.py, 160)) continue;
+      this.ent(n, n.left > 0 ? 'on' : 'off', () => drawNode(n, z), n.px, n.py, 280, n.py, 0, false);
+    }
+    for (const L of loot) {
+      const px = this.PX(L.x, L.y), py = this.PY(L.x, L.y); if (!inV(px, py, 80)) continue;
+      this.ent(L, '', () => drawLoot(L), px, py, 160, py, 6, false);
+    }
+    for (const n of npcs) {
+      if (!inV(n.px, n.py, 120)) continue;
+      const key = 'npc_' + n.k;
+      if (this.anims.exists(key + '_idle_se')) { this.npcSprite(n, key); continue; }
+      this.ent(n, (G('npcMark') ? String(G('npcMark')(n)) : ''), () => drawNPC(n), n.px, n.py, 240, n.py, 8, false);
+    }
+    const PET = G('PET');
+    if (S.pet && PET && PET.x) { const px = this.PX(PET.x, PET.y), py = this.PY(PET.x, PET.y); this.ent(PET, S.pet, () => G('drawPet')(), px, py, 200, py, 2, false, true); }
+  }
+
+  // 한 물체의 그림을 굽거나(처음 한 번) 다시 굽고(live: 몇 프레임마다), 위치·깊이를 맞춘다
+  ent(o, sig, draw, ax, ay, size, depth, live, fade, moving) {
+    let e = this.ents.get(o);
+    const need = !e || e.sig !== sig || (live && this.frame - e.at >= live) || e.stale;
+    if (need) {
+      if (!e || !e.img || this.bakeQ < BAKE_PER_FRAME || live) {
+        if (!live) this.bakeQ++;
+        const r = this.bake(draw, ax, ay, size, e?.tex);
+        if (!e) { e = { tex: null, img: null }; this.ents.set(o, e); }
+        e.sig = sig; e.at = this.frame; e.stale = false; e.ax0 = ax; e.ay0 = ay;
+        if (r) {
+          if (!e.img) e.img = this.add.image(0, 0, r.key).setOrigin(0, 0);
+          else e.img.setTexture(r.key);
+          if (e.tex && e.tex !== r.key && this.textures.exists(e.tex)) this.textures.remove(e.tex);
+          e.tex = r.key; e.offX = r.offX; e.offY = r.offY; e.img.setScale(1 / BAKE_RES);
+        } else if (e.img) e.img.setVisible(false);
+      }
+    }
+    if (!e || !e.img || !e.tex) return;
+    e.seen = this.frame;
+    // 움직이는 것(펫)은 구운 시점 위치 기준으로 옮긴다
+    const dx = moving ? 0 : 0;
+    e.img.setPosition(ax + e.offX + dx, ay + e.offY).setDepth(depth).setVisible(true);
+    if (fade) { const pc = this.Pp; const near = Math.abs(pc[0] - ax) < 90 && pc[1] < ay && ay - pc[1] < 150; e.img.setAlpha(near ? 0.45 : 1); }
+  }
+
+  bake(draw, ax, ay, size, reuseKey) {
+    const R = BAKE_RES, w = size * R, h = size * R, ay0 = 0.78;
+    let cv = this._bc; if (!cv || cv.width !== w || cv.height !== h) { cv = document.createElement('canvas'); cv.width = w; cv.height = h; this._bc = cv; }
+    const g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
+    g.setTransform(R, 0, 0, R, (size / 2 - ax) * R, (size * ay0 - ay) * R);
+    const old = this.lg.setCx(g); window.__LGBAKE = 1;
+    const OLs = this.get('OL');
+    try { draw(); } catch (e) { /* 그림 하나 실패해도 게임은 계속 */ }
+    finally { this.lg.setCx(old); window.__LGBAKE = 0; }
+    // 그린 부분만 잘라 낸다: 1/8로 줄인 사본에서 경계를 찾아 큰 캔버스 읽기를 피한다
+    const q = 8, sw = Math.ceil(w / q), shh = Math.ceil(h / q);
+    let sm = this._sm; if (!sm || sm.width !== sw || sm.height !== shh) { sm = document.createElement('canvas'); sm.width = sw; sm.height = shh; this._sm = sm; }
+    const sg = sm.getContext('2d', { willReadFrequently: true }); sg.clearRect(0, 0, sw, shh); sg.drawImage(cv, 0, 0, sw, shh);
+    const d = sg.getImageData(0, 0, sw, shh).data; let x0 = sw, y0 = shh, x1 = -1, y1 = -1;
+    for (let y = 0; y < shh; y++) for (let x = 0; x < sw; x++) if (d[(y * sw + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return null;
+    x0 = Math.max(0, (x0 - 1) * q); y0 = Math.max(0, (y0 - 1) * q); x1 = Math.min(w - 1, (x1 + 2) * q); y1 = Math.min(h - 1, (y1 + 2) * q);
+    const cw = x1 - x0 + 1, chh = y1 - y0 + 1;
+    const out = document.createElement('canvas'); out.width = cw; out.height = chh; out.getContext('2d').drawImage(cv, x0, y0, cw, chh, 0, 0, cw, chh);
+    const key = 'lgb_' + (this._bn = (this._bn || 0) + 1);
+    this.textures.addCanvas(key, out);
+    return { key, offX: x0 / R - size / 2, offY: y0 / R - size * ay0 };
+  }
+
+  dropBakes(all) {
+    for (const [o, e] of this.ents) {
+      if (all) { e.img?.destroy(); if (e.tex && this.textures.exists(e.tex)) this.textures.remove(e.tex); this.ents.delete(o); }
+      else e.stale = true;
+    }
+    for (const s of this.npcSpr.values()) { s.spr.destroy(); s.sh.destroy(); }
+    if (all) this.npcSpr.clear();
+  }
+
+  sweep() {
+    if (this.frame % 30) { for (const e of this.ents.values()) if (e.img && e.seen !== this.frame) e.img.setVisible(false); }
+    else for (const [o, e] of this.ents) {
+      if (e.seen === this.frame) continue;
+      if (e.img) e.img.setVisible(false);
+      if (this.frame - (e.seen || 0) > 900) { e.img?.destroy(); if (e.tex && this.textures.exists(e.tex)) this.textures.remove(e.tex); this.ents.delete(o); }
+    }
+    for (const [k, c] of this.chunks) { if (c.img) c.img.setVisible(c.seen === this.frame); if (this.frame - c.seen > 300) { c.img?.destroy(); if (this.textures.exists(k)) this.textures.remove(k); this.chunks.delete(k); } }
+    for (const [m, s] of this.mobSpr) if (s.seen !== this.frame) { s.spr.destroy(); s.sh.destroy(); this.mobSpr.delete(m); }
+    for (const [n, s] of this.npcSpr) if (s.seen !== this.frame) { s.spr.setVisible(false); s.sh.setVisible(false); }
+  }
+
+  // ---------- 마을 사람(새 그림이 있는 3명) ----------
+  npcSprite(n, key) {
+    let s = this.npcSpr.get(n);
+    if (!s) { s = { spr: this.add.sprite(0, 0, key + '_idle', 'se_0').setOrigin(0.5, 0.86), sh: this.add.image(0, 0, 'lg_shadow') }; s.spr.play(key + '_idle_se'); this.npcSpr.set(n, s); }
+    s.seen = this.frame;
+    const sc = 64 / 256 / 0.62;
+    s.spr.setScale(sc).setFlipX(n.face < 0).setPosition(n.px, n.py).setDepth(n.py).setVisible(true);
+    s.sh.setPosition(n.px, n.py + 1).setScale(0.5, 0.45).setDepth(n.py - 1).setVisible(true);
+  }
+
+  // ---------- 주인공 ----------
+  syncPlayer(P, S) {
+    const x = this.Pp[0], y = this.Pp[1], sang = this.get('sang');
+    const ang = sang(P.face); const d = dirOf(ang); const [sd, flip] = sheetDir(d);
+    const atk = P.swing > 0 || P.combo || P.rapid || P.charge || P.spin > 0;
+    let act = 'idle';
+    if (P.dead > 0) act = 'hurt'; else if (atk) act = 'attack'; else if (P.hurt > 0.15) act = 'hurt'; else if (P.moving) act = 'walk';
+    const k = `hero_a_${act}_${sd}`;
+    const spr = this.player;
+    const started = P.swing > 0 && (this.prev.swing <= 0 || P.swing > this.prev.swing + 0.01);
+    if (this.anims.exists(k)) {
+      if (spr.anims.currentAnim?.key !== k || (act === 'attack' && started)) spr.play(k);
+      if (act === 'attack') spr.anims.timeScale = 1.25;
+      else if (act === 'walk') spr.anims.timeScale = Math.max(0.6, Math.min(1.6, (P.spd || 165) / 165));
+      else spr.anims.timeScale = 1;
+    }
+    this.prev.swing = P.swing;
+    const sc = 66 / 256 / 0.62;
+    let al = 1; if (P.dead > 0) al = 0.45; else if (P.inv > 0 && P.dash <= 0 && Math.floor(this.get('now') * 18) % 2) al = 0.6;
+    spr.setScale(sc).setFlipX(flip).setPosition(x, y).setDepth(y).setAlpha(al).setAngle(P.dead > 0 ? 75 : 0);
+    if (P.hurt > 0) spr.setTintFill(0xff5060).setAlpha(al * (0.55 + 0.45 * Math.cos(P.hurt * 40))); else spr.clearTint();
+    if (P.hurt > 0 && P.hurt < 0.12) spr.clearTint();
+    this.pShadow.setPosition(x, y + 1).setScale(0.5, 0.46).setDepth(y - 1);
+  }
+
+  // ---------- 몬스터 ----------
+  syncMobs(z) {
+    const G = this.get, mobs = G('mobs') || [], V = this.view, P = G('P');
+    const drawMob = G('drawMob');
+    for (const m of mobs) {
+      const x = this.PX(m.x, m.y), y = this.PY(m.x, m.y);
+      if (x < V.vx0 - 100 || x > V.vx1 + 100 || y < V.vy0 - 100 || y > V.vy1 + 160) continue;
+      const base = (m.d && (m.d.art || m.t)) || m.t, key = 'mob_' + (m.boss && base === 'moss' ? 'moss' : base);
+      if (!this.mobKeys.has(key)) { this.ent(m, '', () => drawMob(m), x, y, 260, y, 1, false, true); continue; }
+      let s = this.mobSpr.get(m);
+      if (!s) {
+        s = { spr: this.add.sprite(0, 0, key + '_idle', 's_0').setOrigin(0.5, 0.82), sh: this.add.image(0, 0, 'lg_shadow'), lx: m.x, ly: m.y, dir: 's', fx: null };
+        if (m.d && (m.d.hue || (m.d.sat && m.d.sat !== 1) || (m.d.bri && m.d.bri !== 1)) && s.spr.preFX) {
+          const cm = s.spr.preFX.addColorMatrix(); if (m.d.hue) cm.hue(m.d.hue); if (m.d.sat && m.d.sat !== 1) cm.saturate(m.d.sat - 1, true); if (m.d.bri && m.d.bri !== 1) cm.brightness(m.d.bri, true);
+        }
+        this.mobSpr.set(m, s);
+      }
+      s.seen = this.frame;
+      const vx = m.x - s.lx, vy = m.y - s.ly; s.lx = m.x; s.ly = m.y;
+      const sp = Math.hypot(vx, vy); s.v = (s.v || 0) * 0.8 + sp * 0.2;
+      let ang;
+      if (m.lunge > 0 || s.v < 0.3) { const px = this.PX(P.x, P.y), py = this.PY(P.x, P.y); ang = Math.atan2(py - y, px - x); }
+      else ang = Math.atan2((vx + vy) * IB, (vx - vy) * IA);
+      if (!m.dead) s.dir = dirOf(ang);
+      const [sd, flip] = sheetDir(s.dir);
+      const act = m.dead ? 'idle' : m.lunge > 0 ? 'attack' : s.v > 0.35 ? 'walk' : 'idle';
+      const ak = `${key}_${act}_${sd}`;
+      if (this.anims.exists(ak) && s.spr.anims.currentAnim?.key !== ak) s.spr.play(ak);
+      const fly = FLY.has(base) || m.d?.dr === 'bat' || m.d?.dr === 'wisp';
+      const h = m.r * (m.d?.dr === 'golem' ? 3.1 : fly ? 2.4 : 2.6) * 1.25;
+      const sc = h / (192 * 0.62);
+      const t = G('now') + (m.ph || 0);
+      const hop = fly ? m.r * 0.9 + Math.sin(t * 3) * m.r * 0.22 : 0;
+      const da = m.dead ? Math.max(0, m.dt / 0.45) : 1;
+      s.spr.setPosition(x + (m.lunge > 0 ? (flip ? -6 : 6) : 0), y - hop).setScale(sc * (m.dead ? 1 + (1 - da) * 0.3 : 1)).setFlipX(flip).setDepth(y).setAlpha(da);
+      if (m.hit > 0) s.spr.setTintFill(0xffffff); else s.spr.clearTint();
+      s.sh.setPosition(x, y + 1).setScale(m.r / 32 * 1.15, m.r / 32 * 0.9).setDepth(y - 1).setAlpha(fly ? 0.6 * da : da);
+    }
+  }
+}
+
+function shade(hex, k) {
+  const [r, g, b] = rgb(hex); const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+  return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+}

@@ -1,0 +1,57 @@
+
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="top">
+    <div class="pill me"><div class="lv" id="hLv">1</div><div class="who"><div class="nm"><b id="hNm">모험가</b><span id="hTi">새내기 모험가</span></div><div class="bar"><i id="hHp"></i><span id="hHpT"></span></div><div class="bar x"><i id="hEx"></i></div></div></div>
+    <div class="pill res"><small>전투력</small><div class="pw" id="hPw">0</div><div id="hGd">0 골드</div></div>
+  </div>
+  <div class="pill goal" id="hGoal"></div>
+  <div class="pill" id="boss" hidden><span id="bNm"></span><div class="bar"><i id="bHp"></i></div></div>
+</div>
+<button class="pill" id="sndB">소리 켬</button>
+<div id="acts">
+  <button class="ab" id="bGt" hidden>채집</button>
+  <button class="ab" id="bPt">물약<small id="bPtN">0</small></button>
+  <button class="ab" id="bDs">구르기</button>
+  <button class="ab sl" id="s4"></button>
+  <button class="ab sl" id="s3"></button>
+  <button class="ab sl" id="s2"></button>
+  <button class="ab sl" id="s1"></button>
+  <button class="ab" id="bSk"><span id="bSkN">회오리<br>베기</span></button>
+</div>
+<nav id="menu">
+  <button data-m="bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>가방<span class="dot" id="dBag"></span></button>
+  <button data-m="craft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 3l7 7-3 3-7-7zM12.5 8.5L4 17l3 3 8.5-8.5"/></svg>제작<span class="dot" id="dCr"></span></button>
+  <button data-m="enh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16l-5.4 3.2 1.3-6-4.5-4 6-.6z"/></svg>강화</button>
+  <button data-m="skill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z"/></svg>성장<span class="dot" id="dSk"></span></button>
+  <button data-m="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9l2-5h12l2 5M4 9h16v11H4zM9 20v-6h6v6"/></svg>상점</button><button data-m="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/></svg>수첩</button>
+  <button data-m="zone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>탑 지도</button>
+</nav>
+<div id="qtrk"></div><canvas id="mini" width="84" height="84"></canvas><div id="toasts"></div>
+<div id="panel" hidden><div class="sheet"><div class="sh"><h2 id="pT"></h2><button id="pX">닫기</button></div><div class="pb" id="pB"></div></div></div>
+<div id="intro">
+  <div class="isky"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <svg class="itower" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 300V240q60-30 120-12t90-20 110 18 80-14V300z" fill="#120b1e"/><path d="M182 300V120l8-18V60l10-30 10 30v42l8 18v180z" fill="#1d1230"/><path d="M196 70h8v10h-8zM192 130h16v14h-16zM190 190h20v16h-20z" fill="#ffd27a" opacity=".8"/><circle cx="200" cy="26" r="5" fill="#fff3c0"/></svg>
+  <div class="ibox">
+    <div class="crest">✦ ✦ ✦</div>
+    <div class="logo">별빛 공방</div>
+    <div class="isub">101층의 탑 · 사냥 · 제작 · 강화</div>
+    <p id="iTx">별이 떨어진 탑에서 몬스터를 사냥하고, 재료를 모아 내 손으로 무기와 갑옷을 만들어 강해지는 모험.</p>
+    <div id="iNew">
+      <input id="nmIn" maxlength="8" placeholder="모험가 이름" aria-label="모험가 이름">
+      <canvas id="ipv" width="200" height="170" hidden style="display:block;margin:6px auto 0;width:150px;height:128px"></canvas>
+      <div class="hairs" id="hairs"></div>
+      <div class="btns" id="hss" style="justify-content:center;margin:0 0 6px"></div>
+    </div>
+    <button class="big" id="iGo">모험 시작</button>
+    <div class="imenu">
+      <button class="im" id="iNewB">새로 시작</button>
+      <button class="im" id="iChar">캐릭터</button>
+      <button class="im" id="iSet">설정</button>
+      <button class="im" id="iAbout">게임 소개</button>
+      <button class="im off" id="iCoop">친구와 함께<small>준비 중</small></button>
+    </div>
+    <div id="iPane" class="ipane" hidden></div>
+    <p class="iver">버전 0.9 · 12월 30일 업데이트 · 진행 상황은 이 기기에 저장돼요</p>
+  </div>
+</div>
