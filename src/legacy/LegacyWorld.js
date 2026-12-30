@@ -259,8 +259,8 @@ export class LegacyWorld extends Phaser.Scene {
       const big = d.t === 'house' || d.t === 'shop' || d.t === 'fount' || (d.t && d.t[0] === 't' && d.t.length > 3) || d.t === 'portal';
       let sig = '';
       if (d.t === 'door') sig = d.D.open ? 'o' : 'c';
-      else if (d.t === 'chest') sig = d.c.open ? 'o' : 'c';
-      const live = d.t === 'portal' ? 4 : 0;
+      else if (d.t === 'chest') { const at = d.c.ot != null ? performance.now() / 1000 - d.c.ot : 9; sig = (d.c.open ? 'o' : 'c') + (at < 1.7 ? 'a' : ''); d.__live = at < 1.7 ? 1 : (!d.c.open ? 3 : 0); }
+      const live = d.t === 'portal' ? 4 : d.t === 'chest' ? d.__live : 0;
       this.ent(d, sig, () => drawDecor(d, z), d.px, d.py, big ? 640 : 320, flat ? -1e5 + d.py : d.py, live, d.t === 'twall' || d.t === 'ttower' || d.t === 'tgate' || d.t === 'house' || d.t === 'shop');
     }
     for (const n of nodes) {
