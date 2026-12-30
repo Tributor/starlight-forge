@@ -477,7 +477,14 @@ function comboBonus(n,m){const tier=n>=50?3:n>=30?2:1,gd=Math.round((20+S.lv*6)*
  sfx(tier>=2?'big':'rank',{gap:0});burst(P.x,P.y,30,18+tier*8,['#ffd34a','#fff','#ff9f7a'],260);if(!S.noShake)shake=Math.max(shake,.12*tier)}
 function cbShow(){let el=$('combo');if(!el){el=document.createElement('div');el.id='combo';el.innerHTML='<b></b><span>콤보</span>';document.body.appendChild(el)}if(CB.n<3){el.className='';return}el.firstChild.textContent=CB.n;el.className='';void el.offsetWidth;el.className='on'+(CB.n>=50?' c3':CB.n>=30?' c2':CB.n>=10?' c1':'')}
 function comboTick(dt){if(CB.n>0){CB.t-=dt;if(CB.t<=0){CB.n=0;const el=$('combo');if(el)el.className='out'}}}
-function multiKill(m){if(now-MK.t<.45)MK.n++;else{MK.n=1;MK.shown=0}MK.t=now;if(MK.n>=3&&MK.n>MK.shown){MK.shown=MK.n;let el=$('mkill');if(!el){el=document.createElement('div');el.id='mkill';document.body.appendChild(el)}el.textContent=`${MK.n}연속 처치!`;el.className='';void el.offsetWidth;el.className='on'+(MK.n>=6?' big':'');sfx('big',{gap:0});if(MK.n>=5)S.gold+=MK.n*(5+S.lv)}}
+/* 12/30 요청: 연속 처치 — 글씨는 가운데에 작게, 소리는 가볍게, 10·20·30…마다 경험치·체력 보상 */
+const KS={n:0,t:-99};
+function multiKill(m){if(now-MK.t<.45)MK.n++;else{MK.n=1;MK.shown=0}MK.t=now;
+ if(now-KS.t<4)KS.n++;else KS.n=1;KS.t=now;
+ if(MK.n>=3&&MK.n>MK.shown){MK.shown=MK.n;mkShow(`${MK.n}연속 처치!`);if(MK.n===3||MK.n%5===0)sfx('kill',{gap:120});if(MK.n>=5)S.gold+=MK.n*(5+S.lv)}
+ if(KS.n%10===0){const step=KS.n/10,ex=Math.round(expNeedNow()*Math.min(.12,.02*step)),hp=Math.min(.5,.1*step);gainExp(ex);P.hp=Math.min(ST.hp,P.hp+ST.hp*hp);mkShow(`${KS.n}연속 처치! 경험치 +${fmt(ex)} · 체력 ${Math.round(hp*100)}% 회복`,1);sfx('rank',{gap:0});burst(P.x,P.y,26,16,['#8fe08a','#fff','#7fd8ff'],220)}}
+function mkShow(t,rw){let el=$('mkill');if(!el){el=document.createElement('div');el.id='mkill';document.body.appendChild(el)}el.textContent=t;el.className='';void el.offsetWidth;el.className='on'+(rw?' rw':'')}
+function expNeedNow(){try{return need(S.lv)}catch(e){return 100*S.lv}}
 function hitMob(m,mult,sk){if(m.dead)return;const cr=Math.random()*100<ST.crit;let dmg=ST.atk*ST.skm*mult*rand(.9,1.1)*(cr?ST.cdmg/100:1)*(1+(ST.fire+ST.ice)/100);if(ST.ice>0)m.slow=1.2;dmg=Math.max(1,Math.round(dmg));dmg=trDmg(m,dmg);m.hp-=dmg;m.hit=.12;m.aggro=true;
  const a=Math.atan2(m.y-P.y,m.x-P.x),kb=m.boss?30:m.mid?110:m.elite?170:220;m.kbx=Math.cos(a)*kb;m.kby=Math.sin(a)*kb;m.sq=.14;
  /* 12/30 요청 타격감: 맞는 순간 멈칫·흔들림, 치명타는 더 길게. 연속 타격은 콤보 */

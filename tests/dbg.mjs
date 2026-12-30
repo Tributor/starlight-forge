@@ -8,7 +8,7 @@ if(process.env.HOT)await page.addInitScript(()=>{window.claude={hot:{ready:cb=>s
 page.on('console',m=>console.log('C',m.type(),m.text().slice(0,200)));page.on('pageerror',e=>console.log('E',e.message));
 await page.goto(`http://localhost:${server.address().port}/index.html`);
 await page.waitForFunction(()=>window.PHW&&PHW.ready,null,{timeout:30000});
-await page.click('#iGo');await page.waitForTimeout(2500);
+if(!process.env.NOGO){await page.click('#iGo');await page.waitForTimeout(2500)}else await page.waitForTimeout(1500);
 console.log(await page.evaluate(process.env.EXPR||'1'));
 await page.screenshot({path:'/tmp/dbg.png'});
 await browser.close();server.close();

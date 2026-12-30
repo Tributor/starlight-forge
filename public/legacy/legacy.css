@@ -480,8 +480,12 @@ body.pbusy #diag{display:none!important}
 #combo.on{opacity:1;animation:cbpop .22s ease-out}#combo.out{opacity:0}
 #combo.c1 b{color:#ffe36a}#combo.c2 b{color:#ff9f4a;font-size:54px}#combo.c3 b{color:#ff5fa8;font-size:62px}
 @keyframes cbpop{0%{transform:scale(1.6)}60%{transform:scale(.92)}100%{transform:scale(1)}}
-#mkill{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:31;pointer-events:none;font-family:'Do Hyeon',sans-serif;font-size:34px;color:#fff6c9;text-shadow:0 3px 0 #7a2a10,0 0 16px rgba(255,120,40,.85);opacity:0;white-space:nowrap}
-#mkill.on{animation:mkpop 1.3s ease-out forwards}#mkill.big{font-size:44px;color:#ffd34a}
-@keyframes mkpop{0%{opacity:0;transform:translateX(-50%) scale(2)}12%{opacity:1;transform:translateX(-50%) scale(.95)}20%{transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-18px)}}
+#mkill{position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:31;pointer-events:none;font-family:'Do Hyeon',sans-serif;font-size:19px;color:#fff6c9;text-shadow:0 3px 0 #7a2a10,0 0 16px rgba(255,120,40,.85);opacity:0;white-space:nowrap}
+#mkill.on{animation:mkpop 1.1s ease-out forwards}#mkill.rw{font-size:18px;color:#bff5b8;animation-duration:2.2s}
+@keyframes mkpop{0%{opacity:0;transform:translateX(-50%) scale(1.3)}12%{opacity:1;transform:translateX(-50%) scale(.97)}20%{transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-18px)}}
 .xpg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.xpg .tog{display:flex;flex-direction:column;align-items:flex-start;padding:6px 8px}.xpg .tog small{font-size:11px;opacity:.8}
 .rec.hof.top{border-color:#e7b84a;box-shadow:0 0 0 2px #f5d77a55 inset}
+
+/* 12/30: 시작 화면 머리색은 줄을 바꿔 동그라미 모양 그대로 */
+#intro .hairs{flex-wrap:wrap;gap:6px;max-width:268px;margin-left:auto;margin-right:auto}#intro .hairs button{flex:0 0 32px;width:32px;height:32px;box-sizing:border-box;border-width:2px}
+body:has(#intro:not([hidden])) #mini,body:has(#intro:not([hidden])) #flTag{display:none!important}
