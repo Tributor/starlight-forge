@@ -71,7 +71,8 @@ body.phw{background:#203020}
       <button class="im off" id="iCoop">친구와 함께<small>준비 중</small></button>
     </div>
     <div id="iPane" class="ipane" hidden></div>
-    <p class="iver">버전 0.9 · 12월 30일 업데이트 · 진행 상황은 이 기기에 저장돼요</p>
+    <p class="iver" id="iVer">버전 0.9 · 진행 상황은 이 기기에 저장돼요</p>
+    <script>(function(){var e=document.getElementById("iVer");if(e&&window.SF_BUILD)e.textContent="버전 0.9 · "+window.SF_BUILD+" 판 · 진행 상황은 이 기기에 저장돼요"})()</script>
   </div>
 </div>
 <script src="./legacy/game.js"></script>

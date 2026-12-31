@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i);
 const SLOTN3=3; /* 공격 버튼 옆 스킬 칸 수 (12월 30일 요청: 3칸) */
 const LGV={ox:0,oy:0,ZM:1,BW:0,BH:0,wx0:0,wx1:0,wy0:0,wy1:0,vx0:0,vx1:0,vy0:0,vy1:0,sx:0,sy:0};
-const LGR={bossSkillF:()=>bossSkill,DIFF:()=>(typeof DIF!=="undefined"?DIF:null),spawnMobF:()=>spawnMob,tierOfFloorF:()=>tierOfFloor,allDecor:()=>()=>decor,WPORTS:()=>WPORT,canAtF:()=>(x,y)=>canAt(x,y,20),themeBossReward:()=>themeBossReward,SOUV:()=>SOUV,bpReady:()=>k=>!!bpImg(k),bossIntro:()=>bossIntro,BTH:()=>BTH,FLOORS:()=>FLOORS,mobs:()=>mobs,S:()=>S,P:()=>P,ZONES:()=>ZONES,WMAP:()=>WMAP,WS:()=>WS,CX:()=>CX,CY:()=>CY,paths:()=>paths,sh:()=>sh,circ:()=>circ,groundTex:()=>groundTex,townGround:()=>townGround,drawRoomFloors:()=>drawRoomFloors,VD:()=>VD,nodes:()=>nodes,npcs:()=>npcs,loot:()=>loot,drawDecor:()=>drawDecor,drawNode:()=>drawNode,drawNPC:()=>drawNPC,drawLoot:()=>drawLoot,npcMark:()=>npcMark,PET:()=>PET,drawPet:()=>drawPet,mobs:()=>mobs,loot:()=>loot,drawMob:()=>drawMob,now:()=>now,PX:()=>PX,PY:()=>PY,FLAT:()=>FLAT,sang:()=>sang,wtype:()=>wtype,B:()=>B,ART:()=>ART,TLZ:()=>TLZ,OL:()=>OL,mkItem:()=>mkItem,recompute:()=>recompute,enterZone:()=>enterZone,nearNode:()=>nearNode,nearNpc:()=>nearNpc,NEARDOOR:()=>NEARDOOR,paused:()=>paused,calcStats:()=>calcStats,TOWN:()=>TOWN,bossChest:()=>bossChest,FCH:()=>FCH,openP:()=>openP,mkItem:()=>mkItem,RC:()=>RC,startCraft:()=>startCraft,mgBegin:()=>mgBegin,MG:()=>MG,renderP:()=>renderP,dollDraw:()=>dollDraw,update:()=>update,WMAP:()=>WMAP,P:()=>P,ST:()=>ST,AUTO:()=>AUTO,mobs:()=>mobs,roomAt:()=>roomAt,walkCode:()=>walkCode,canAt:()=>canAt,openBigMap:()=>openBigMap,bmZoom:()=>bmZoom,bmMe:()=>bmMe,artIco:()=>artIco,itLook:()=>itLook,GR:()=>GR,awSt:()=>awSt,visIt:()=>visIt,hitMob:()=>hitMob,spawnMob:()=>spawnMob,CB:()=>CB,finishCraft:()=>finishCraft,reqMake:()=>reqMake,jpCh:()=>jpCh,hairColNow:()=>hairColNow,finishGather:()=>finishGather,floorBossKill:()=>floorBossKill,bpDo:()=>bpDo,openP:()=>openP,TAB:()=>TAB,WPORT:()=>WPORT,portalOpen:()=>portalOpen,openGate:()=>openGate};
+const LGR={gridPath:()=>gridPath,snapWalk:()=>snapWalk,bossSkillF:()=>bossSkill,DIFF:()=>(typeof DIF!=="undefined"?DIF:null),spawnMobF:()=>spawnMob,tierOfFloorF:()=>tierOfFloor,allDecor:()=>()=>decor,WPORTS:()=>WPORT,canAtF:()=>(x,y)=>canAt(x,y,20),themeBossReward:()=>themeBossReward,SOUV:()=>SOUV,bpReady:()=>k=>!!bpImg(k),bossIntro:()=>bossIntro,BTH:()=>BTH,FLOORS:()=>FLOORS,mobs:()=>mobs,S:()=>S,P:()=>P,ZONES:()=>ZONES,WMAP:()=>WMAP,WS:()=>WS,CX:()=>CX,CY:()=>CY,paths:()=>paths,sh:()=>sh,circ:()=>circ,groundTex:()=>groundTex,townGround:()=>townGround,drawRoomFloors:()=>drawRoomFloors,VD:()=>VD,nodes:()=>nodes,npcs:()=>npcs,loot:()=>loot,drawDecor:()=>drawDecor,drawNode:()=>drawNode,drawNPC:()=>drawNPC,drawLoot:()=>drawLoot,npcMark:()=>npcMark,PET:()=>PET,drawPet:()=>drawPet,mobs:()=>mobs,loot:()=>loot,drawMob:()=>drawMob,now:()=>now,PX:()=>PX,PY:()=>PY,FLAT:()=>FLAT,sang:()=>sang,wtype:()=>wtype,B:()=>B,ART:()=>ART,TLZ:()=>TLZ,OL:()=>OL,mkItem:()=>mkItem,recompute:()=>recompute,enterZone:()=>enterZone,nearNode:()=>nearNode,nearNpc:()=>nearNpc,NEARDOOR:()=>NEARDOOR,paused:()=>paused,calcStats:()=>calcStats,TOWN:()=>TOWN,bossChest:()=>bossChest,FCH:()=>FCH,openP:()=>openP,mkItem:()=>mkItem,RC:()=>RC,startCraft:()=>startCraft,mgBegin:()=>mgBegin,MG:()=>MG,renderP:()=>renderP,dollDraw:()=>dollDraw,update:()=>update,WMAP:()=>WMAP,P:()=>P,ST:()=>ST,AUTO:()=>AUTO,mobs:()=>mobs,roomAt:()=>roomAt,walkCode:()=>walkCode,canAt:()=>canAt,openBigMap:()=>openBigMap,bmZoom:()=>bmZoom,bmMe:()=>bmMe,artIco:()=>artIco,itLook:()=>itLook,GR:()=>GR,awSt:()=>awSt,visIt:()=>visIt,hitMob:()=>hitMob,spawnMob:()=>spawnMob,CB:()=>CB,finishCraft:()=>finishCraft,reqMake:()=>reqMake,jpCh:()=>jpCh,hairColNow:()=>hairColNow,finishGather:()=>finishGather,floorBossKill:()=>floorBossKill,bpDo:()=>bpDo,openP:()=>openP,TAB:()=>TAB,WPORT:()=>WPORT,portalOpen:()=>portalOpen,openGate:()=>openGate};
 window.LG={get:k=>{const f=LGR[k];if(!f)return undefined;try{return f()}catch(e){return undefined}},setCx:c=>{const o=cx;cx=c;texCache=null;TPAT=null;return o},LGV};
 /* 화면에 작게 띄우는 문제 표시: 휴대폰에서 무엇이 막혔는지 캡처로 알 수 있게 */
 const DIAG={errs:[],el:null,t:0};
@@ -445,10 +445,10 @@ function enterZone(i){S.zone=i;floorEnter(i);S.vis[i]=1;S.maxZ=Math.max(S.maxZ,i
  recompute();P.hp=ST.hp;cam.x=PX(P.x,P.y);cam.y=PY(P.x,P.y)-24;genMap(i);for(let k=0;k<(ZONES[i].dun?34:12);k++)spawnMob();hud()}
 function spawnMob(boss,near){const z=ZONES[S.zone];let x,y,tr=0;
  if(near){x=clamp(near.x+rand(-80,80),40,WS-40);y=clamp(near.y+rand(-80,80),40,WS-40)}
- else{const sp0=spawnPos(boss);x=sp0.x;y=sp0.y}
+ else{const sp0=spawnPos(boss);if(!sp0)return null;x=sp0.x;y=sp0.y;if(sp0.room!=null)var spR=sp0.room}
  const t=boss?z.boss.t:pick(z.mobs),d=MOBS[t],lv=boss?z.lv+6:z.lv+ri(0,4),m=1+.33*(lv-1);
  const o={t,d,lv,x,y,boss:!!boss,name:boss?z.boss.n:d.n,mhp:Math.round(d.hp*m*(boss?(z.dun?18:12):z.dun?.85:1)),atk:d.atk*(1+.22*(lv-1))*(boss?2:1),spd:d.spd*(boss?.8:1),r:d.r*(boss?2.1:1),atkT:1,hit:0,kbx:0,kby:0,aggro:!!near,wx:x,wy:y,wt:0,ph:Math.random()*7,vx:1,dead:false,dt:0,skT:3,shT:rand(1,2.5),ch:null};
- modMob(o);o.hp=o.mhp;mobs.push(o);if(near)fx.push({k:'boom',x,y,t:0,d:.4,r:30,c:'#c39bff'});if(boss){bossAlive=true;toast(`${z.dun?'층 보스':'필드 보스'} '${o.name}' 출현!`,z.dun?'#ff9be0':'#ff9f7a');sfx('boss');shake=.4;bossIntro(o,z.dun?'층 보스':'필드 보스')}return o}
+ if(typeof spR!=='undefined'&&spR!=null)o.room=spR;modMob(o);o.hp=o.mhp;mobs.push(o);if(near)fx.push({k:'boom',x,y,t:0,d:.4,r:30,c:'#c39bff'});if(boss){bossAlive=true;toast(`${z.dun?'층 보스':'필드 보스'} '${o.name}' 출현!`,z.dun?'#ff9be0':'#ff9f7a');sfx('boss');shake=.4;bossIntro(o,z.dun?'층 보스':'필드 보스')}return o}
 
 /* ---------- 입력 ---------- */
 const joy={id:null,ox:0,oy:0,x:0,y:0},keys={};
@@ -801,14 +801,25 @@ function tapWorld(sx,sy){const BW=W/ZM,BH=H/ZM;const px=sx/ZM-BW/2+cam.x,py=sy/Z
 /* ---------- 자동 사냥 (12월 30일) ---------- */
 const AUTO={hold:0,potT:0,skT:0,st:0,lx:0,ly:0};
 function autoClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/40);for(let i=1;i<n;i++){const t=i/n;if(!canAt(x0+(x1-x0)*t,y0+(y1-y0)*t,10))return false}return true}
-function autoMove(x,y){const dx=x-P.x,dy=y-P.y,d=Math.hypot(dx,dy)||1,sp=165*(1+ST.mspd/100)*(P.slow>0?.6:1),nx=P.x+dx/d*sp*PDT,ny=P.y+dy/d*sp*PDT;
+/* 12/31: 자동 사냥이 기둥·장식에 막히면 칸 지도에서 길을 찾아 돌아간다(7층 시작 방에서 기둥 뒤에 묶이던 문제) */
+const GP={k:'',t:0,pts:null};
+/* 가운데가 구덩이·기둥인 방(도넛·구덩이 모양)에서는 방 한가운데 대신 가장 가까운 걸을 수 있는 곳을 목표로 */
+function snapWalk(x,y){if(!WMAP||canAt(x,y,14))return{x,y};for(let r=CELL;r<=CELL*8;r+=CELL/2)for(let k=0;k<16;k++){const a=k/16*6.283,nx=x+Math.cos(a)*r,ny=y+Math.sin(a)*r;if(canAt(nx,ny,14))return{x:nx,y:ny}}return{x,y}}
+function gridPath(x0,y0,x1,y1){const W=WMAP,n=W.n,g=W.g,c0=Math.floor(x0/CELL)+Math.floor(y0/CELL)*n,c1=Math.floor(x1/CELL)+Math.floor(y1/CELL)*n;if(c0===c1)return[{x:x1,y:y1}];
+ const prev=new Int32Array(n*n).fill(-1);prev[c0]=c0;const q=new Int32Array(n*n);let h=0,tl=0;q[tl++]=c0;let found=false,cnt=0;
+ let cg=c1;const tw=canAt(x1,y1,12);while(h<tl&&cnt<60000){const c=q[h++];cnt++;if(c===c1||!tw&&Math.hypot((c%n+.5)*CELL-x1,(((c/n)|0)+.5)*CELL-y1)<170){found=true;cg=c;break}const cx=c%n,cy=(c/n)|0;
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=n||ny>=n)continue;const nc=ny*n+nx;if(prev[nc]>=0||g[nc]!==1)continue;if(dx&&dy&&(g[cy*n+nx]!==1||g[ny*n+cx]!==1))continue;prev[nc]=c;q[tl++]=nc}}
+ if(!found)return null;const pts=[];let c=cg;while(c!==c0){pts.unshift({x:(c%n+.5)*CELL,y:(((c/n)|0)+.5)*CELL});c=prev[c]}if(tw&&pts.length)pts[pts.length-1]={x:x1,y:y1};return pts.length?pts:[{x:x1,y:y1}]}
+function autoMove(x,y){if(WMAP&&!autoClear(P.x,P.y,x,y)){const k=Math.floor(x/CELL)+','+Math.floor(y/CELL);if(GP.k!==k||now-GP.t>2||!GP.pts){GP.k=k;GP.t=now;GP.pts=gridPath(P.x,P.y,x,y)}const ps=GP.pts;if(ps&&ps.length){let j=0;for(let i=Math.min(ps.length-1,12);i>=0;i--)if(autoClear(P.x,P.y,ps[i].x,ps[i].y)){j=i;break}while(ps.length>1&&j>0){ps.shift();j--}if(Math.hypot(ps[0].x-P.x,ps[0].y-P.y)<30&&ps.length>1)ps.shift();x=ps[0].x;y=ps[0].y}}
+ autoMove0(x,y)}
+function autoMove0(x,y){const dx=x-P.x,dy=y-P.y,d=Math.hypot(dx,dy)||1,sp=165*(1+ST.mspd/100)*(P.slow>0?.6:1),nx=P.x+dx/d*sp*PDT,ny=P.y+dy/d*sp*PDT;
  if(canAt(nx,P.y,12))P.x=nx;if(canAt(P.x,ny,12))P.y=ny;P.face=Math.atan2(dy,dx);P.walk+=Math.min(sp,260)*PDT*.095;P.moving=true}
 function autoBtn(){const zb=$('zoomB');if(zb&&S)zb.textContent=zoomLbl();const b=$('autoB');if(!b)return;b.classList.toggle('on',!!S.auto);b.innerHTML=S.auto?'자동 <b>켬</b>':'자동 <b>끔</b>'}
 function autoTick(dt){if(!S.auto||paused||!P||P.dead>0)return;const[,,il]=inDir();if(il>.18){AUTO.hold=1.2;return}if(AUTO.hold>0){AUTO.hold-=dt;return}
  AUTO.potT-=dt;const th=(S.autoPot==null?45:S.autoPot)/100;if(th>0&&AUTO.potT<=0&&P.hp<ST.hp*th&&((S.con.pot1||0)+(S.con.pot2||0))>0){AUTO.potT=2.5;usePot()}
  const wt=wtype(),R=WR[wt];let tg=null,b=1e9;
  if(WMAP){const vs=WMAP.vis.size;if(AUTO.pv!==vs||AUTO.pw2!==WMAP){AUTO.pv=vs;AUTO.pw2=WMAP;AUTO.pt=now}if(now-(AUTO.pt||now)>45&&!(AUTO.force>now)){AUTO.force=now+25;AUTO.pt=now;AUTO.path=null;AUTO.rt=0}}const forcing=WMAP&&AUTO.force>now;
- const cr0=WMAP&&roomAt(P.x,P.y),roomLeft=cr0&&mobs.some(m=>!m.dead&&m.room===cr0.i),trav=WMAP&&(!roomLeft||forcing),rad0=WMAP?(forcing?150:trav?240:620):(S.autoG!==0?430:620);for(const m of mobs){if(m.dead||(m.askip||0)>now)continue;if(WMAP&&cr0&&m.room!=null&&m.room!==cr0.i&&!m.boss)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;const inR=cr0&&m.room===cr0.i&&!forcing;if((d<rad0||inR&&d<900||m.boss&&d<900)&&d<b&&(d<R+20||autoClear(P.x,P.y,m.x,m.y))){b=d;tg=m}}
+ const cr0=WMAP&&roomAt(P.x,P.y),roomLeft=cr0&&mobs.some(m=>!m.dead&&m.room===cr0.i),trav=WMAP&&(!roomLeft||forcing),rad0=WMAP?(forcing?150:trav?240:620):(S.autoG!==0?430:620);for(const m of mobs){if(m.dead||(m.askip||0)>now)continue;if(WMAP&&cr0&&m.room!=null&&m.room!==cr0.i&&!m.boss)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;/* 12/31: 다음 방으로 가는 길에는 쫓아오는 몬스터와 바로 옆 몬스터만 상대한다 */if(WMAP&&trav&&!m.aggro&&!m.boss&&!(cr0&&m.room===cr0.i)&&d>110)continue;const inR=cr0&&m.room===cr0.i&&!forcing;if((d<rad0||inR&&d<900||m.boss&&d<900)&&d<b&&(d<R+20||autoClear(P.x,P.y,m.x,m.y))){b=d;tg=m}}
  AUTO.skT-=dt;if(tg&&b<R+150&&AUTO.skT<=0){const ks=[WBASE[wt],...(S.slots||[])].filter(Boolean);for(const k of ks){if(!asReady(k))continue;if(k==='mend'&&P.hp>ST.hp*.6)continue;castAS(k);AUTO.skT=.7;break}}
  if(P.go&&P.go.k==='node'&&!P.gather){const mv0=Math.hypot(P.x-AUTO.lx,P.y-AUTO.ly);AUTO.lx=P.x;AUTO.ly=P.y;if(mv0<.3){AUTO.gs=(AUTO.gs||0)+dt;if(AUTO.gs>1.5){AUTO.gs=0;P.go.o.askip=now+30;P.go=null}}else AUTO.gs=0;return}
  if(P.gather||P.go||P.dash>0)return;
@@ -824,17 +835,17 @@ function dunRoute(W,from){const A=dunAdj(W),pass=e=>!e.door||e.door.open||(e.doo
  const prev=new Map([[from,null]]),q=[from];let goal=null,stopDoor=null;while(q.length){const c=q.shift();if(c!==from&&!W.vis.has(c)&&W.rooms[c].main){goal=c;break}/* 본 길(보스방 쪽) 방을 먼저, 곁방은 건너뛴다 */for(const e of A[c]){if(prev.has(e.to))continue;if(!pass(e)){if(e.door&&e.door.boss&&!stopDoor)stopDoor={D:e.door,from:c};continue}prev.set(e.to,{c,e});q.push(e.to)}}
  /* 가 볼 방이 없으면: 아직 살아 있는 보스가 있으면 보스방 문, 아니면 몬스터가 남은 방 */
  if(goal==null){if(stopDoor&&!(W.boss&&W.boss.cleared)){goal=stopDoor.from}else{let bd=1e9;for(const[c]of prev){if(c===from)continue;const R=W.rooms[c];const alive=mobs.some(m=>!m.dead&&Math.abs(m.x-R.cx)<R.w/2&&Math.abs(m.y-R.cy)<R.h/2);if(alive){const d=Math.hypot(R.cx-P.x,R.cy-P.y);if(d<bd){bd=d;goal=c}}}}}
- if(goal==null)return null;const pts=[];let c=goal;while(c!==from){const st=prev.get(c);if(!st)break;const R=W.rooms[c],e=st.e,dp=e.door?{x:e.door.x,y:e.door.y,door:e.door}:null;pts.unshift({x:R.cx,y:R.cy});if(dp&&!e.dfirst)pts.unshift(dp);pts.unshift({x:e.via[0],y:e.via[1]});if(dp&&e.dfirst)pts.unshift(dp);c=st.c}
+ if(goal==null)return null;const pts=[];let c=goal;while(c!==from){const st=prev.get(c);if(!st)break;const R=W.rooms[c],e=st.e,dp=e.door?{x:e.door.x,y:e.door.y,door:e.door}:null;pts.unshift(snapWalk(R.cx,R.cy));if(dp&&!e.dfirst)pts.unshift(dp);pts.unshift({x:e.via[0],y:e.via[1]});if(dp&&e.dfirst)pts.unshift(dp);c=st.c}
  if(goal===stopDoor?.from&&!W.vis.has(W.boss.i))pts.push({x:stopDoor.D.x,y:stopDoor.D.y,stop:stopDoor.D});return pts}
 function autoRoam(dt,mv){AUTO.rt=(AUTO.rt||0)-dt;
  if(WMAP){const W=WMAP,R=roomAt(P.x,P.y);if(R)AUTO.cr=R.i;
   if(!AUTO.path||!AUTO.path.length||AUTO.rt<=0||AUTO.pw!==W||!(AUTO.path[0].door&&!AUTO.path[0].door.open)&&!autoClear(P.x,P.y,AUTO.path[0].x,AUTO.path[0].y)&&(AUTO.nc=(AUTO.nc||0)+dt)>1.2){AUTO.rt=8;AUTO.nc=0;AUTO.pw=W;let from=AUTO.cr;if(from==null||!W.rooms[from]){let bd=1e9;for(const Q of W.rooms){const d=Math.hypot(Q.cx-P.x,Q.cy-P.y);if(d<bd){bd=d;from=Q.i}}}
-   const pts=dunRoute(W,from);AUTO.path=pts||[];/* 방 가운데서 출발하지 않아도 되면 첫 지점은 건너뛴다 */if(AUTO.path.length>1&&autoClear(P.x,P.y,AUTO.path[1].x,AUTO.path[1].y)&&!AUTO.path[0].door)AUTO.path.shift()}
+   const pts=dunRoute(W,from);AUTO.path=pts||[];/* 12/31: 다시 길을 잡을 때 이미 지나온 지점(방 가운데)으로 되돌아가지 않는다(넓은 쉼터 방에서 왔다 갔다 하던 문제) */while(AUTO.path.length>1){const a0=AUTO.path[0],a1=AUTO.path[1];if(Math.hypot(P.x-a1.x,P.y-a1.y)<Math.hypot(a0.x-a1.x,a0.y-a1.y)-20&&!(a0.door&&!a0.door.open))AUTO.path.shift();else break}/* 방 가운데서 출발하지 않아도 되면 첫 지점은 건너뛴다 */if(AUTO.path.length>1&&autoClear(P.x,P.y,AUTO.path[1].x,AUTO.path[1].y)&&!AUTO.path[0].door)AUTO.path.shift()}
   /* 다음 지점이 바로 보이면 지금 지점은 건너뛴다(기둥에 막힌 모서리에 묶이지 않게) */while(AUTO.path.length>1&&!(AUTO.path[0].door&&!AUTO.path[0].door.open)&&autoClear(P.x,P.y,AUTO.path[1].x,AUTO.path[1].y))AUTO.path.shift();
   const pt=AUTO.path[0];if(!pt)return;
   if(pt.soft&&Math.hypot(pt.x-P.x,pt.y-P.y)<260){AUTO.path.shift();return}
   if(pt.stop){if(pt.stop.open){AUTO.path.shift();return}if(Math.hypot(pt.x-P.x,pt.y-P.y)<pt.stop.hw+150){P.moving=false;if((AUTO.bt||0)<now){AUTO.bt=now+25;toast('자동 사냥: 보스방 문 앞에 왔어요 · 준비되면 「문 열기」를 눌러 주세요','#ffd27a')}return}}
-  {const D=NEARDOOR;if(D&&!D.open&&D.kind==='gate'){if(!D.boss){P.moving=false;AUTO.dw=(AUTO.dw||0)+dt;if(AUTO.dw>.8){AUTO.dw=0;openGate(D);AUTO.rt=0}return}else if(!(W.boss&&W.boss.cleared)){P.moving=false;if((AUTO.bt||0)<now){AUTO.bt=now+25;toast('자동 사냥: 보스방 문 앞에 왔어요 · 준비되면 「문 열기」를 눌러 주세요','#ffd27a')}return}}}
+  {const D=NEARDOOR;if(D&&!D.open&&D.kind==='gate'){if(!D.boss){P.moving=false;AUTO.dw=(AUTO.dw||0)+dt;if(AUTO.dw>.8){AUTO.dw=0;openGate(D);AUTO.rt=0}return}else if(!(W.boss&&W.boss.cleared)&&AUTO.path.some(q=>q.stop)){/* 12/31: 보스방 문 옆을 지나가기만 할 때는 멈추지 않는다(아직 안 가 본 방이 남았는데 문 앞에 서 버리던 문제) */P.moving=false;if((AUTO.bt||0)<now){AUTO.bt=now+25;toast('자동 사냥: 보스방 문 앞에 왔어요 · 준비되면 「문 열기」를 눌러 주세요','#ffd27a')}return}}}
   if(pt.door&&pt.door.open&&Math.hypot(pt.x-P.x,pt.y-P.y)<90){AUTO.path.shift();return}
   if(Math.hypot(pt.x-P.x,pt.y-P.y)<55){AUTO.path.shift();AUTO.st=0;return}
   autoMove(pt.x,pt.y);if(mv<.3){AUTO.st+=dt;if(AUTO.st>1.6){AUTO.st=0;AUTO.sc=(AUTO.sc||0)+1;if(AUTO.sc>=2&&AUTO.path.length>1&&!pt.door){AUTO.path.shift();AUTO.sc=0;return}AUTO.path=null;AUTO.rt=0;const a=Math.random()*6.28;for(let k=0;k<8;k++){const x=P.x+Math.cos(a+k)*60,y=P.y+Math.sin(a+k)*60;if(canAt(x,y,12)){P.x=x;P.y=y;break}}}}else AUTO.st=0;return}
@@ -1454,7 +1465,9 @@ function nearWalk(x,y){if(walkable(x,y))return{x,y};for(let d=CELL;d<3000;d+=CEL
 /* ---------- 몬스터 출현 위치: 플레이어 근처의 걸을 수 있는 곳 ---------- */
 function spawnPos(boss){const z=ZONES[S.zone];
  if(boss&&WMAP){const R=WMAP.boss;return{x:R.cx,y:R.cy-R.h*.2}}
- for(let t=0;t<60;t++){const a=Math.random()*6.283,d=rand(boss?420:460,boss?800:1150),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;
+ /* 12/31: 자동 사냥 중 던전에서는 지나온 방·통로에 다시 나오지 않고 아직 안 가 본 방에만 나온다(뒤로 끌려가 보스방에 못 가던 문제) */
+ if(WMAP&&S.auto&&!boss){const Rs=WMAP.rooms.filter(R=>!WMAP.vis.has(R.i)&&R.k!=='boss'&&R.k!=='start'&&R.k!=='camp');for(let t=0;t<40&&Rs.length;t++){const R=pick(Rs),x=R.cx+(Math.random()-.5)*R.w*.7,y=R.cy+(Math.random()-.5)*R.h*.7;if(Math.hypot(x-P.x,y-P.y)<420||!canAt(x,y,30))continue;return{x,y,room:R.i}}return null}
+for(let t=0;t<60;t++){const a=Math.random()*6.283,d=rand(boss?420:460,boss?800:1150),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;
   if(!canAt(x,y,30))continue;if(Math.hypot(x-CX,y-CY)<(z.dun?520:TWR()+300))continue;if(WMAP){const R=roomAt(x,y);if(R&&(R.k==='boss'||R.k==='start'))continue}return{x,y}}
  const p=nearWalk(P.x+rand(-600,600),P.y+rand(-600,600));return p}
 /* ---------- 청크: 장식·채집물을 화면 근처에서만 만든다 ---------- */
@@ -1506,7 +1519,7 @@ function usePortal(p){const z=ZONES[S.zone],F=zFloor(z);
 let NEARDOOR=null;
 function openGate(D){if(!D||D.open||!WMAP)return;D.open=true;D.ot=performance.now()/1000;sfx('door',{k:D.boss?2:1});for(const c of D.cells)if(WMAP.g[c]===2)WMAP.g[c]=1;NEARDOOR=null;sfx('rank');burst(D.x,D.y,12,26,['#ffe27a','#fff','#c9a6ff'],220);toast(D.boss?'보스방 문이 열렸어요!':'중간 보스 방 문이 열렸어요!','#ffe08a');dpSave()}
 function worldTick(dt){if(!WMAP)NEARDOOR=null;if(!P)return;if(P.toTown){P.toTown=0;const F=zFloor(ZONES[S.zone]);dpSave();enterZone(F?F.field:0);toast('쓰러져서 마을에서 다시 일어났어요 · 던전에서 가 본 방과 연 문은 그대로예요','#ffd27a');save();return}P.portCD=Math.max(0,(P.portCD||0)-dt);bossRage(dt);
- if(P.dead<=0&&P.portCD<=0)for(const p of WPORT){if(Math.hypot(P.x-p.x,P.y-p.y)<46){usePortal(p);return}}
+ if(P.dead<=0&&P.portCD<=0)for(const p of WPORT){/* 12/31: 자동 사냥 중 손대지 않았으면 「마을로 나가기」 문을 밟아도 마을로 나가지 않는다 */if(p.k==='town'&&S.auto&&inDir()[2]<.18)continue;if(Math.hypot(P.x-p.x,P.y-p.y)<46){usePortal(p);return}}
  if(WMAP)dunTick(dt);
  /* 멀리 떨어진 일반 몬스터는 정리해서 가까운 곳에 다시 나오게 */
  const lim=WMAP?2300:2100;for(const m of mobs)if(!m.dead&&!m.boss&&!m.minion&&m.room==null&&!m.mid&&!m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)>lim){m.dead=true;m.dt=0;m.gone=1}}
@@ -2490,7 +2503,7 @@ function renderLabels(){cx.textAlign='center';cx.lineJoin='round';
  cx.font='10px "Do Hyeon", sans-serif';cx.lineWidth=3;for(const n of npcs){cx.strokeStyle='rgba(43,45,66,.8)';cx.strokeText(n.n,n.px,n.py+15);cx.fillStyle='#ffe08a';cx.fillText(n.n,n.px,n.py+15)}
  {const x=PX(P.x,P.y),y=PY(P.x,P.y);cx.strokeStyle='rgba(43,45,66,.8)';const tt=typeof ttlCur==='function'&&ttlCur();if(tt){const tl='「'+tt.n+'」';cx.strokeText(tl,x,y+15);cx.fillStyle='#ffd86b';cx.fillText(tl,x,y+15);cx.strokeStyle='rgba(43,45,66,.8)';cx.strokeText(S.name,x,y+28);cx.fillStyle='#fff';cx.fillText(S.name,x,y+28)}else{cx.strokeText(S.name,x,y+15);cx.fillStyle='#fff';cx.fillText(S.name,x,y+15)}}
  for(const t of texts){if(t.t<0)continue;const k=t.big&&t.t<.12?1+(.12-t.t)*4:1;cx.globalAlpha=1-Math.max(0,t.t-.65)/.35;const sz=(t.big?20:t.sm?11:15)*k;cx.font=`${sz}px "Do Hyeon", sans-serif`;cx.lineWidth=3.2;cx.strokeStyle='rgba(43,45,66,.9)';cx.strokeText(t.s,t.x,t.y);cx.fillStyle=t.c;cx.fillText(t.s,t.x,t.y)}cx.globalAlpha=1;
- for(const m of mobs)if(m.boss&&!m.dead){const X=PX(m.x,m.y),Y=PY(m.x,m.y);cx.font='12px "Do Hyeon", sans-serif';cx.lineWidth=3;cx.strokeStyle='rgba(43,45,66,.8)';const ty=Y-m.r*3.2;cx.strokeText(m.name,X,ty);cx.fillStyle='#ffcf4a';cx.fillText(m.name,X,ty)}}
+ /* 12/31: 보스 이름은 체력바 위 이름표 하나만(두 겹으로 겹쳐 보이던 것 정리) */if(!(window.PHW&&PHW.ready))for(const m of mobs)if(m.boss&&!m.dead){const X=PX(m.x,m.y),Y=PY(m.x,m.y);cx.font='12px "Do Hyeon", sans-serif';cx.lineWidth=3;cx.strokeStyle='rgba(43,45,66,.8)';const ty=Y-m.r*3.2;cx.strokeText(m.name,X,ty);cx.fillStyle='#ffcf4a';cx.fillText(m.name,X,ty)}}
 let ZM=1.35;let lo=null,lx=null;
 /* 12/30 요청: 화면 배율 — 75%·100%·125%·150%, 저장됨 */
 const ZOOMS=[.75,1,1.25,1.5];function zoomLbl(){return'🔍 '+Math.round((S&&S.zoom||1)*100)+'%'}
