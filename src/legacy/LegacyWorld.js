@@ -21,6 +21,8 @@ const THEMES = {
   volcano: ['#6f5448', '#382b26'], sky: ['#c3dfaf', '#999fa3']
 };
 const rgb = h => { h = (h || '#888').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+// 칼 등급별 칼날 색: 1 나무 · 2 청동 · 3 은 · 4 별철(보라빛) · 5 서리(푸른빛)
+const SWORD_TINT = { 1: { k: 1, c: '#7a4c26', a: 0.9 }, 2: { k: 2, c: '#d9903e', a: 0.72 }, 3: { k: 3, c: '#eef4ff', a: 0.3, g: [18, 20, 26] }, 4: { k: 4, c: '#9a66ff', a: 0.72, g: [26, 8, 48] }, 5: { k: 5, c: '#7fe4ff', a: 0.66, g: [10, 34, 44] } };
 function pickTheme(z) {
   if (z.snow) return 'snow';
   const c = rgb(z.g); let best = 'meadow', bd = 1e9;
@@ -532,26 +534,28 @@ export class LegacyWorld extends Phaser.Scene {
     const gear = (slot, tc) => { const g = S && S.eq && S.eq[slot], gb = g && B && B[g.b]; if (!gb) return null; const gl = lk ? lk(g) : null; return gl ? gl.c : tc[Math.min(tc.length - 1, gb.t || 1)]; };
     const gc = gear('hands', [null, '#c8915a', '#d9a066', '#d4dbe6', '#b99cff', '#bfe6ff']), bc = gear('feet', [null, '#8a5a34', '#a8703e', '#6fb7ff', '#a48fe0', '#9fd3ff']);
     const base = look ? `hero_a_${look}` : 'hero_a', gid = S.eq.hands && S.eq.hands.b, bid = S.eq.feet && S.eq.feet.b;
-    if (!L && !gc && !bc && !hc) return base;
-    return this.tintBody(look, L, gc, bc, gc && gid, bc && bid, hc) || base;
+    // 12/31 요청: 칼마다 생김새가 달라 보이게. 칼날을 재질 색(나무·청동·은·별철·서리)으로 칠하고, 높은 등급은 빛이 난다
+    const wi = S.eq && S.eq.weapon, wb = wi && B && B[wi.b], WT = wb && wb.wt === 'sword' ? SWORD_TINT[Math.min(5, Math.max(1, wb.t || 1))] : null;
+    if (!L && !gc && !bc && !hc && !WT) return base;
+    return this.tintBody(look, L, gc, bc, gc && gid, bc && bid, hc, null, WT) || base;
   }
   // 갑옷 부분(머리 아래, 갑옷 색 범위)은 접두어 색, 장갑(손)·신발(발) 부분은 그 장비 색으로 물들인 시트를 만든다. 만드는 동안은 원래 색으로 보인다
-  tintBody(look, L, gc, bc, gid, bid, hc, baseKey) {
-    const key = `${baseKey || 'hero_a'}_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) + (gid || '') : 'x'}_${bc ? bc.slice(1) + (bid || '') : 'x'}_${hc ? hc.slice(1) : 'x'}`;
+  tintBody(look, L, gc, bc, gid, bid, hc, baseKey, WT) {
+    const key = `${baseKey || 'hero_a'}_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) + (gid || '') : 'x'}_${bc ? bc.slice(1) + (bid || '') : 'x'}_${hc ? hc.slice(1) : 'x'}${WT ? '_w' + WT.k : ''}`;
     this.tintSt = this.tintSt || {};
     if (this.tintSt[key] === 2) return key;
     if (this.tintSt[key]) return null;
     this.tintSt[key] = 1;
     const base = baseKey || (look ? `hero_a_${look}` : 'hero_a'), A = this.anchors[base] || this.anchors.hero_a || {}, acts = ['idle', 'walk', 'attack', 'atk2', 'atk3', 'hurt', 'chop', 'mine', 'pick'].filter(a => this.textures.exists(`${base}_${a}`));
     const rgb = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-    const TH = hc ? [...rgb(hc), 0.9] : null, TA = L ? [...rgb(L.c), Math.min(0.85, L.a + 0.12)] : null, TG = gc ? [...rgb(gc), 0.78] : null, TB = bc ? [...rgb(bc), 0.72] : null;
+    const TW = WT ? [...rgb(WT.c), WT.a] : null, TH = hc ? [...rgb(hc), 0.9] : null, TA = L ? [...rgb(L.c), Math.min(0.85, L.a + 0.12)] : null, TG = gc ? [...rgb(gc), 0.78] : null, TB = bc ? [...rgb(bc), 0.72] : null;
     const brownBody = !look || look === 'leather';
     const inArmor = (h, sv, v) => look === 'robe' ? h > 60 && h < 170 && sv > 0.18 : look === 'scale' ? (h < 18 || h > 335) && sv > 0.42 && v > 0.22 : look === 'silk' ? h > 235 && h < 325 && sv > 0.07 : look === 'frost' ? h > 180 && h < 240 && sv > 0.1 && v > 0.35 : look === 'plate' ? sv < 0.14 && v > 0.32 : look === 'leather' ? h > 12 && h < 42 && sv > 0.3 && v > 0.18 && v < 0.62 : false;
     const brown = (h, sv, v) => h > 4 && h < 42 && sv > 0.25 && v > 0.1 && v < 0.85;
     const paint = (q, o, T) => { const R = q[o], G = q[o + 1], Bv = q[o + 2], Lm = (R * .3 + G * .59 + Bv * .11) / 255, k = Lm < .5 ? 2 * Lm : 1, hi = Lm < .5 ? 0 : (Lm - .5) * 2, m = T[3]; q[o] = R * (1 - m) + (T[0] * k + (255 - T[0]) * hi) * m; q[o + 1] = G * (1 - m) + (T[1] * k + (255 - T[1]) * hi) * m; q[o + 2] = Bv * (1 - m) + (T[2] * k + (255 - T[2]) * hi) * m; };
     const step = (i) => {
       if (i >= acts.length) { registerAnims(this, key); this.anchors[key] = A; this.tintSt[key] = 2; return; }
-      const act = acts[i], src = this.textures.get(`${base}_${act}`), img = src.getSourceImage();
+      const act = acts[i], src = this.textures.get(`${base}_${act}`), img = src.getSourceImage(), blade = TW && !(act === 'chop' || act === 'mine' || act === 'pick');
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
       const id = g.getImageData(0, 0, c.width, c.height), q = id.data, W = c.width, cell = 256, dirs = ['s', 'se', 'e', 'ne', 'n'], M = new Uint8Array(W * c.height);
       for (let y = 0; y < c.height; y++) {
@@ -562,6 +566,10 @@ export class LegacyWorld extends Phaser.Scene {
           const yy = (cy - an[1]) / an[2], dx = Math.abs(x - fi * cell - an[0]) / an[2];
           const R = q[o], G = q[o + 1], Bv = q[o + 2], mx = Math.max(R, G, Bv), mn = Math.min(R, G, Bv), v = mx / 255, sv = mx ? (mx - mn) / mx : 0;
           let h = 0; if (mx !== mn) { const d = mx - mn; h = mx === R ? 60 * (((G - Bv) / d) % 6) : mx === G ? 60 * ((Bv - R) / d + 2) : 60 * ((R - G) / d + 4); if (h < 0) h += 360; }
+          // 칼날: 회색빛 금속(눈 흰자·판금·서리 갑옷 몸통은 빼고)
+          if (blade && sv < 0.16 && v > 0.3 && (sv < 0.06 || (h > 175 && h < 250)) && !(yy > 0.3 && yy < 0.95 && dx < 0.42) && !((look === 'plate' || look === 'frost') && yy > 0.95 && yy < 1.95 && dx < 0.62)) { { const Lm = (q[o] * .3 + q[o + 1] * .59 + q[o + 2] * .11) / 255, f = Math.min(WT.k === 1 ? 1.05 : 1.25, Lm * 1.45), hl = Math.max(0, Lm - 0.82) * 3 * 255, m = TW[3]; for (let c = 0; c < 3; c++) q[o + c] = q[o + c] * (1 - m) + Math.min(255, TW[c] * f + hl) * m; } if (WT.g) { q[o] = Math.min(255, q[o] + WT.g[0]); q[o + 1] = Math.min(255, q[o + 1] + WT.g[1]); q[o + 2] = Math.min(255, q[o + 2] + WT.g[2]); } continue; }
+          // 휘두를 때 남는 하얀 궤적도 칼 색으로(몸통은 빼고)
+          if (blade && WT.k !== 3 && (act === 'attack' || act === 'atk2' || act === 'atk3') && h > 160 && h < 235 && v > 0.72 && sv < 0.6 && (dx > 0.5 || yy < 0.3 || yy > 2.4)) { const m = WT.k <= 2 ? 0.55 : 0.7; q[o] = q[o] * (1 - m) + TW[0] * m; q[o + 1] = q[o + 1] * (1 - m) + TW[1] * m; q[o + 2] = q[o + 2] * (1 - m) + TW[2] * m; continue; }
           // 머리카락: 머리 둘레의 갈색(눈 자리는 빼고)
           if (TH && yy < (dirs[r] === 'n' ? 1.1 : 1.0) && yy > -0.2 && h > 8 && h < 42 && sv > 0.36 && v > 0.12 && v < 0.86 && !(yy > 0.42 && yy < 0.82 && dx < 0.38 && dirs[r] !== 'n')) { paint(q, o, TH); continue; }
           if (yy < 0.95) continue;
