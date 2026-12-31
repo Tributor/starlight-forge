@@ -495,3 +495,6 @@ body.plive #panel{background:transparent!important;pointer-events:none;align-ite
 body.plive #panel .sheet{pointer-events:auto;height:min(56vh,560px)!important;border-radius:0 0 22px 22px!important;box-shadow:0 8px 26px rgba(0,0,0,.45)}
 body.plive #autoW{display:flex!important}
 @media (orientation:landscape){body.plive #panel{justify-content:flex-end!important}body.plive #panel .sheet{height:100%!important;max-width:min(560px,52vw)!important;border-radius:22px 0 0 22px!important}}
+/* 12/31 테마 보스방: 테마 색 배경과 문구 */
+.bintro.th{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--bt) 28%,transparent),rgba(0,0,0,.82))}
+.bintro .bl{font:700 17px 'Gothic A1',sans-serif;color:#fff;margin-top:10px;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid color-mix(in srgb,var(--bt,#fff) 70%,transparent);text-shadow:0 0 10px var(--bt,#fff);animation:bnz 2.6s ease forwards}

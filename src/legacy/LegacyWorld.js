@@ -317,11 +317,12 @@ export class LegacyWorld extends Phaser.Scene {
     for (const d of VD) {
       if (!inV(d.px, d.py, 260)) continue;
       const flat = this.FLAT.has(d.t);
-      const big = d.t === 'house' || d.t === 'shop' || d.t === 'fount' || (d.t && d.t[0] === 't' && d.t.length > 3) || d.t === 'portal' || d.t === 'door';
+      const big = d.t === 'house' || d.t === 'shop' || d.t === 'fount' || (d.t && d.t[0] === 't' && d.t.length > 3) || d.t === 'portal' || d.t === 'door' || d.t === 'bossp';
       let sig = '';
       if (d.t === 'door') { const at = d.D.ot != null ? performance.now() / 1000 - d.D.ot : 9; sig = (d.D.open ? 'o' : 'c') + (at < 1.9 ? 'a' : '') + (window.LG.get('WMAP')?.key ? 'k' : ''); d.__live = at < 1.9 ? 1 : 0; }
       else if (d.t === 'chest') { const at = d.c.ot != null ? performance.now() / 1000 - d.c.ot : 9; sig = (d.c.open ? 'o' : 'c') + (at < 1.7 ? 'a' : ''); d.__live = at < 1.7 ? 1 : (!d.c.open ? 3 : 0); }
-      const live = d.t === 'portal' ? 4 : (d.t === 'chest' || d.t === 'door') ? d.__live : 0;
+      else if (d.t === 'bossp') sig = window.LG.get('bpReady')(d.k) ? 'l' : '';
+      const live = d.t === 'portal' || (d.t === 'bossp' && sig) ? 4 : (d.t === 'chest' || d.t === 'door') ? d.__live : 0;
       if (d.t === 'door') { this.doorEnt(d, sig, () => drawDecor(d, z)); continue; }
       this.ent(d, sig, () => drawDecor(d, z), d.px, d.py, big ? 640 : 320, flat ? -1e5 + d.py : d.py, live, d.t === 'twall' || d.t === 'ttower' || d.t === 'tgate' || d.t === 'house' || d.t === 'shop');
     }
