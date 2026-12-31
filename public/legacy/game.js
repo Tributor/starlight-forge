@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i);
 const SLOTN3=3; /* 공격 버튼 옆 스킬 칸 수 (12월 30일 요청: 3칸) */
 const LGV={ox:0,oy:0,ZM:1,BW:0,BH:0,wx0:0,wx1:0,wy0:0,wy1:0,vx0:0,vx1:0,vy0:0,vy1:0,sx:0,sy:0};
-const LGR={S:()=>S,P:()=>P,ZONES:()=>ZONES,WMAP:()=>WMAP,WS:()=>WS,CX:()=>CX,CY:()=>CY,paths:()=>paths,sh:()=>sh,circ:()=>circ,groundTex:()=>groundTex,townGround:()=>townGround,drawRoomFloors:()=>drawRoomFloors,VD:()=>VD,nodes:()=>nodes,npcs:()=>npcs,loot:()=>loot,drawDecor:()=>drawDecor,drawNode:()=>drawNode,drawNPC:()=>drawNPC,drawLoot:()=>drawLoot,npcMark:()=>npcMark,PET:()=>PET,drawPet:()=>drawPet,mobs:()=>mobs,loot:()=>loot,drawMob:()=>drawMob,now:()=>now,PX:()=>PX,PY:()=>PY,FLAT:()=>FLAT,sang:()=>sang,wtype:()=>wtype,B:()=>B,ART:()=>ART,TLZ:()=>TLZ,OL:()=>OL,mkItem:()=>mkItem,recompute:()=>recompute,enterZone:()=>enterZone,nearNode:()=>nearNode,nearNpc:()=>nearNpc,NEARDOOR:()=>NEARDOOR,paused:()=>paused,calcStats:()=>calcStats,TOWN:()=>TOWN,bossChest:()=>bossChest,FCH:()=>FCH,openP:()=>openP,mkItem:()=>mkItem,RC:()=>RC,startCraft:()=>startCraft,mgBegin:()=>mgBegin,MG:()=>MG,renderP:()=>renderP,dollDraw:()=>dollDraw,update:()=>update,WMAP:()=>WMAP,P:()=>P,ST:()=>ST,AUTO:()=>AUTO,mobs:()=>mobs,roomAt:()=>roomAt,walkCode:()=>walkCode,canAt:()=>canAt,openBigMap:()=>openBigMap,bmZoom:()=>bmZoom,bmMe:()=>bmMe,artIco:()=>artIco,itLook:()=>itLook,GR:()=>GR,awSt:()=>awSt,visIt:()=>visIt,hitMob:()=>hitMob,spawnMob:()=>spawnMob,CB:()=>CB,finishCraft:()=>finishCraft,reqMake:()=>reqMake,jpCh:()=>jpCh,hairColNow:()=>hairColNow,finishGather:()=>finishGather,floorBossKill:()=>floorBossKill,bpDo:()=>bpDo,openP:()=>openP,TAB:()=>TAB,WPORT:()=>WPORT,portalOpen:()=>portalOpen};
+const LGR={S:()=>S,P:()=>P,ZONES:()=>ZONES,WMAP:()=>WMAP,WS:()=>WS,CX:()=>CX,CY:()=>CY,paths:()=>paths,sh:()=>sh,circ:()=>circ,groundTex:()=>groundTex,townGround:()=>townGround,drawRoomFloors:()=>drawRoomFloors,VD:()=>VD,nodes:()=>nodes,npcs:()=>npcs,loot:()=>loot,drawDecor:()=>drawDecor,drawNode:()=>drawNode,drawNPC:()=>drawNPC,drawLoot:()=>drawLoot,npcMark:()=>npcMark,PET:()=>PET,drawPet:()=>drawPet,mobs:()=>mobs,loot:()=>loot,drawMob:()=>drawMob,now:()=>now,PX:()=>PX,PY:()=>PY,FLAT:()=>FLAT,sang:()=>sang,wtype:()=>wtype,B:()=>B,ART:()=>ART,TLZ:()=>TLZ,OL:()=>OL,mkItem:()=>mkItem,recompute:()=>recompute,enterZone:()=>enterZone,nearNode:()=>nearNode,nearNpc:()=>nearNpc,NEARDOOR:()=>NEARDOOR,paused:()=>paused,calcStats:()=>calcStats,TOWN:()=>TOWN,bossChest:()=>bossChest,FCH:()=>FCH,openP:()=>openP,mkItem:()=>mkItem,RC:()=>RC,startCraft:()=>startCraft,mgBegin:()=>mgBegin,MG:()=>MG,renderP:()=>renderP,dollDraw:()=>dollDraw,update:()=>update,WMAP:()=>WMAP,P:()=>P,ST:()=>ST,AUTO:()=>AUTO,mobs:()=>mobs,roomAt:()=>roomAt,walkCode:()=>walkCode,canAt:()=>canAt,openBigMap:()=>openBigMap,bmZoom:()=>bmZoom,bmMe:()=>bmMe,artIco:()=>artIco,itLook:()=>itLook,GR:()=>GR,awSt:()=>awSt,visIt:()=>visIt,hitMob:()=>hitMob,spawnMob:()=>spawnMob,CB:()=>CB,finishCraft:()=>finishCraft,reqMake:()=>reqMake,jpCh:()=>jpCh,hairColNow:()=>hairColNow,finishGather:()=>finishGather,floorBossKill:()=>floorBossKill,bpDo:()=>bpDo,openP:()=>openP,TAB:()=>TAB,WPORT:()=>WPORT,portalOpen:()=>portalOpen,openGate:()=>openGate};
 window.LG={get:k=>{const f=LGR[k];if(!f)return undefined;try{return f()}catch(e){return undefined}},setCx:c=>{const o=cx;cx=c;texCache=null;TPAT=null;return o},LGV};
 /* 화면에 작게 띄우는 문제 표시: 휴대폰에서 무엇이 막혔는지 캡처로 알 수 있게 */
 const DIAG={errs:[],el:null,t:0};
@@ -919,9 +919,9 @@ const ICA={};const BAND_ON=10; /* 열린 구역 수(1=11~20층). 밤사이 순�
 /* 새 몬스터 기본형 (그림: m8 시트) */
 Object.assign(MOBS,{
  crab:{n:'산호 집게',hp:170,atk:24,spd:52,exp:26,gold:18,r:18,col:'#ff8f8f',dr:'spider',drop:[['scale',.4],['jelly',.3]]},
- skel:{n:'해골 선원',hp:150,atk:30,spd:66,exp:28,gold:22,r:16,col:'#efe9dc',dr:'beast',drop:[['cloth',.4],['ore',.4]]},
+ skel:{n:'해골 병사',hp:150,atk:30,spd:66,exp:28,gold:22,r:16,col:'#efe9dc',dr:'beast',drop:[['cloth',.4],['ore',.4]]},
  gear:{n:'태엽 기사',hp:220,atk:28,spd:46,exp:30,gold:24,r:19,col:'#d9a441',dr:'golem',drop:[['ore',.6],['copper',.3]]},
- beetle:{n:'에메랄드 딱정벌레',hp:190,atk:26,spd:58,exp:27,gold:20,r:17,col:'#2fbf71',dr:'spider',drop:[['scale',.3],['fiber',.4]]},
+ beetle:{n:'수정 딱정벌레',hp:190,atk:26,spd:58,exp:27,gold:20,r:17,col:'#2fbf71',dr:'spider',drop:[['scale',.3],['fiber',.4]]},
  harpy:{n:'바람새',hp:140,atk:32,spd:96,exp:29,gold:22,r:15,col:'#8fb8ff',dr:'bat',drop:[['feather',.7]]},
  mimic:{n:'상자 괴물',hp:240,atk:34,spd:40,exp:40,gold:60,r:18,col:'#c98b55',dr:'blob',drop:[['dust',.6],['gold',.2]]},
  salam:{n:'불도롱뇽',hp:180,atk:33,spd:70,exp:30,gold:22,r:17,col:'#ff8a3d',dr:'beast',drop:[['scale',.4],['essence',.3]]},
@@ -935,7 +935,7 @@ Object.assign(MOBS,{
  wyvern:{n:'꼬마 와이번',hp:200,atk:40,spd:92,exp:36,gold:26,r:17,col:'#e84a4a',dr:'bat',drop:[['scale',.5]]},
  voidjelly:{n:'공허 젤리',hp:220,atk:34,spd:46,exp:32,gold:24,r:17,col:'#7a5aff',dr:'blob',drop:[['jelly',.5],['essence',.2]]},
  shadecat:{n:'그림자 고양이',hp:170,atk:42,spd:110,exp:34,gold:26,r:15,col:'#2b2d42',dr:'beast',drop:[['fur',.5]]},
- owl:{n:'태엽 부엉이',hp:160,atk:34,spd:86,exp:30,gold:22,r:15,col:'#d9a441',dr:'bat',drop:[['feather',.5],['copper',.2]]},
+ owl:{n:'달빛 부엉이',hp:160,atk:34,spd:86,exp:30,gold:22,r:15,col:'#d9a441',dr:'bat',drop:[['feather',.5],['copper',.2]]},
  skywhale:{n:'아기 하늘고래',hp:300,atk:28,spd:40,exp:34,gold:26,r:20,col:'#9fd3ff',dr:'wisp',drop:[['essence',.4]]},
  cloudsheep:{n:'구름 양',hp:230,atk:26,spd:60,exp:30,gold:22,r:17,col:'#f4f8ff',dr:'beast',drop:[['cloth',.5]]},
  imp:{n:'불꽃 꼬마악마',hp:160,atk:40,spd:96,exp:32,gold:24,r:14,col:'#ff5c3d',dr:'bat',drop:[['essence',.4]]},
