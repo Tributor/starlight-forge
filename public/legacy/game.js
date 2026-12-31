@@ -1412,7 +1412,7 @@ function portalOpen(p){if(p.k==='next'){const F=zFloor(ZONES[S.zone]);return !!(
 function usePortal(p){const z=ZONES[S.zone],F=zFloor(z);
  if(p.k==='dun'){sfx('portal');enterZone(p.to);toast(`${ZONES[p.to].n}에 들어왔어요`,'#c9a6ff');save();return}
  if(p.k==='town'){sfx('portal');const fi=F?F.field:0;enterZone(fi,{x:FIELD_WS/2+330+90,y:FIELD_WS/2-330+90});toast('마을로 나왔어요');save();return}
- if(p.k==='next'){if(!portalOpen(p)){toast('층 보스를 쓰러뜨려야 다음 층 문이 열려요','#ffb3b3');P.portCD=2;return}const N=FLOORS[F.f];sfx('portal');enterZone(N.field);toast(`${N.f}층 · ${N.town}에 도착했어요`,'#ffe08a');save()}}
+ if(p.k==='next'){if(!portalOpen(p)){toast('층 보스를 쓰러뜨려야 다음 층 문이 열려요','#ffb3b3');P.portCD=2;return}const N=FLOORS[F.f];sfx('portal');stairFx(N.f);enterZone(N.field);toast(`${N.f}층 · ${N.town}에 도착했어요`,'#ffe08a');save()}}
 let NEARDOOR=null;
 function openGate(D){if(!D||D.open||!WMAP)return;D.open=true;D.ot=performance.now()/1000;sfx('door',{k:D.boss?2:1});for(const c of D.cells)if(WMAP.g[c]===2)WMAP.g[c]=1;NEARDOOR=null;sfx('rank');burst(D.x,D.y,12,26,['#ffe27a','#fff','#c9a6ff'],220);toast(D.boss?'보스방 문이 열렸어요!':'중간 보스 방 문이 열렸어요!','#ffe08a');dpSave()}
 function worldTick(dt){if(!WMAP)NEARDOOR=null;if(!P)return;if(P.toTown){P.toTown=0;const F=zFloor(ZONES[S.zone]);dpSave();enterZone(F?F.field:0);toast('쓰러져서 마을에서 다시 일어났어요 · 던전에서 가 본 방과 연 문은 그대로예요','#ffd27a');save();return}P.portCD=Math.max(0,(P.portCD||0)-dt);
@@ -1440,6 +1440,8 @@ function drawPortal(d){const p=d.p,x=d.px,y=d.py,open=portalOpen(p),t=now;if(p.k
   for(let k=0;k<5;k++){const q=(t*.6+k/5)%1;cx.globalAlpha=1-q;cx.fillStyle=col;cx.beginPath();cx.arc(x+Math.sin(k*2.1+t)*22,y-10-q*100,2.5,0,7);cx.fill()}cx.globalCompositeOperation='source-over'}
  else{cx.fillStyle='rgba(30,30,40,.8)';cx.beginPath();cx.ellipse(x,y-56,30,52,0,0,7);cx.fill()}
  cx.globalAlpha=1;cx.font='bold 13px "Do Hyeon", sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(20,12,6,.9)';const lb=p.k==='next'&&!open?'다음 층 문 (보스를 쓰러뜨리면 열림)':p.n;cx.strokeText(lb,x,y-136);cx.fillStyle=open?'#ffe9b0':'#bbb';cx.fillText(lb,x,y-136);cx.restore()}
+function stairFx(f){try{let o=document.getElementById('stairFx');if(!o){o=document.createElement('div');o.id='stairFx';o.style.cssText='position:fixed;inset:0;z-index:99990;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0;transition:opacity .35s;background:radial-gradient(circle at 50% 60%,rgba(255,236,170,.95),rgba(255,190,80,.75) 35%,rgba(40,24,6,.92) 80%);font-family:"Do Hyeon",sans-serif;color:#3a2200;text-shadow:0 0 12px #fff8d8';document.body.appendChild(o)}
+ o.innerHTML='<div style="font-size:15px;letter-spacing:4px;opacity:.8">별빛 계단을 오르는 중</div><div style="font-size:44px;margin-top:6px">✦ '+f+'층 ✦</div>';o.style.opacity='1';setTimeout(()=>{o.style.opacity='0'},1100)}catch(e){}}
 function drawStair(d,p,x,y,open,t){const im=TTX[open?'stair_open':'stair_lock'],W=230,H=W*im.height/im.width;
  cx.save();cx.fillStyle='rgba(0,0,0,.32)';cx.beginPath();cx.ellipse(x,y+18,110,36,0,0,7);cx.fill();
  if(open){cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(x,y-60,10,x,y-60,150);g.addColorStop(0,'rgba(255,220,120,.55)');g.addColorStop(1,'rgba(0,0,0,0)');cx.globalAlpha=.6+.25*Math.sin(t*2.4);cx.fillStyle=g;cx.beginPath();cx.ellipse(x,y-60,150,120,0,0,7);cx.fill();cx.globalCompositeOperation='source-over';cx.globalAlpha=1}
