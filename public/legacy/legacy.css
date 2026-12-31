@@ -489,3 +489,9 @@ body.pbusy #diag{display:none!important}
 /* 12/30: 시작 화면 머리색은 줄을 바꿔 동그라미 모양 그대로 */
 #intro .hairs{flex-wrap:wrap;gap:6px;max-width:268px;margin-left:auto;margin-right:auto}#intro .hairs button{flex:0 0 32px;width:32px;height:32px;box-sizing:border-box;border-width:2px}
 body:has(#intro:not([hidden])) #mini,body:has(#intro:not([hidden])) #flTag{display:none!important}
+
+/* 12/30: 창을 열어도 게임 진행 — 창은 위쪽, 아래 조이스틱·스킬은 그대로 누를 수 있게 */
+body.plive #panel{background:transparent!important;pointer-events:none;align-items:flex-start!important;inset:0 0 auto 0;height:100%}
+body.plive #panel .sheet{pointer-events:auto;height:min(56vh,560px)!important;border-radius:0 0 22px 22px!important;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+body.plive #autoW{display:flex!important}
+@media (orientation:landscape){body.plive #panel{justify-content:flex-end!important}body.plive #panel .sheet{height:100%!important;max-width:min(560px,52vw)!important;border-radius:22px 0 0 22px!important}}
