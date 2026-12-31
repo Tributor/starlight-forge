@@ -657,16 +657,18 @@ export class LegacyWorld extends Phaser.Scene {
     const B = this.get('B'), it = this.vis(S.eq && S.eq.head), b = it && B[it.b];
     const H = this.registry.get('helms'), look = it && (H && H[it.b] ? it.b : b && b.art);
     if (!H || !H[look] || !this.textures.exists('helms')) { this.helm.setVisible(false); return; }
-    const fr = spr.frame.name || 's_0', [d, idx] = fr.split('_'), act = (spr.texture.key.split('_').pop());
+    const fr = (spr.anims && spr.anims.currentFrame && spr.anims.currentFrame.textureFrame) || spr.frame.name || 's_0', [d, idx] = fr.split('_'), act = (spr.texture.key.split('_').pop());
     const A = this.anchors[this.heroKey] || this.anchors.hero_a; const L = A && A[act] && A[act][d]; const an = L && (L[+idx] || L[0]);
     const r = H[look][d];
     if (!an || !r) { this.helm.setVisible(false); return; }
     const [, , fw, fh, ox, oy, ww] = r, hw = an[2], cell = 256;
     const w = ww * hw, cxh = an[0] + ox * hw + w / 2, top = an[1] + oy * hw;
     { const [hk2, hn2] = this.helmTex(it, look, d); if (hn2) this.helm.setTexture(hk2, hn2); else this.helm.setTexture(hk2); } this.helm.setOrigin(0.5, 0);
-    this.helm.setDisplaySize(w * sc, w * sc * fh / fw);
-    this.helm.setFlipX(flip).setPosition(spr.x + (cxh - cell / 2) * sc * (flip ? -1 : 1), spr.y + (top - cell * 0.86) * sc)
-      .setDepth(spr.depth + 0.02).setAlpha(al).setAngle(spr.angle).setVisible(spr.visible);
+    // 12/31 투구 점검: 몸 그림의 실제 크기·기울기·뒤집기를 그대로 따라가게(때릴 때 몸이 커지거나 기울어도 머리에 붙어 있게)
+    const ss = Math.abs(spr.scaleX) || sc, rx = (cxh - cell / 2) * ss * (flip ? -1 : 1), ry = (top - cell * 0.86) * ss, ra = spr.rotation, ca = Math.cos(ra), sa = Math.sin(ra);
+    this.helm.setDisplaySize(w * ss, w * ss * fh / fw);
+    this.helm.setFlipX(flip).setPosition(spr.x + rx * ca - ry * sa, spr.y + rx * sa + ry * ca)
+      .setDepth(spr.depth + 0.02).setAlpha(spr.alpha).setAngle(spr.angle).setVisible(spr.visible);
     if (spr.isTinted && spr.tintFill) this.helm.setTintFill(0xff5060); else this.helm.clearTint();
   }
   ensureArt2() {
