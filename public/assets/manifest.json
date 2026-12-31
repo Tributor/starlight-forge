@@ -527,6 +527,174 @@
    "file": "sprites/hero_a_frost_walk.png",
    "cell": 256,
    "frames": 10
+  },
+  {
+   "key": "hero_bow_robe",
+   "action": "hurt",
+   "file": "sprites/hero_bow_robe_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_bow_robe",
+   "action": "attack",
+   "file": "sprites/hero_bow_robe_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_robe",
+   "action": "walk",
+   "file": "sprites/hero_bow_robe_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_robe",
+   "action": "idle",
+   "file": "sprites/hero_bow_robe_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_bow_leather",
+   "action": "idle",
+   "file": "sprites/hero_bow_leather_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_bow_leather",
+   "action": "walk",
+   "file": "sprites/hero_bow_leather_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_leather",
+   "action": "attack",
+   "file": "sprites/hero_bow_leather_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_leather",
+   "action": "hurt",
+   "file": "sprites/hero_bow_leather_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_bow_plate",
+   "action": "attack",
+   "file": "sprites/hero_bow_plate_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_plate",
+   "action": "idle",
+   "file": "sprites/hero_bow_plate_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_bow_plate",
+   "action": "walk",
+   "file": "sprites/hero_bow_plate_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_scale",
+   "action": "idle",
+   "file": "sprites/hero_bow_scale_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_bow_scale",
+   "action": "hurt",
+   "file": "sprites/hero_bow_scale_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_bow_scale",
+   "action": "walk",
+   "file": "sprites/hero_bow_scale_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_silk",
+   "action": "walk",
+   "file": "sprites/hero_bow_silk_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_silk",
+   "action": "attack",
+   "file": "sprites/hero_bow_silk_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_silk",
+   "action": "idle",
+   "file": "sprites/hero_bow_silk_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_bow_frost",
+   "action": "walk",
+   "file": "sprites/hero_bow_frost_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_frost",
+   "action": "attack",
+   "file": "sprites/hero_bow_frost_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_frost",
+   "action": "hurt",
+   "file": "sprites/hero_bow_frost_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_bow_plate",
+   "action": "hurt",
+   "file": "sprites/hero_bow_plate_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_bow_scale",
+   "action": "attack",
+   "file": "sprites/hero_bow_scale_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_bow_silk",
+   "action": "hurt",
+   "file": "sprites/hero_bow_silk_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_bow_frost",
+   "action": "idle",
+   "file": "sprites/hero_bow_frost_idle.png",
+   "cell": 256,
+   "frames": 8
   }
  ],
  "images": [],

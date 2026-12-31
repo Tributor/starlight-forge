@@ -94,7 +94,7 @@ export class LegacyWorld extends Phaser.Scene {
     const lg = window.LG; this.lg = lg; this.get = lg.get;
     this.PX = this.get('PX'); this.PY = this.get('PY');
     this.FLAT = this.get('FLAT');
-    for (const k of ['hero_a', 'hero_bow', 'hero_staff', 'npc_dorna', 'npc_runa', 'npc_miru', ...['robe', 'leather', 'plate', 'scale', 'silk', 'frost'].map(l => 'hero_a_' + l)]) registerAnims(this, k);
+    for (const k of ['hero_a', 'hero_bow', 'hero_staff', 'npc_dorna', 'npc_runa', 'npc_miru', ...['robe', 'leather', 'plate', 'scale', 'silk', 'frost'].flatMap(l => ['hero_a_' + l, 'hero_bow_' + l, 'hero_staff_' + l])]) registerAnims(this, k);
     this.mobKeys = new Set();
     for (const a of (this.cache.json.get('manifest')?.atlases || [])) { registerAnims(this, a.key); this.mobKeys.add(a.key); }
     this.makeShadow();
@@ -526,8 +526,13 @@ export class LegacyWorld extends Phaser.Scene {
   bodyKey(hk) {
     // 12/31 요청: 캐릭터 만들 때 고른 머리색도 새 엔진 그림에 입힌다
     const hcf = this.get('hairColNow'), hc = hcf ? hcf() : null;
-    if (hk !== 'hero_a') { if (!hc || !this.textures.exists(`${hk}_idle`)) return hk; return this.tintBody(null, null, null, null, null, null, hc, hk) || hk; }
     const S = this.get('S'), B = this.get('B'), lk = this.get('itLook'), it = this.vis(S && S.eq && S.eq.body), b = it && B && B[it.b];
+    if (hk !== 'hero_a') {
+      // 12/31 요청: 활·지팡이를 들어도 입은 갑옷 모습 그대로(갑옷별 활·지팡이 그림)
+      const lb0 = b && b.look && this.textures.exists(`${hk}_${b.look}_idle`) ? b.look : null, lb = lb0 ? `${hk}_${lb0}` : hk, L0 = lb0 && lk ? lk(it) : null;
+      if (!this.textures.exists(`${lb}_idle`) || (!hc && !L0)) return lb;
+      return this.tintBody(lb0, L0, null, null, null, null, hc, lb) || lb;
+    }
     let look = b && b.look; if (look && !this.textures.exists(`hero_a_${look}_idle`)) look = null;
     const L = look && lk ? lk(it) : null;
     // 장갑·신발도 등급 색(접두어가 있으면 그 색)으로 그림에 보이게 한다

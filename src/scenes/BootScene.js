@@ -11,7 +11,7 @@ import ANCHORS_HERO_BOW from '../../public/assets/anchors_hero_bow.json';
 import ANCHORS_HERO_STAFF from '../../public/assets/anchors_hero_staff.json';
 import HELMS from '../../public/assets/helms.json';
 // 갑옷별 주인공 시트(hero_a_plate 등)의 머리 위치도 함께 읽는다
-const ANCHORS_MORE = import.meta.glob('../../public/assets/anchors_hero_a_*.json', { eager: true, import: 'default' });
+const ANCHORS_MORE = import.meta.glob(['../../public/assets/anchors_hero_a_*.json', '../../public/assets/anchors_hero_bow_*.json', '../../public/assets/anchors_hero_staff_*.json'], { eager: true, import: 'default' });
 const ANCHORS = { hero_a: ANCHORS_HERO_A, hero_bow: ANCHORS_HERO_BOW, hero_staff: ANCHORS_HERO_STAFF };
 for (const [p, v] of Object.entries(ANCHORS_MORE)) ANCHORS[p.split('/').pop().replace(/^anchors_|\.json$/g, '')] = v;
 
