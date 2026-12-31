@@ -513,3 +513,18 @@ body.plive #autoW{display:flex!important}
 @media (max-aspect-ratio:1/1){#intro{place-items:end center;padding-bottom:max(12px,env(safe-area-inset-bottom))}#intro .ibox{max-height:78vh}}
 #intro .itower,#intro .isky{display:none}
 @media (max-aspect-ratio:1/1){#intro .ibox{padding:12px 14px}#intro .logo{font-size:42px}#intro .ibox p{margin:6px 0;font-size:13px}#intro #ipv{width:110px!important;height:94px!important}#intro .hairs button,#intro .hairs i{width:30px!important;height:30px!important}#intro .big{height:56px;font-size:22px}}
+/* 12/31 요청 24번: 메뉴가 열렸을 때 자동·배율 버튼이 창을 가리지 않게 창 아래로 */
+@media (orientation:portrait){body.plive #autoW{bottom:auto;top:calc(min(56vh,560px) + 8px)}}
+/* 12/31 요청 24번 고전 판타지풍 메뉴: 조각한 나무 머리판, 양피지 바탕, 금장 모서리 */
+.sheet{position:relative;background:#efe1c0 url('ui/menu_parch.jpg') center/360px repeat}
+.sh{position:relative;min-height:64px;padding:12px 64px 12px 60px;background:url('ui/menu_head.png') center/100% 100% no-repeat!important;border:0!important;filter:drop-shadow(0 3px 4px rgba(40,20,5,.45))}
+.sh h2{font-size:23px;text-align:center;color:#ffe3a0;text-shadow:0 2px 0 #2a1406,0 0 10px rgba(255,200,110,.45)}
+.sh button{height:36px;padding:0 12px;font-size:14px;background:linear-gradient(180deg,#8a5a2a,#4a2c12);border:1px solid #e8c478;color:#ffe9b8;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,230,170,.35)}
+.sheet::before,.sheet::after{content:'';position:absolute;bottom:4px;width:84px;height:84px;background:url('ui/menu_corner.png') center/contain no-repeat;pointer-events:none;opacity:.7;z-index:2}
+.sheet::before{left:4px;transform:scaleY(-1)}
+.sheet::after{right:4px;transform:scale(-1,-1)}
+.pb{position:relative;z-index:1}
+.card{background:linear-gradient(180deg,rgba(255,251,238,.78),rgba(250,240,214,.7));border:1px solid #b88d4c;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 0 18px rgba(170,120,50,.12),0 2px 3px rgba(80,50,20,.18)}
+.card h3{color:#4a2a10;border-bottom:1px solid rgba(150,105,45,.35);padding-bottom:4px}
+.tabs button{background:linear-gradient(180deg,#fbefd2,#e2c58c);border:1px solid #a87a3a;color:#4a2c10;border-radius:4px 4px 8px 8px;box-shadow:inset 0 1px 0 #fff8e4,0 1px 2px rgba(80,50,20,.25)}
+.tabs button.on{background:linear-gradient(180deg,#7a4a1e,#3e230c);color:#ffe3a0;border-color:#e8c478;box-shadow:inset 0 1px 0 rgba(255,220,150,.35),0 0 8px rgba(232,196,120,.45)}
