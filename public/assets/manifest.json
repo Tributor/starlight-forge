@@ -10,13 +10,6 @@
   },
   {
    "key": "hero_a",
-   "action": "walk",
-   "file": "sprites/hero_a_walk.png",
-   "cell": 256,
-   "frames": 10
-  },
-  {
-   "key": "hero_a",
    "action": "attack",
    "file": "sprites/hero_a_attack.png",
    "cell": 256,
@@ -159,13 +152,6 @@
   },
   {
    "key": "hero_a_plate",
-   "action": "walk",
-   "file": "sprites/hero_a_plate_walk.png",
-   "cell": 256,
-   "frames": 10
-  },
-  {
-   "key": "hero_a_plate",
    "action": "attack",
    "file": "sprites/hero_a_plate_attack.png",
    "cell": 256,
@@ -198,13 +184,6 @@
    "file": "sprites/hero_a_robe_idle.png",
    "cell": 256,
    "frames": 8
-  },
-  {
-   "key": "hero_a_robe",
-   "action": "walk",
-   "file": "sprites/hero_a_robe_walk.png",
-   "cell": 256,
-   "frames": 10
   },
   {
    "key": "hero_a_robe",
@@ -243,13 +222,6 @@
   },
   {
    "key": "hero_a_leather",
-   "action": "walk",
-   "file": "sprites/hero_a_leather_walk.png",
-   "cell": 256,
-   "frames": 10
-  },
-  {
-   "key": "hero_a_leather",
    "action": "attack",
    "file": "sprites/hero_a_leather_attack.png",
    "cell": 256,
@@ -282,13 +254,6 @@
    "file": "sprites/hero_a_scale_idle.png",
    "cell": 256,
    "frames": 8
-  },
-  {
-   "key": "hero_a_scale",
-   "action": "walk",
-   "file": "sprites/hero_a_scale_walk.png",
-   "cell": 256,
-   "frames": 10
   },
   {
    "key": "hero_a_scale",
@@ -327,13 +292,6 @@
   },
   {
    "key": "hero_a_silk",
-   "action": "walk",
-   "file": "sprites/hero_a_silk_walk.png",
-   "cell": 256,
-   "frames": 10
-  },
-  {
-   "key": "hero_a_silk",
    "action": "attack",
    "file": "sprites/hero_a_silk_attack.png",
    "cell": 256,
@@ -369,13 +327,6 @@
   },
   {
    "key": "hero_a_frost",
-   "action": "walk",
-   "file": "sprites/hero_a_frost_walk.png",
-   "cell": 256,
-   "frames": 10
-  },
-  {
-   "key": "hero_a_frost",
    "action": "attack",
    "file": "sprites/hero_a_frost_attack.png",
    "cell": 256,
@@ -401,6 +352,181 @@
    "file": "sprites/hero_a_frost_hurt.png",
    "cell": 256,
    "frames": 4
+  },
+  {
+   "key": "hero_a",
+   "action": "walk",
+   "file": "sprites/hero_a_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "mine",
+   "file": "sprites/hero_a_robe_mine.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "chop",
+   "file": "sprites/hero_a_robe_chop.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "walk",
+   "file": "sprites/hero_a_robe_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_robe",
+   "action": "pick",
+   "file": "sprites/hero_a_robe_pick.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "pick",
+   "file": "sprites/hero_a_leather_pick.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "chop",
+   "file": "sprites/hero_a_leather_chop.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "mine",
+   "file": "sprites/hero_a_leather_mine.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_leather",
+   "action": "walk",
+   "file": "sprites/hero_a_leather_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "pick",
+   "file": "sprites/hero_a_plate_pick.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "chop",
+   "file": "sprites/hero_a_plate_chop.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "mine",
+   "file": "sprites/hero_a_plate_mine.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_plate",
+   "action": "walk",
+   "file": "sprites/hero_a_plate_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "pick",
+   "file": "sprites/hero_a_scale_pick.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "walk",
+   "file": "sprites/hero_a_scale_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "chop",
+   "file": "sprites/hero_a_scale_chop.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_scale",
+   "action": "mine",
+   "file": "sprites/hero_a_scale_mine.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "chop",
+   "file": "sprites/hero_a_silk_chop.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "mine",
+   "file": "sprites/hero_a_silk_mine.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "walk",
+   "file": "sprites/hero_a_silk_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_a_silk",
+   "action": "pick",
+   "file": "sprites/hero_a_silk_pick.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "chop",
+   "file": "sprites/hero_a_frost_chop.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "mine",
+   "file": "sprites/hero_a_frost_mine.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "pick",
+   "file": "sprites/hero_a_frost_pick.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_a_frost",
+   "action": "walk",
+   "file": "sprites/hero_a_frost_walk.png",
+   "cell": 256,
+   "frames": 10
   }
  ],
  "images": [],

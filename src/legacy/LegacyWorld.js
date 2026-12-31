@@ -503,7 +503,8 @@ export class LegacyWorld extends Phaser.Scene {
       else if (n === 1) { pang = -dirv * 4 * e; }
       if (this.swCrit) { scm *= 1 + 0.14 * e; oy -= 6 * e; pang += dirv * 8 * e; }
     }
-    spr.setScale(sc * scm).setFlipX(flip).setPosition(x + ox, y + oy).setDepth(y).setAlpha(al).setAngle(P.dead > 0 ? 75 : pang);
+    // 12/31 요청: 때릴 때 몸 전체가 기울어 어색해 보여서 기울기는 아주 조금만, 앞으로 내딛는 움직임은 살린다
+    spr.setScale(sc * scm).setFlipX(flip).setPosition(x + ox * 0.7, y + oy * 0.6).setDepth(y).setAlpha(al).setAngle(P.dead > 0 ? 75 : pang * 0.25);
     if (P.hurt > 0) spr.setTintFill(0xff5060).setAlpha(al * (0.55 + 0.45 * Math.cos(P.hurt * 40))); else if (this.swCrit && atk) spr.setTint(0xffe9a0); else spr.clearTint();
     if (P.hurt > 0 && P.hurt < 0.12) spr.clearTint();
     this.pShadow.setPosition(x, y + 1).setScale(0.5, 0.46).setDepth(y - 1);
