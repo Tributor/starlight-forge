@@ -124,7 +124,7 @@ export class LegacyWorld extends Phaser.Scene {
     this.fitCanvas();
     // 이후로는 기존판 루프가 화면을 그린 직후에 한 걸음씩 돌린다(두 화면이 같은 순간을 그림)
     this.game.loop.stop();
-    window.PHW = { scene: this, ready: true, alive: performance.now(), lost: false, step: (ts, dt) => {
+    window.PHW = { scene: this, prebake: () => this.bodyReady(), ready: true, alive: performance.now(), lost: false, step: (ts, dt) => {
       if (window.PHW.lost) return;
       try { this.game.step(ts, dt * 1000); } catch (e) { console.warn('phaser step', e); window.__diagErr?.('새 엔진 오류: ' + e.message); }
     } };
@@ -547,6 +547,17 @@ export class LegacyWorld extends Phaser.Scene {
   }
 
   vis(it) { const f = this.get('visIt'); return f && it ? f(it) : it; }
+  // 12/31 요청: 접속하면 기본 옷이 먼저 보였다가 늦게 장비 모습이 입혀지던 것 → 시작 화면에서 미리 입혀 둔다
+  bodyReady() {
+    const S = this.get('S'), B = this.get('B'); if (!S || !B) return true;
+    const w = S.eq && S.eq.weapon, wb = w && B[w.b], hk = wb && wb.wt === 'bow' ? 'hero_bow' : wb && wb.wt === 'staff' ? 'hero_staff' : 'hero_a';
+    try { this.bodyKey(hk); } catch (e) { return true; }
+    const st = this.tintSt || {};
+    if (Object.values(st).some(v => v === 1)) return false;
+    if (this.swordArt && !this.swordArt.complete) return false;
+    if (this.staffArt && !this.staffArt.complete) return false;
+    return true;
+  }
   // 몸통 장비의 생김새(look)로 갑옷을 입은 시트를 고른다
   bodyKey(hk) {
     // 12/31 요청: 캐릭터 만들 때 고른 머리색도 새 엔진 그림에 입힌다
