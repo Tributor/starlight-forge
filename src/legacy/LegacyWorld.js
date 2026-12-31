@@ -690,7 +690,8 @@ export class LegacyWorld extends Phaser.Scene {
   drawDoll(g, W, H, di, t) {
     const S = this.get('S'); if (!S) return false;
     const D8 = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'], d = D8[((di % 8) + 8) % 8], [sd, flip] = sheetDir(d);
-    const hk = this.bodyKey(this.heroKey && this.heroKey.startsWith('hero_bow') ? 'hero_bow' : this.heroKey && this.heroKey.startsWith('hero_staff') ? 'hero_staff' : 'hero_a'), key = hk + '_idle';
+    // 12/31: 착용 모습은 지금 든 무기(미리 입어 보기 중이면 고른 무기) 종류로 그린다
+    const Bw = this.get('B'), w0 = S.eq && S.eq.weapon, wb0 = w0 && Bw && Bw[w0.b], hk = this.bodyKey(wb0 && wb0.wt === 'bow' ? 'hero_bow' : wb0 && wb0.wt === 'staff' ? 'hero_staff' : 'hero_a'), key = hk + '_idle';
     if (!this.textures.exists(key)) return false;
     const tex = this.textures.get(key), names = tex.getFrameNames().filter(n => n.startsWith(sd + '_'));
     const fi = Math.floor(t * 8) % Math.max(1, names.length), fr = tex.get(`${sd}_${fi}`); if (!fr) return false;
