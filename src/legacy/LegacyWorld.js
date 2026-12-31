@@ -4,6 +4,7 @@
 // 한 번 캔버스에 구워 Phaser 그림으로 올린다. 깊이(앞뒤)는 화면 y로 정렬한다.
 import Phaser from 'phaser';
 import { registerAnims } from '../systems/anims.js';
+import { sliceAtlas, aliasMissing } from '../scenes/BootScene.js';
 
 const CELL = 100;                 // 기존판 한 칸(월드 단위)
 const IA = 0.7071, IB = 0.39;     // 기존판 투영
@@ -96,7 +97,12 @@ export class LegacyWorld extends Phaser.Scene {
     this.FLAT = this.get('FLAT');
     for (const k of ['hero_a', 'hero_bow', 'hero_staff', 'npc_dorna', 'npc_runa', 'npc_miru', ...['robe', 'leather', 'plate', 'scale', 'silk', 'frost'].flatMap(l => ['hero_a_' + l, 'hero_bow_' + l, 'hero_staff_' + l])]) registerAnims(this, k);
     this.mobKeys = new Set();
-    for (const a of (this.cache.json.get('manifest')?.atlases || [])) { registerAnims(this, a.key); this.mobKeys.add(a.key); }
+    // 11층 위 새 몬스터 그림은 처음 만날 때 불러 온다 (첫 화면을 빨리 띄우려고)
+    this.lazyMob = new Map(); this.lazyBusy = new Set();
+    (this.cache.json.get('manifest')?.atlases || []).forEach((a, i) => {
+      if (a.lazy) { if (!this.lazyMob.has(a.key)) this.lazyMob.set(a.key, []); this.lazyMob.get(a.key).push([a, i]); return; }
+      registerAnims(this, a.key); this.mobKeys.add(a.key);
+    });
     this.makeShadow();
     this.tiles = []; this.walls = []; this.chunks = new Map();
     this.floorTint = 0xffffff; this.wallTint = 0xffffff;
@@ -194,7 +200,7 @@ export class LegacyWorld extends Phaser.Scene {
   }
 
   enterZone(zk, z, WMAP) {
-    this.zoneKey = zk; this.theme = pickTheme(z);
+    this.zoneKey = zk; this.theme = z.th && this.textures.exists('tileset_' + z.th) ? z.th : pickTheme(z);
     this.dropBakes(true);
     if (this.doorTx) { for (const e of this.doorTx.values()) { e.img.destroy(); if (this.textures.exists(e.key)) this.textures.remove(e.key); } this.doorTx.clear(); }
     for (const c of this.chunks.values()) { c.img?.destroy(); if (this.textures.exists(c.key)) this.textures.remove(c.key); }
@@ -461,6 +467,20 @@ export class LegacyWorld extends Phaser.Scene {
   }
 
   // ---------- 주인공 ----------
+  needMob(key) {
+    const list = this.lazyMob && this.lazyMob.get(key); if (!list || this.lazyBusy.has(key)) return;
+    this.lazyBusy.add(key);
+    for (const [a, i] of list) this.load.image(`${a.key}__atlas${i}`, 'assets/' + a.file);
+    this.load.once('complete', () => {
+      for (const [a, i] of list) sliceAtlas(this, a, i);
+      aliasMissing(this, [{ key }]); registerAnims(this, key);
+      if (this.textures.exists(key + '_idle')) { this.mobKeys.add(key); this.lazyMob.delete(key); }
+      // 이미 그려 둔 임시 모습은 지운다
+      for (const m of (this.get('mobs') || [])) { const b = (m.d && (m.d.art || m.t)) || m.t, e = this.ents.get(m); if ('mob_' + b === key && e) { e.img?.destroy(); if (e.tex && this.textures.exists(e.tex)) this.textures.remove(e.tex); this.ents.delete(m); } }
+      this.lazyBusy.delete(key);
+    });
+    if (!this.load.isLoading()) this.load.start();
+  }
   syncPlayer(P, S) {
     const x = this.Pp[0], y = this.Pp[1], sang = this.get('sang');
     const ang = sang(P.face); const d = dirOf(ang); const [sd, flip] = sheetDir(d);
@@ -685,7 +705,7 @@ export class LegacyWorld extends Phaser.Scene {
       const x = this.PX(m.x, m.y), y = this.PY(m.x, m.y);
       if (x < V.vx0 - 100 || x > V.vx1 + 100 || y < V.vy0 - 100 || y > V.vy1 + 160) continue;
       const base = (m.d && (m.d.art || m.t)) || m.t, key = 'mob_' + (m.boss && base === 'moss' ? 'moss' : base);
-      if (!this.mobKeys.has(key)) { this.ent(m, '', () => drawMob(m), x, y, 260, y, 1, false, true); bar(m, x, y - m.r * 2.9); continue; }
+      if (!this.mobKeys.has(key)) { this.needMob(key); this.ent(m, '', () => drawMob(m), x, y, 260, y, 1, false, true); bar(m, x, y - m.r * 2.9); continue; }
       let s = this.mobSpr.get(m);
       if (!s) {
         s = { spr: this.add.sprite(0, 0, key + '_idle', 's_0').setOrigin(0.5, 0.82), sh: this.add.image(0, 0, 'lg_shadow'), lx: m.x, ly: m.y, dir: 's', fx: null };

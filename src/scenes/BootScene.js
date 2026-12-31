@@ -18,7 +18,7 @@ for (const [p, v] of Object.entries(ANCHORS_MORE)) ANCHORS[p.split('/').pop().re
 // 진짜 그림이 있는 캐릭터의 빠진 동작은 자동 그림 대신 비슷한 동작으로 채운다
 // (피격 → 대기 앞 4장, 쓰러짐 → 피격 또는 대기). 쓰러짐은 코드에서 흐려지며 사라진다.
 const FALLBACK = { hurt: ['idle'], death: ['hurt', 'idle'], attack: ['idle'], walk: ['idle'] };
-function aliasMissing(scene, sheets) {
+export function aliasMissing(scene, sheets) {
   const keys = [...new Set(sheets.map(s => s.key))];
   for (const key of keys) {
     for (const [act, alts] of Object.entries(FALLBACK)) {
@@ -32,6 +32,17 @@ function aliasMissing(scene, sheets) {
   }
 }
 
+// 몬스터 아틀라스 한 장을 동작별 그림으로 자른다 (처음부터 불러 둔 것과 나중에 불러온 것 모두)
+export function sliceAtlas(scene, a, i) {
+  if (!scene.textures.exists(`${a.key}__atlas${i}`)) return;
+  const img = scene.textures.get(`${a.key}__atlas${i}`).getSourceImage();
+  a.actions.forEach(act => {
+    if (scene.textures.exists(`${a.key}_${act.action}`)) return;
+    const t = scene.textures.addImage(`${a.key}_${act.action}`, img);
+    SPRITE.dirs.forEach((d, r) => { for (let i = 0; i < act.frames; i++) t.add(`${d}_${i}`, 0, i * a.cell, (act.row0 + r) * a.cell, a.cell, a.cell); });
+    t.customData = { cell: a.cell, placeholder: false };
+  });
+}
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
   preload() {
@@ -47,7 +58,7 @@ export class BootScene extends Phaser.Scene {
     (man.sheets || []).forEach(s => this.load.image(`${s.key}_${s.action}`, 'assets/' + s.file));
     this.load.image('helms', 'assets/sprites/helms.png');
     (man.images || []).forEach(s => this.load.image(s.key, 'assets/' + s.file));
-    (man.atlases || []).forEach((a, i) => this.load.image(`${a.key}__atlas${i}`, 'assets/' + a.file));
+    (man.atlases || []).forEach((a, i) => { if (!a.lazy) this.load.image(`${a.key}__atlas${i}`, 'assets/' + a.file); });
     (man.tilesets || []).forEach(t => this.load.image(`tileset_${t.theme}`, 'assets/' + t.file));
     if (man.propAtlas) this.load.image('props__atlas', 'assets/' + man.propAtlas.file);
     this.load.once('complete', () => {
@@ -55,15 +66,7 @@ export class BootScene extends Phaser.Scene {
       // 방향마다 실제로 쓴 모습에서 오려 낸 모자·투구
       if (this.textures.exists('helms')) { const ht = this.textures.get('helms'); for (const [l, o] of Object.entries(HELMS)) for (const [d, r] of Object.entries(o)) ht.add(`${l}_${d}`, 0, r[0], r[1], r[2], r[3]); this.registry.set('helms', HELMS); }
       // 한 파일에 여러 동작을 세로로 쌓은 몬스터 아틀라스
-      (man.atlases || []).forEach((a, i) => {
-        if (!this.textures.exists(`${a.key}__atlas${i}`)) return;
-        const img = this.textures.get(`${a.key}__atlas${i}`).getSourceImage();
-        a.actions.forEach(act => {
-          const t = this.textures.addImage(`${a.key}_${act.action}`, img);
-          SPRITE.dirs.forEach((d, r) => { for (let i = 0; i < act.frames; i++) t.add(`${d}_${i}`, 0, i * a.cell, (act.row0 + r) * a.cell, a.cell, a.cell); });
-          t.customData = { cell: a.cell, placeholder: false };
-        });
-      });
+      (man.atlases || []).forEach((a, i) => sliceAtlas(this, a, i));
       // 바닥·벽 세트: 4x4 주기 타일 (g 풀, p 길, d 던전 바닥 / w 벽, dw 던전 벽)
       (man.tilesets || []).forEach(ts => {
         const k = `tileset_${ts.theme}`; if (!this.textures.exists(k)) return;
@@ -72,7 +75,7 @@ export class BootScene extends Phaser.Scene {
         ['w', 'dw'].forEach((s, r) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) t.add(`${s}_${i}_${j}`, 0, (j * 4 + i) * TW, 3 * TH + r * (TH + WH), TW, TH + WH); });
       });
       (man.images || []).forEach(s => { if (this.textures.exists(s.key) && s.scale) this.textures.get(s.key).customData = { scale: s.scale }; });
-      aliasMissing(this, [...(man.sheets || []), ...(man.atlases || []).map(a => ({ key: a.key }))]);
+      aliasMissing(this, [...(man.sheets || []), ...(man.atlases || []).filter(a => !a.lazy).map(a => ({ key: a.key }))]);
       // 소품 아틀라스 → 소품마다 따로 쓰는 그림(prop_키)으로 잘라 둔다
       if (man.propAtlas && this.textures.exists('props__atlas')) {
         const src = this.textures.get('props__atlas').getSourceImage();

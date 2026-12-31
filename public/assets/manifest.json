@@ -1266,6 +1266,942 @@
      "frames": 10
     }
    ]
+  },
+  {
+   "key": "mob_ashhound",
+   "file": "sprites/mob_ashhound_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_ashhound",
+   "file": "sprites/mob_ashhound_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_ashhound",
+   "file": "sprites/mob_ashhound_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_beetle",
+   "file": "sprites/mob_beetle_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_beetle",
+   "file": "sprites/mob_beetle_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_beetle",
+   "file": "sprites/mob_beetle_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_cloudsheep",
+   "file": "sprites/mob_cloudsheep_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_cloudsheep",
+   "file": "sprites/mob_cloudsheep_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_cloudsheep",
+   "file": "sprites/mob_cloudsheep_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_crab",
+   "file": "sprites/mob_crab_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_crab",
+   "file": "sprites/mob_crab_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_crab",
+   "file": "sprites/mob_crab_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_crysent",
+   "file": "sprites/mob_crysent_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_crysent",
+   "file": "sprites/mob_crysent_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_crysent",
+   "file": "sprites/mob_crysent_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_eye",
+   "file": "sprites/mob_eye_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_eye",
+   "file": "sprites/mob_eye_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_eye",
+   "file": "sprites/mob_eye_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_gargoyle",
+   "file": "sprites/mob_gargoyle_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_gargoyle",
+   "file": "sprites/mob_gargoyle_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_gargoyle",
+   "file": "sprites/mob_gargoyle_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_gear",
+   "file": "sprites/mob_gear_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_gear",
+   "file": "sprites/mob_gear_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_gear",
+   "file": "sprites/mob_gear_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_harpy",
+   "file": "sprites/mob_harpy_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_harpy",
+   "file": "sprites/mob_harpy_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_harpy",
+   "file": "sprites/mob_harpy_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_icefairy",
+   "file": "sprites/mob_icefairy_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_icefairy",
+   "file": "sprites/mob_icefairy_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_icefairy",
+   "file": "sprites/mob_icefairy_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_imp",
+   "file": "sprites/mob_imp_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_imp",
+   "file": "sprites/mob_imp_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_imp",
+   "file": "sprites/mob_imp_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_lavaturt",
+   "file": "sprites/mob_lavaturt_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_lavaturt",
+   "file": "sprites/mob_lavaturt_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_lavaturt",
+   "file": "sprites/mob_lavaturt_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_mimic",
+   "file": "sprites/mob_mimic_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_mimic",
+   "file": "sprites/mob_mimic_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_mimic",
+   "file": "sprites/mob_mimic_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_owl",
+   "file": "sprites/mob_owl_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_owl",
+   "file": "sprites/mob_owl_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_owl",
+   "file": "sprites/mob_owl_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_phantom",
+   "file": "sprites/mob_phantom_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_phantom",
+   "file": "sprites/mob_phantom_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_phantom",
+   "file": "sprites/mob_phantom_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_rknight",
+   "file": "sprites/mob_rknight_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_rknight",
+   "file": "sprites/mob_rknight_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_rknight",
+   "file": "sprites/mob_rknight_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_runemoth",
+   "file": "sprites/mob_runemoth_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_runemoth",
+   "file": "sprites/mob_runemoth_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_runemoth",
+   "file": "sprites/mob_runemoth_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_salam",
+   "file": "sprites/mob_salam_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_salam",
+   "file": "sprites/mob_salam_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_salam",
+   "file": "sprites/mob_salam_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_scarab",
+   "file": "sprites/mob_scarab_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_scarab",
+   "file": "sprites/mob_scarab_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_scarab",
+   "file": "sprites/mob_scarab_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_shadecat",
+   "file": "sprites/mob_shadecat_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_shadecat",
+   "file": "sprites/mob_shadecat_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_shadecat",
+   "file": "sprites/mob_shadecat_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_skel",
+   "file": "sprites/mob_skel_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_skel",
+   "file": "sprites/mob_skel_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_skel",
+   "file": "sprites/mob_skel_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_skywhale",
+   "file": "sprites/mob_skywhale_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_skywhale",
+   "file": "sprites/mob_skywhale_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_skywhale",
+   "file": "sprites/mob_skywhale_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_voidjelly",
+   "file": "sprites/mob_voidjelly_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_voidjelly",
+   "file": "sprites/mob_voidjelly_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_voidjelly",
+   "file": "sprites/mob_voidjelly_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_wyvern",
+   "file": "sprites/mob_wyvern_attack.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "attack",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_wyvern",
+   "file": "sprites/mob_wyvern_idle.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    }
+   ],
+   "lazy": true
+  },
+  {
+   "key": "mob_wyvern",
+   "file": "sprites/mob_wyvern_walk.png",
+   "cell": 192,
+   "actions": [
+    {
+     "action": "walk",
+     "row0": 0,
+     "frames": 10
+    }
+   ],
+   "lazy": true
   }
  ],
  "propAtlas": {
@@ -1482,6 +2418,46 @@
   {
    "theme": "sky",
    "file": "tiles/tiles_sky.png"
+  },
+  {
+   "theme": "batcave",
+   "file": "tiles/tiles_batcave.png"
+  },
+  {
+   "theme": "ash",
+   "file": "tiles/tiles_ash.png"
+  },
+  {
+   "theme": "crystal",
+   "file": "tiles/tiles_crystal.png"
+  },
+  {
+   "theme": "clock",
+   "file": "tiles/tiles_clock.png"
+  },
+  {
+   "theme": "fungus",
+   "file": "tiles/tiles_fungus.png"
+  },
+  {
+   "theme": "forge",
+   "file": "tiles/tiles_forge.png"
+  },
+  {
+   "theme": "rootwood",
+   "file": "tiles/tiles_rootwood.png"
+  },
+  {
+   "theme": "void",
+   "file": "tiles/tiles_void.png"
+  },
+  {
+   "theme": "coral",
+   "file": "tiles/tiles_coral.png"
+  },
+  {
+   "theme": "dragon",
+   "file": "tiles/tiles_dragon.png"
   }
  ],
  "anchors": [
