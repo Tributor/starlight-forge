@@ -1387,11 +1387,11 @@ function genDungeon(i){const z=ZONES[i],fl=z.fl||1,r=seeded(97+i*7919),M=8,C=DUN
    for(let q=nb.length-1;q>0;q--){const j=Math.floor(r()*(q+1));[nb[q],nb[j]]=[nb[j],nb[q]]}
    for(const p of nb){P2.push(p);S2.add(key(p[0],p[1]));if(dfs())return true;P2.pop();S2.delete(key(p[0],p[1]))}return false};
   dfs();if(P2.length>path.length){path=P2.slice();seen=new Set(S2)}}
- const Lr=path.length,mid=Math.floor(Lr/2),lockK=Math.floor(Lr*.72),SH=['rect','round','cross','pillar','donut','ell'];
+ const Lr=path.length,mid=Math.floor(Lr/2),lockK=Math.floor(Lr*.72),SH=['rect','round','cross','pillar','donut','ell','oct','hall','notch','pit','oct','notch'];/* 12/31 요청 20번: 방 모양 4종 추가(팔각·기둥 회랑·모서리 깎은 방·가운데 구덩이) */
  const rooms=path.map(([a,b],k)=>{const last=k===Lr-1,first=k===0;let kind=first?'start':last?'boss':k===mid?'mid':(k%5===0?'camp':null);
   if(!kind){const q=r();kind=q<.5?'room':q<.72?'elite':'trap'}
   const big=kind==='boss'||kind==='mid';const w=first?1800:big?3500:2300+r()*1200,h=first?1800:big?3500:2300+r()*1200;
-  const shape=first||kind==='camp'?'round':kind==='boss'?'pillar':SH[Math.floor(r()*SH.length)];
+  const shape=first||kind==='camp'?'round':kind==='boss'?'arena':kind==='mid'?'oct':SH[Math.floor(r()*SH.length)];
   const cx=(a+.5)*C+(r()-.5)*(C-w-400)*.6,cy=(b+.5)*C+(r()-.5)*(C-h-400)*.6;return{cx,cy,w,h,k:kind,shape,i:k,gx:a,gy:b,main:1}});
  /* 갈림길: 본 경로 옆 빈칸에 1~2칸 깊이로 붙인다 */
  const addSide=(base,kind)=>{const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[base.gx+dx,base.gy+dy]).filter(([x,y])=>x>=0&&y>=0&&x<M&&y<M&&!seen.has(key(x,y)));if(!opts.length)return null;
@@ -1403,12 +1403,18 @@ function genDungeon(i){const z=ZONES[i],fl=z.fl||1,r=seeded(97+i*7919),M=8,C=DUN
  const cellsOf=(R)=>{const out=[];const x0=Math.floor((R.cx-R.w/2)/CELL),x1=Math.floor((R.cx+R.w/2)/CELL),y0=Math.floor((R.cy-R.h/2)/CELL),y1=Math.floor((R.cy+R.h/2)/CELL);
   for(let y=Math.max(1,y0);y<=Math.min(n-2,y1);y++)for(let x=Math.max(1,x0);x<=Math.min(n-2,x1);x++){const px=(x+.5)*CELL-R.cx,py=(y+.5)*CELL-R.cy,u=px/(R.w/2),v=py/(R.h/2);let ok=true;
    if(R.shape==='round')ok=u*u+v*v<=1;else if(R.shape==='cross')ok=Math.abs(u)<.38||Math.abs(v)<.38;else if(R.shape==='donut')ok=!(Math.abs(u)<.34&&Math.abs(v)<.34);else if(R.shape==='ell')ok=!(u>.15&&v<-.15);
+   else if(R.shape==='oct')ok=Math.abs(u)+Math.abs(v)<=1.42;
+   else if(R.shape==='notch')ok=!(Math.abs(u)>.7&&Math.abs(v)>.7);
+   else if(R.shape==='pit')ok=!(u*u+v*v<.09);
+   else if(R.shape==='hall'){const wide=R.w>=R.h,a2=wide?u:v,b2=wide?v:u,fa=((a2+1)*3)%1;ok=Math.abs(b2)<.62&&!(Math.abs(Math.abs(b2)-.36)<.07&&fa>.42&&fa<.58&&Math.abs(a2)<.85)}
+   else if(R.shape==='arena'){const rr=u*u+v*v,an=Math.atan2(v,u),fa=((an/(Math.PI*2))*8+8)%1;ok=rr<=1&&!(Math.abs(Math.sqrt(rr)-.68)<.05&&fa>.42&&fa<.58)}
    else if(R.shape==='pillar'){const fu=((u+1)*3.5)%1,fv=((v+1)*3.5)%1;ok=!(Math.abs(u)<.8&&Math.abs(v)<.8&&fu>.38&&fu<.62&&fv>.38&&fv<.62&&!(Math.abs(u)<.2&&Math.abs(v)<.2))}
    if(ok)out.push(y*n+x)}return out};
  for(const R of rooms)for(const c of cellsOf(R))g[c]=1;
  /* 방 안의 기둥·무너진 벽 조각: 방마다 다르게 */
- for(const R of rooms){if(R.k==='start'||R.k==='camp'||R.k==='boss')continue;const nb=ri(4,10);for(let q=0;q<nb;q++){const bw=1+Math.floor(r()*3),bh=1+Math.floor(r()*(bw>1?2:3));const px=R.cx+(r()-.5)*R.w*.75,py=R.cy+(r()-.5)*R.h*.75;if(Math.hypot(px-R.cx,py-R.cy)<420)continue;
-  const x0=Math.floor(px/CELL),y0=Math.floor(py/CELL);for(let y=y0;y<y0+bh;y++)for(let x=x0;x<x0+bw;x++)if(x>1&&y>1&&x<n-2&&y<n-2)g[y*n+x]=0}}
+ /* 12/31 요청 20번: 아무 데나 박힌 벽 조각 대신, 방 가운데를 기준으로 좌우·상하 대칭인 기둥 무리(방마다 배치가 다르게) */
+ for(const R of rooms){if(R.k==='start'||R.k==='camp'||R.k==='boss'||R.k==='mid'||R.shape==='hall'||R.shape==='pillar')continue;const nb=ri(1,3);for(let q=0;q<nb;q++){const bw=1+Math.floor(r()*2),bh=bw;const ox=(.18+r()*.2)*R.w,oy=(.18+r()*.2)*R.h;
+  for(const [sx,sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){const px=R.cx+sx*ox,py=R.cy+sy*oy;if(Math.hypot(px-R.cx,py-R.cy)<420)continue;const x0=Math.floor(px/CELL)-(bw>>1),y0=Math.floor(py/CELL)-(bh>>1);for(let y=y0;y<y0+bh;y++)for(let x=x0;x<x0+bw;x++)if(x>1&&y>1&&x<n-2&&y<n-2)g[y*n+x]=0}}}
  const carve=(x0,y0,x1,y1)=>{const a=Math.max(1,Math.floor(Math.min(x0,x1)/CELL)),b=Math.min(n-2,Math.floor(Math.max(x0,x1)/CELL)),c=Math.max(1,Math.floor(Math.min(y0,y1)/CELL)),d=Math.min(n-2,Math.floor(Math.max(y0,y1)/CELL));for(let y=c;y<=d;y++)for(let x=a;x<=b;x++)g[y*n+x]=1};
  const links=[],doors=[];
  const corr=(A,B,wd,door)=>{const hw=wd/2,hz=r()<.5;let segs;if(hz)segs=[[A.cx,A.cy,B.cx,A.cy],[B.cx,A.cy,B.cx,B.cy]];else segs=[[A.cx,A.cy,A.cx,B.cy],[A.cx,B.cy,B.cx,B.cy]];
