@@ -563,3 +563,13 @@ body.plive #toasts{z-index:30;top:calc(min(56vh,560px) + 52px)}
 /* 제작 막대에 금테 */
 .heatbar,.tbar,.mgbar,.runebar{border:2px solid #c9953e!important;box-shadow:0 0 0 2px rgba(40,20,5,.55),0 0 14px rgba(255,190,90,.35),inset 0 2px 6px rgba(0,0,0,.25)!important;border-radius:12px!important}
 .heatbar #mgH,.heatbar b{box-shadow:0 0 10px 2px rgba(255,240,200,.9)}
+/* 12/31 다듬기: 위쪽 정보창 뒤로 마을 글씨가 비치지 않게, 알림·자동 사냥 단추가 퀘스트 카드·지도와 겹치지 않게 */
+.pill{background-color:#24180f}
+@media (orientation:portrait),(min-height:561px){
+ body:not(.plive) #autoW{bottom:auto;top:calc(var(--hudB,150px) + 6px)}
+ body:not(.plive) #toasts{top:max(calc(var(--hudB,150px) + 50px),calc(env(safe-area-inset-top) + 256px))}
+}
+@media (orientation:landscape) and (min-height:561px){body:not(.plive) #toasts{top:max(calc(var(--hudB,110px) + 12px),120px)}body.plive #toasts{top:calc(var(--hudB,110px) + 12px)}}
+.tpkd{color:#9a5a12!important;font-weight:700;opacity:1!important}
+.chip.tpk{background:#ffd34a55!important;color:#7a4a00!important;border-color:#c9953e!important}.trl{color:#7a3aa8!important}
+@media (orientation:portrait){body:not(.plive) #toasts{left:calc(env(safe-area-inset-left) + 10px);transform:none;width:64%;justify-items:start}body:not(.plive) .toast{text-align:left;font-size:12.5px}}
