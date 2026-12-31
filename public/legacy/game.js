@@ -611,7 +611,7 @@ function update(dt){now+=dt;comboTick(dt);shake=Math.max(0,shake-dt);flash=Math.
  for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.vy+=p.g*dt}parts=parts.filter(p=>p.t<p.l);if(parts.length>500)parts.splice(0,parts.length-500);
  for(const t of texts){t.t+=dt;t.x+=(t.vx||0)*dt;t.y+=t.vy*dt;if(!t.sm)t.vy+=420*dt}texts=texts.filter(t=>t.t<1);
  ambTick(dt,z);thAmbTick(dt,z);
- cam.x+=(PX(P.x,P.y)-cam.x)*Math.min(1,dt*7);cam.y+=(PY(P.x,P.y)-24-cam.y)*Math.min(1,dt*7);
+ cam.x+=(PX(P.x,P.y)-cam.x)*Math.min(1,dt*7);cam.y+=(PY(P.x,P.y)-24-camLift(dt)-cam.y)*Math.min(1,dt*7);
  saveT-=dt;if(saveT<=0){saveT=5;save()}}
 /* 12/31 요청: 테마별 주변 소리 (박쥐 동굴 물방울, 태엽 공장 톱니 등). 모두 합성, 효과음 크기를 따른다 */
 const THAMB={batcave:['drip','bat'],rootwood:['bird','creak'],coral:['wave','bubble'],clock:['tick','gear'],fungus:['bubble','spore'],ash:['wind','ember'],crystal:['chime'],dragon:['rumble','ember'],void:['hum','chime'],forge:['anvil','rumble'],
@@ -2566,6 +2566,8 @@ function render(){ZM=Math.max(1.25,Math.min(2.3,Math.min(W,H)/412*1.35))*((S&&ZO
  else{cx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);o=renderWorld(BW,BH)}
  cx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);cx.translate(o.ox,o.oy);renderLabels();cx.setTransform(DPR,0,0,DPR,0,0);renderUI(o)}
 
+/* 12/31 요청: 폰 세로 화면에서 창을 열면 캐릭터가 창 아래쪽 보이는 곳에 오도록 카메라를 올려 준다 */
+let CLF=0,CLT=0,CLv=0;function camLift(dt){CLT-=dt;if(CLT<=0){CLT=.25;CLv=0;if(document.body.classList.contains('plive')&&H>W){const sh=document.querySelector('#panel .sheet'),mn=document.getElementById('menu');if(sh&&!document.getElementById('panel').hidden){const sb=sh.getBoundingClientRect().bottom,mb=mn?mn.getBoundingClientRect().top:H;CLv=Math.max(0,((sb+mb)/2-H/2)/ZM)}}}CLF+=(CLv-CLF)*Math.min(1,dt*6);return CLF}
 function joyBase(){const land=W>H&&H<560;return{x:(land?84:92),y:H-(land?96:178),r:58}}
 
 const ART_SRCS=["./legacy/art/art0.webp","./legacy/art/art1.webp","./legacy/art/art2.webp"];
@@ -2804,7 +2806,7 @@ let TALK=null,PAN=null,TAB={bag:'eq',craft:'w'},sel=null,enSel=null,MG=null,ENR=
 /* 12/31 요청 100번: 왼쪽 위 레벨(초상) 누르면 캐릭터 정보 */
 {const lv=document.getElementById('hLv');if(lv){lv.style.cursor='pointer';lv.setAttribute('role','button');lv.setAttribute('aria-label','캐릭터 정보');lv.addEventListener('click',e=>{e.stopPropagation();if(!S||!$('intro').hidden)return;sfx('click');if(PAN==='char'){closeP();return}openP('char')})}}
 const LIVEP=new Set(['bag','craft','enh','skill','shop','book','zone','char']);
-function openP(k){document.body.classList.add('pbusy');document.body.classList.toggle('plive',LIVEP.has(k));if(PAN==='bag'&&k!=='bag')for(const x of S.bag)delete x.nw;PAN=k;paused=!LIVEP.has(k);joy.id=null;joy.x=joy.y=0;if(k==='bag'){S.newb=0;wrAll()}if(k==='skill')S.skNew=0;if(k==='enh'&&!findIt(enSel))enSel=S.eq.weapon?S.eq.weapon.id:null;ENR=null;rsConfirm=false;STG.ps=[];STG.ray=0;$('panel').hidden=false;renderP();hud()}
+function openP(k){document.body.classList.add('pbusy');document.body.dataset.pan=k;document.body.classList.toggle('plive',LIVEP.has(k));if(PAN==='bag'&&k!=='bag')for(const x of S.bag)delete x.nw;PAN=k;paused=!LIVEP.has(k);joy.id=null;joy.x=joy.y=0;if(k==='bag'){S.newb=0;wrAll()}if(k==='skill')S.skNew=0;if(k==='enh'&&!findIt(enSel))enSel=S.eq.weapon?S.eq.weapon.id:null;ENR=null;rsConfirm=false;STG.ps=[];STG.ray=0;$('panel').hidden=false;renderP();hud()}
 function closeP(){document.body.classList.remove('plive');if(MG&&MG.stage!=='prep'&&!MG.done)return;if(ENB)return;if(PAN==='bag')for(const x of S.bag)delete x.nw;if(MG&&MG.stage==='prep')MG=null;MG=null;PAN=null;document.body.classList.remove('pbusy');$('panel').hidden=true;paused=false;heatSnd(false);recompute();save();hud()}
 $('pX').addEventListener('click',closeP);
 $('panel').addEventListener('click',e=>{if(e.target.id==='panel')closeP()});
