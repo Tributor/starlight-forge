@@ -573,3 +573,5 @@ body.plive #toasts{z-index:30;top:calc(min(56vh,560px) + 52px)}
 .tpkd{color:#9a5a12!important;font-weight:700;opacity:1!important}
 .chip.tpk{background:#ffd34a55!important;color:#7a4a00!important;border-color:#c9953e!important}.trl{color:#7a3aa8!important}
 @media (orientation:portrait){body:not(.plive) #toasts{left:calc(env(safe-area-inset-left) + 10px);transform:none;width:64%;justify-items:start}body:not(.plive) .toast{text-align:left;font-size:12.5px}}
+/* 창이 열려 있을 때 자동 사냥 단추와 「대화」 단추가 겹치지 않게 */
+@media (orientation:portrait){body.plive #bGt{display:none!important}}
