@@ -1,0 +1,16 @@
+{
+  "name": "별빛 공방",
+  "short_name": "별빛 공방",
+  "description": "101층의 탑에서 사냥하고, 재료를 모아 내 손으로 무기와 갑옷을 만드는 모험",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0714",
+  "theme_color": "#1a1028",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
