@@ -2745,12 +2745,14 @@ function stgTick(dt){const el=$('stg');STG.t+=dt;STG.hit=Math.max(0,STG.hit-dt*6
 /* ---------- 패널 ---------- */
 let TALK=null,PAN=null,TAB={bag:'eq',craft:'w'},sel=null,enSel=null,MG=null,ENR=null,ENB=false,ENO={},rsConfirm=false;
 /* 12/30 요청: 가방·제작·강화·성장·상점·수첩·지도 창을 열어도 게임은 계속 진행(창은 위쪽 절반, 아래 조작 버튼은 그대로) */
-const LIVEP=new Set(['bag','craft','enh','skill','shop','book','zone']);
+/* 12/31 요청 100번: 왼쪽 위 레벨(초상) 누르면 캐릭터 정보 */
+{const lv=document.getElementById('hLv');if(lv){lv.style.cursor='pointer';lv.setAttribute('role','button');lv.setAttribute('aria-label','캐릭터 정보');lv.addEventListener('click',e=>{e.stopPropagation();if(!S||!$('intro').hidden)return;sfx('click');if(PAN==='char'){closeP();return}openP('char')})}}
+const LIVEP=new Set(['bag','craft','enh','skill','shop','book','zone','char']);
 function openP(k){document.body.classList.add('pbusy');document.body.classList.toggle('plive',LIVEP.has(k));if(PAN==='bag'&&k!=='bag')for(const x of S.bag)delete x.nw;PAN=k;paused=!LIVEP.has(k);joy.id=null;joy.x=joy.y=0;if(k==='bag'){S.newb=0;wrAll()}if(k==='skill')S.skNew=0;if(k==='enh'&&!findIt(enSel))enSel=S.eq.weapon?S.eq.weapon.id:null;ENR=null;rsConfirm=false;STG.ps=[];STG.ray=0;$('panel').hidden=false;renderP();hud()}
 function closeP(){document.body.classList.remove('plive');if(MG&&MG.stage!=='prep'&&!MG.done)return;if(ENB)return;if(PAN==='bag')for(const x of S.bag)delete x.nw;if(MG&&MG.stage==='prep')MG=null;MG=null;PAN=null;document.body.classList.remove('pbusy');$('panel').hidden=true;paused=false;heatSnd(false);recompute();save();hud()}
 $('pX').addEventListener('click',closeP);
 $('panel').addEventListener('click',e=>{if(e.target.id==='panel')closeP()});
-function renderP(){const T={bag:'가방',craft:'제작 공방',enh:'별빛 강화',skill:'성장 · 칭호',zone:'탑 지도 · 층 이동',npc:TALK?TALK.n:'대화',quest:'퀘스트',look:'외형 꾸미기',shop:'상점 · 거래소',book:'모험 수첩',auto:'자동 사냥'};$('pT').textContent=T[PAN];$('panel').dataset.p=PAN;const f={bag:pBag,craft:pCraft,enh:pEnh,skill:pSkill,zone:pZone,npc:pNpc,quest:pQuest,look:pLook,shop:pShop,book:pBook,auto:pAuto}[PAN];const sc=$('pB').scrollTop;$('pB').innerHTML=f();$('pB').scrollTop=sc}
+function renderP(){const T={char:'캐릭터 정보',bag:'가방',craft:'제작 공방',enh:'별빛 강화',skill:'성장 · 칭호',zone:'탑 지도 · 층 이동',npc:TALK?TALK.n:'대화',quest:'퀘스트',look:'외형 꾸미기',shop:'상점 · 거래소',book:'모험 수첩',auto:'자동 사냥'};$('pT').textContent=T[PAN];$('panel').dataset.p=PAN;const f={char:pChar,bag:pBag,craft:pCraft,enh:pEnh,skill:pSkill,zone:pZone,npc:pNpc,quest:pQuest,look:pLook,shop:pShop,book:pBook,auto:pAuto}[PAN];const sc=$('pB').scrollTop;$('pB').innerHTML=f();$('pB').scrollTop=sc}
 function findIt(id){if(id==null)return null;for(const [k] of SLOTS)if(S.eq[k]&&S.eq[k].id===id)return{it:S.eq[k],eq:k};const it=S.bag.find(i=>i.id===id);return it?{it,eq:null}:null}
 function itBtn(it,o={}){const better=!o.noUp&&!o.eq&&powerWith(it)>ST.power;return`<button class="it${o.sel?' sel':''}" data-a="${o.a||'sel'}" data-id="${it.id}" style="--g:${GR[it.g].c}" aria-label="${esc(iname(it))}">${icoIt(it,48)}${it.e?`<em class="en${it.e>=10?' hi':''}">+${it.e}</em>`:''}${it.u?'<i class="ub">★</i>':''}${it.nw?'<i class="nw">NEW</i>':''}${better?'<i class="up">▲</i>':''}</button>`}
 function statLines(it){const m=mainOf(it),L=[];if(m.atk)L.push(['공격력',fmt(m.atk)]);if(m.def)L.push(['방어력',fmt(m.def)]);if(m.hp)L.push(['최대 체력',fmt(m.hp)]);if(m.mspd)L.push(['이동 속도',`+${m.mspd.toFixed(1)}%`]);if(m.gt){L.push(['채집량',`+${m.gt}`]);L.push(['채집 속도',`+${Math.round(toolSpd(it)*100)}%`]);L.push(['제작 등급 상승',`+${(toolCraft(it)*100).toFixed(1)}%`])}const sm=subMul(it);
@@ -2777,7 +2779,7 @@ function itCard(it,eq){const b=B[it.b];const cur=S.eq[b.s];let cmp='';if(!eq){co
 function tabs(key,list){return`<div class="tabs">${list.map(([k,n])=>`<button class="${TAB[key]===k?'on':''}" data-a="tab" data-k="${key}" data-v="${k}">${n}</button>`).join('')}</div>`}
 let BQ='';
 let DOLLA=0;
-function dollDraw(){const c=$('doll');if(!c||PAN!=='bag'||!c.offsetWidth)return;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+function dollDraw(){const c=$('doll');if(!c||(PAN!=='bag'&&PAN!=='char')||!c.offsetWidth)return;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
  const rg=g.createRadialGradient(c.width/2,c.height*.62,10,c.width/2,c.height*.62,c.width*.6);rg.addColorStop(0,'rgba(255,230,170,.55)');rg.addColorStop(1,'rgba(255,230,170,0)');g.fillStyle=rg;g.fillRect(0,0,c.width,c.height);
  if(window.__dollDraw&&window.__dollDraw(g,c.width,c.height,DOLLA,now))return;const ang=[Math.PI/4-.35,Math.PI/4+.35,-Math.PI*.75+.35,-Math.PI*.75-.35][DOLLA%4];const sv={face:P.face,moving:P.moving,gather:P.gather,dead:P.dead,inv:P.inv,hurt:P.hurt,guard:P.guard,slow:P.slow,_f:P._f,_bk:P._bk};
  Object.assign(P,{face:ang,moving:false,gather:null,dead:0,inv:0,hurt:0,guard:0,slow:0,_f:null});const x=PX(P.x,P.y),y=PY(P.x,P.y),sc=c.height/118;const o=cx;cx=g;
@@ -2785,6 +2787,18 @@ function dollDraw(){const c=$('doll');if(!c||PAN!=='bag'||!c.offsetWidth)return;
 function bagList(){const f=TAB.bf||'all',q=BQ.trim();let L=S.bag.filter(it=>{const b=B[it.b];if(!b)return false;if(f==='w'&&b.s!=='weapon')return false;if(f==='a'&&!['head','body','hands','feet','shield'].includes(b.s))return false;if(f==='j'&&!['ring','neck'].includes(b.s))return false;if(f==='t'&&b.s!=='tool')return false;if(q&&!(it.nm||b.n).includes(q))return false;return true});
  if((TAB.bs||'g')==='g')L=L.slice().sort((x,y)=>y.g-x.g||(y.e||0)-(x.e||0)||y.id-x.id);else L=L.slice().sort((x,y)=>y.id-x.id);return L}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='bq'){BQ=e.target.value;const g=document.getElementById('bagGrid');if(g)g.innerHTML=bagList().map(it=>itBtn(it,{sel:sel===it.id})).join('')}});
+/* 12/31 요청 100번: 왼쪽 위 레벨을 누르면 캐릭터 정보 창 — 착용 모습, 장비 칸, 능력치(장비로 오른 만큼 따로) */
+function baseStats(){const eq=S.eq;S.eq={};let b;try{b=calcStats()}finally{S.eq=eq}return b}
+function pChar(){const st=calcStats(),bs=baseStats(),s=findIt(sel);
+ const dS=k=>{const n=SLOTS.find(x=>x[0]===k)[1];return`<div class="dslot">${S.eq[k]?itBtn(S.eq[k],{eq:1,sel:sel===S.eq[k].id}):`<div class="it empty">${slotSil(k)}</div>`}<span class="dl">${n}</span></div>`};
+ const as=activeSets().filter(a=>a.n>=2);
+ let h=`<div class="card chhead"><div class="row"><div class="chlv">Lv ${S.lv}</div><div class="sp"><b class="chnm">${esc(S.name)}</b><div class="muted">${esc(titleOf())}</div></div><div class="chpw"><small>전투력</small><b>${fmt(ST.power)}</b></div></div>${(()=>{const nd=S.lv<LVMAX?need(S.lv):0;return nd?`<div class="chexp"><i style="width:${Math.min(100,S.exp/nd*100).toFixed(1)}%"></i><span>경험치 ${fmt(S.exp)} / ${fmt(nd)}</span></div>`:''})()}</div>`;
+ h+=`<div class="card"><h3>착용 모습</h3><div class="doll"><div class="dcol l">${['head','neck','body','hands'].map(dS).join('')}</div><div class="dmid"><canvas id="doll" width="360" height="460" data-a="dollrot"></canvas><button class="btn o" data-a="dollrot">돌려 보기</button></div><div class="dcol r">${['weapon','ring','feet','tool'].map(dS).join('')}</div></div>${as.length?`<p class="muted" style="margin:8px 0 0">세트 효과: ${as.map(a=>`${a.s.n} ${a.n>=4?4:2}부위`).join(', ')}</p>`:''}</div>`;
+ const L=[['공격력','atk',0],['최대 체력','hp',0],['방어력','def',1],['치명타 확률','crit',1,'%'],['치명타 피해','cdmg',0,'%'],['공격 속도','aspd',1,'%'],['이동 속도','mspd',1,'%'],['생명력 흡수','ls',1,'%'],['불 피해','fire',0,'%'],['얼음 피해','ice',0,'%'],['경험치 보너스','expP',0,'%'],['채집량','gt',0,'']];
+ const v=(x,d,u)=>(d?(+x).toFixed(d).replace(/\.0$/,''):fmt(Math.round(x)))+(u||'');
+ h+=`<div class="card"><h3>능력치</h3><div class="chst">${L.filter(([,k])=>(st[k]||0)!==0||['atk','hp','def','crit','cdmg'].includes(k)).map(([n,k,d,u])=>{const g=(st[k]||0)-(bs[k]||0);return`<div class="cs"><span>${n}</span><b>${v(st[k]||0,d,u)}</b>${Math.abs(g)>0.001?`<em class="${g>0?'up':'dn'}">장비 ${g>0?'+':''}${v(g,d,u)}</em>`:'<em></em>'}</div>`}).join('')}</div><p class="muted" style="margin:8px 0 0">초록 글씨는 지금 낀 장비로 오른 만큼이에요. 나머지는 레벨·칭호·기념품에서 와요.</p></div>`;
+ if(s)h+=`<div class="selsheet"><button class="selx" data-a="sel" data-id="${s.it.id}" aria-label="닫기">✕</button>${itCard(s.it,s.eq)}</div>`;
+ return h}
 function pBag(){let h=tabs('bag',[['eq','장비'],['mat','재료'],['con','소모품']]);h+=`<div class="btns" style="margin:0 0 6px"><button class="btn o" data-a="bsort">가방 정렬</button></div>`;
  if(TAB.bag==='eq'){const s=findIt(sel);
   const as=activeSets().filter(a=>a.n>=2);
@@ -2993,7 +3007,7 @@ $('pB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b|
  case'autosalv':S.autoSalv=+b.dataset.v;save();renderP();break;
  case'autog':S.autoG=S.autoG!==0?0:1;break;
  case'sel':sel=sel===id?null:id;break;
- case'equip':if(f&&!f.eq){const s=B[f.it.b].s;const old=S.eq[s];S.bag=S.bag.filter(x=>x!==f.it);S.eq[s]=f.it;if(old)S.bag.push(old);recompute();toast(`${iname(f.it)} 장착`)}break;
+ case'equip':if(f&&!f.eq){const s=B[f.it.b].s;const old=S.eq[s];S.bag=S.bag.filter(x=>x!==f.it);S.eq[s]=f.it;if(old)S.bag.push(old);recompute();toast(`${iname(f.it)} 장착`);/* 12/31 요청: 장착하고 나면 장비 설명 창을 닫는다(기존 장비 창이 뜨던 것) */sel=null}break;
  case'uneq':if(f&&f.eq){if(S.bag.length>=BAGMAX){toast('가방이 가득 찼어요');break}S.eq[f.eq]=null;S.bag.push(f.it);recompute()}break;
  case'salv':if(f&&!f.eq){const d=salv(f.it);S.mat.dust=(S.mat.dust||0)+d;S.bag=S.bag.filter(x=>x!==f.it);sel=null;toast(`별가루 +${d}`)}break;
  case'sell':if(f&&!f.eq){const g=sellP(f.it);S.gold+=g;S.bag=S.bag.filter(x=>x!==f.it);sel=null;toast(`${fmt(g)}골드 받았어요`)}break;
@@ -3041,7 +3055,7 @@ function placeMini(){const m=document.getElementById('mini'),r=document.querySel
 function loop(ts){requestAnimationFrame(loop);try{let dt=Math.min(.05,((ts-last)/1000)||0);last=ts;PDT=dt;
  if(hitstop>0){hitstop-=dt;dt=dt*.15}
  if(!paused)update(dt);
- if(PAN==='bag')dollDraw();
+ if(PAN==='bag'||PAN==='char')dollDraw();
  try{floorTag()}catch(e){}
  {const bm=$('bigmap');if(bm&&!bm.hidden){BMZ.rt=(BMZ.rt||0)-PDT;if(BMZ.rt<=0){BMZ.rt=.2;try{bmRedraw()}catch(e){}}}}
  if(MG&&!MG.done&&MG.stage!=='prep'){MG.jt=(MG.jt||0)+dt;const tl=Math.max(0,5-MG.jt),tb=$('mgT');if(tb){tb.style.width=(tl/5*100)+'%';tb.classList.toggle('low',tl<1.6)}const tt=$('mgTn');if(tt)tt.textContent=tl.toFixed(1)+'초';if(MG.jt>5){if(MG.holding){MG.holding=false;heatSnd(false)}sfx('miss',{gap:0});mgNext(0,'시간 초과!');renderP()}}
@@ -3316,4 +3330,3 @@ function bpDo(zi,dragon){const bp=S.bp&&S.bp[zi],z=ZONES[zi];if(!bp||!z)return;c
  it.c=1;it.by=S.name||'모험가';it.nw=1;S.bag.push(it);if(typeof wrAdd==='function')wrAdd(it);S.newb=(S.newb||0)+1;if(typeof hofAdd==='function'&&it.g>=4)hofAdd(it);skXp(B[it.b].s==='weapon'?'wsmith':'asmith',8);sfx('craft');toast(`📜 ${it.nm} 완성!${dragon?' · 용의 각인':''}`,'#ffd24a');save()}
 window.__introReady=1;if(typeof S!=='undefined'&&S)try{introPanes()}catch(e){diagErr('시작 화면 오류: '+e.message)}
 }
-

@@ -528,3 +528,13 @@ body.plive #autoW{display:flex!important}
 .card h3{color:#4a2a10;border-bottom:1px solid rgba(150,105,45,.35);padding-bottom:4px}
 .tabs button{background:linear-gradient(180deg,#fbefd2,#e2c58c);border:1px solid #a87a3a;color:#4a2c10;border-radius:4px 4px 8px 8px;box-shadow:inset 0 1px 0 #fff8e4,0 1px 2px rgba(80,50,20,.25)}
 .tabs button.on{background:linear-gradient(180deg,#7a4a1e,#3e230c);color:#ffe3a0;border-color:#e8c478;box-shadow:inset 0 1px 0 rgba(255,220,150,.35),0 0 8px rgba(232,196,120,.45)}
+/* 12/31 요청 100번 캐릭터 정보 창 */
+#hLv{cursor:pointer;pointer-events:auto;position:relative;z-index:6}#hLv:active{transform:scale(.94)}
+.chhead .row{gap:10px;align-items:center}
+.chlv{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:800 17px 'Do Hyeon',sans-serif;color:#ffe3a0;background:radial-gradient(circle at 35% 30%,#7a5230,#2a1a0e 70%);border:2px solid #e8c478;box-shadow:0 0 10px rgba(232,196,120,.4)}
+.chnm{font:400 20px 'Do Hyeon',sans-serif;color:#3a2210}
+.chpw{text-align:right}.chpw small{display:block;font-size:11px;color:#7a5a30}.chpw b{font:400 22px 'Do Hyeon',sans-serif;color:#8a3a10}
+.chexp{position:relative;height:16px;margin-top:10px;border-radius:8px;background:#3a2614;border:1px solid #a87a3a;overflow:hidden}.chexp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#5ab0ff,#9be0ff)}.chexp span{position:relative;display:block;text-align:center;font:700 11px/16px 'Gothic A1',sans-serif;color:#fff;text-shadow:0 1px 1px #000}
+.chst{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cs{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;padding:7px 9px;border-radius:6px;background:rgba(255,250,236,.7);border:1px solid rgba(168,122,58,.45)}
+.cs span{font-size:12px;color:#6a4a24}.cs b{font:400 17px 'Do Hyeon',sans-serif;color:#2a1808;text-align:right}.cs em{grid-column:1/3;font-style:normal;font-size:11px;font-weight:700;text-align:right;min-height:13px}.cs em.up{color:#2f8a3a}.cs em.dn{color:#b23a2a}
