@@ -1957,6 +1957,8 @@ function tgDisc(x,y,r){if(!TG)return;const n=Math.ceil(WS/TGC);const a=Math.max(
  add({t:'fount',x:CX,y:CY,s:1.15,v:0});tgDisc(CX,CY,62);
  const lx=CX-(PR+150)*.707,ly=CY-(PR+150)*.707;add({t:'tbs',k:`tb${f}_3`,fb:'fount',x:lx,y:ly,h:TBH[3]*1.25,v:r()});tgDisc(lx-40,ly-40,110);TOWN.houses.push({x:lx,y:ly,s:1.6});
  for(let a=0;a<8;a++){const an=a*Math.PI/4+Math.PI/8,x=CX+Math.cos(an)*(PR-30),y=CY+Math.sin(an)*(PR-30);add({t:a%2?'tbench':'tlamp',x,y,a:an});tgDisc(x,y,a%2?16:10)}
+ for(let a=0;a<4;a++){const an=a*Math.PI/2+Math.PI/4,x=CX+Math.cos(an)*(PR+70),y=CY+Math.sin(an)*(PR+70);add({t:'tplant',x,y});tgDisc(x,y,30)}
+ for(const g of GA)for(const sd of[-1,1]){const x=CX+Math.cos(g)*(PR+24)-Math.sin(g)*sd*(RW/2+30),y=CY+Math.sin(g)*(PR+24)+Math.cos(g)*sd*(RW/2+30);add({t:'tbanner',x,y,v:r()});tgDisc(x,y,12)}
  /* 큰길 가로등 */
  for(const g of GA){const ox=Math.cos(g),oy=Math.sin(g);for(let d=PR+120;d<R-60;d+=230)for(const sd of[-1,1]){const x=CX+ox*d-oy*sd*(RW/2+14),y=CY+oy*d+ox*sd*(RW/2+14);add({t:'tlamp',x,y});tgDisc(x,y,10)}}
  /* 상점가(동쪽 큰길): 노점이 양쪽으로 */
@@ -1967,8 +1969,10 @@ function tgDisc(x,y,r){if(!TG)return;const n=Math.ceil(WS/TGC);const a=Math.max(
  const okH=(x,y,s)=>{if(onRoad(x-30*s,y-30*s,70*s))return false;if(Math.hypot(x-CX,y-CY)<PR+190)return false;const dd=Math.hypot(x-CX,y-CY);if(dd>R-150)return false;if(Math.hypot(x-lx,y-ly)<260)return false;for(const h of TOWN.houses)if(Math.hypot(h.x-x,h.y-y)<(h.s+s)*85)return false;return true};
  const step=158;for(let gx=CX-R;gx<=CX+R;gx+=step)for(let gy=CY-R;gy<=CY+R;gy+=step){const x=gx+(r()-.5)*50,y=gy+(r()-.5)*50,s=.82+r()*.3;if(r()<.14)continue;if(!okH(x,y,s))continue;
   const nearMk=Math.abs(y-CY)<RW/2+220&&x>CX+PR&&x<CX+RR+120;const ki=nearMk&&r()<.6?2:r()<.5?0:1;add({t:'tbs',k:`tb${f}_${ki}`,fb:ki===2?'shop':'house',roof:th.roof,x,y,h:TBH[ki]*s,fl:r()<.5});TOWN.houses.push({x,y,s});tgDisc(x-38*s,y-38*s,62*s)}
+ /* 집 앞마당: 집마다 앞쪽 양옆에 꽃·풀숲·소품 */
+ for(const h of TOWN.houses.slice(1)){const s2=h.s;for(const [ax,ay,c] of [[44,74,0],[78,40,1]]){const x=h.x+ax*s2,y=h.y+ay*s2;if(onRoad(x,y,6))continue;const q=r();if(c===0||q<.4)add({t:'tbs',k:`tb${f}_6`,fb:'flower',x,y,h:TBH[6]*.9,fl:r()<.5});else if(q<.75)add({t:'tbs',k:`tb${f}_5`,fb:'bush',x,y,h:TBH[5]*.85,fl:r()<.5});else add({t:'tprop',x,y,k:th.props[Math.floor(r()*th.props.length)]})}}
  /* 마당 꾸미기: 나무·풀숲·꽃·소품, 테마 소품 */
- let tries=0,nT=0;while(nT<Math.round(R/16)&&tries<4000){tries++;const a=r()*6.283,dd=PR+60+r()*(R-PR-160),x=CX+Math.cos(a)*dd,y=CY+Math.sin(a)*dd;if(onRoad(x,y,30))continue;if(TOWN.houses.some(h=>Math.hypot(h.x-38*h.s-x,h.y-38*h.s-y)<70*h.s+20))continue;const c=r();
+ let tries=0,nT=0;while(nT<Math.round(R/10)&&tries<6000){tries++;const a=r()*6.283,dd=PR+60+r()*(R-PR-160),x=CX+Math.cos(a)*dd,y=CY+Math.sin(a)*dd;if(onRoad(x,y,30))continue;if(TOWN.houses.some(h=>Math.hypot(h.x-38*h.s-x,h.y-38*h.s-y)<70*h.s+20))continue;const c=r();
   if(c<.28){add({t:'tbs',k:`tb${f}_4`,fb:'tree',x,y,h:TBH[4]*(.75+r()*.3),sway:1,fl:r()<.5});tgDisc(x,y,18)}else if(c<.5)add({t:'tbs',k:`tb${f}_5`,fb:'bush',x,y,h:TBH[5],fl:r()<.5});else if(c<.68)add({t:'tbs',k:`tb${f}_6`,fb:'flower',x,y,h:TBH[6],fl:r()<.5});
   else if(c<.82){add({t:'tbs',k:`tb${f}_7`,fb:'rock',x,y,h:TBH[7],fl:r()<.5});tgDisc(x,y,16)}else{add({t:'tprop',x,y,k:th.props[Math.floor(r()*th.props.length)]});tgDisc(x,y,22)}nT++}
  for(let q=0;q<6;q++){const a=q*1.047+.4,x=CX+Math.cos(a)*(PR+40),y=CY+Math.sin(a)*(PR+40);if(onRoad(x,y,-10)&&Math.abs(Math.hypot(x-CX,y-CY)-PR)>30)continue;add({t:'tprop',x,y,k:th.props[q%th.props.length]});tgDisc(x,y,22)}
@@ -2026,7 +2030,7 @@ function tPoly(pts,c){cx.fillStyle=c;cx.beginPath();pts.forEach(([x,y],i)=>i?cx.
 function nearFade(px,py,rx){if(window.__LGBAKE)return 1;const ppx=PX(P.x,P.y),ppy=PY(P.x,P.y);return Math.abs(ppx-px)<rx&&ppy<py&&py-ppy<150?.42:1}
 /* 마을 성벽·탑·광장 고화질 그림 (12월 30일 요청: 마을 퀄리티) — legacy/town/* */
 const TTX={};window.__townArtV=0;
-['wall_stone','wall_brick','wall_marble','wall_wood','wall_coral','wall_clock','wall_fungus','wall_ash','wall_crystal','wall_dragon','wall_void','wall_forge','cobble','portal_town','portal_dun','cobble_coral','cobble_clock','cobble_fungus','cobble_ash','cobble_crystal','cobble_dragon','cobble_void','cobble_forge','tower_stone','tower_brick','tower_marble','tower_wood','sign_stone','sign_brick','sign_marble','sign_wood','stair_lock','stair_open'].forEach(k=>{const im=new Image();im.onload=()=>{TTX[k]=im;TPAT=null;window.__townArtV++};im.src='./legacy/town/'+k+(k.startsWith('tower')||k.startsWith('sign')||k.startsWith('stair')||k.startsWith('portal')?'.png':'.jpg')});
+['wall_stone','wall_brick','wall_marble','wall_wood','wall_coral','wall_clock','wall_fungus','wall_ash','wall_crystal','wall_dragon','wall_void','wall_forge','cobble','portal_town','portal_dun','lamp_iron','lamp_wood','planter','banner','cobble_coral','cobble_clock','cobble_fungus','cobble_ash','cobble_crystal','cobble_dragon','cobble_void','cobble_forge','tower_stone','tower_brick','tower_marble','tower_wood','sign_stone','sign_brick','sign_marble','sign_wood','stair_lock','stair_open'].forEach(k=>{const im=new Image();im.onload=()=>{TTX[k]=im;TPAT=null;window.__townArtV++};im.src='./legacy/town/'+k+(k.startsWith('tower')||k.startsWith('sign')||k.startsWith('stair')||k.startsWith('portal')||k.startsWith('lamp')||k==='planter'||k==='banner'?'.png':'.jpg')});
 /* 12/31 요청: 마을 입구 표지판을 고급스럽게. 마을 성벽 종류(나무·돌·벽돌·대리석)에 맞춘 장식 간판 그림 위에 마을 이름을 쓴다 */
 const SIGNP={wood:{w:300,h:303,cx:160,cy:158,pw:237,c:'#fff3d6',o:'rgba(60,28,8,.95)'},stone:{w:300,h:287,cx:145,cy:126,pw:205,c:'#ffeacc',o:'rgba(30,16,6,.95)'},brick:{w:300,h:300,cx:176,cy:151,pw:229,c:'#5a2a18',o:'rgba(255,246,226,.9)'},marble:{w:300,h:296,cx:153,cy:136,pw:250,c:'#5a4416',o:'rgba(255,252,240,.9)'}};
 const TPATC=new WeakMap();
@@ -2149,6 +2153,11 @@ function tProp(k,x,y,v){switch(k){
  case'mannequin':{shadow(x,y+2,14,5);const c=['#8a8aa0','#5a6a90','#9a3a3a'][Math.floor(v*3)];OL='#3a2a1c';rr(x-12,y-4,24,5,2,'#7a5233');rr(x-2,y-46,4,44,1,'#8a6238');OL='#20242e';cx.fillStyle=c;cx.beginPath();cx.moveTo(x-11,y-44);cx.lineTo(x+11,y-44);cx.lineTo(x+9,y-26);cx.quadraticCurveTo(x,y-20,x-9,y-26);cx.closePath();fo();ell(x-12,y-43,6,4,sh(c,.15));ell(x+12,y-43,6,4,sh(c,.15));cx.fillStyle=sh(c,.1);cx.beginPath();cx.arc(x,y-50,7,Math.PI,0);cx.lineTo(x+7,y-47);cx.lineTo(x-7,y-47);cx.closePath();fo();OL=null;rr(x-6,y-40,3,12,1,'rgba(255,255,255,.35)');break}
  case'hide':shadow(x,y+2,20,6);OL='#3a2a1c';rr(x-18,y-42,3,42,1,'#7a5233');rr(x+15,y-42,3,42,1,'#7a5233');rr(x-18,y-42,36,3,1,'#8a6238');OL=null;ell(x,y-24,13,16,'#a07a5a');ell(x,y-24,8,10,'#8a6a4a');break}}
 {const _dd=drawDecor;drawDecor=function(d,z){const f=TDRAW[d.t];if(f){f(d,z);return}return _dd(d,z)}}
+/* 12/31 요청 19번 큰 마을 다듬기: 검은 막대 가로등 → 철제·나무 가로등 그림, 광장 화분·깃발 */
+{const _tl=TDRAW.tlamp;TDRAW.tlamp=function(d,z){const st=TOWN&&TOWN.th&&TOWN.th.wall,wd=st==='wood'||st==='brick',im=TTX[wd?'lamp_wood':'lamp_iron'];if(!im)return _tl(d,z);const x=d.px,y=d.py,H=wd?92:100,W=H*im.width/im.height;shadow(x,y+1,W*.35,5);cx.drawImage(im,x-W/2,y-H,W,H);
+ const lx=x+(wd?W*.28:W*.22),ly=y-H*(wd?.74:.8),fl=.75+.25*Math.sin(now*6+(d.v||0)*20);cx.globalCompositeOperation='lighter';cx.globalAlpha=.22*fl;circ(lx,ly,30,'#ffcf6b');cx.globalAlpha=.5*fl;circ(lx,ly,6,'#fff2c0');cx.globalAlpha=1;cx.globalCompositeOperation='source-over'};
+ TDRAW.tplant=function(d){const im=TTX.planter;if(!im)return;const x=d.px,y=d.py,W=86,H=W*im.height/im.width;shadow(x,y+2,W*.42,10);cx.drawImage(im,x-W/2,y-H*.82,W,H)};
+ TDRAW.tbanner=function(d){const im=TTX.banner;if(!im)return;const x=d.px,y=d.py,H=120,W=H*im.width/im.height,sw=Math.sin(now*1.6+(d.v||0)*7)*.02;shadow(x,y+1,W*.3,5);cx.save();cx.translate(x,y);cx.transform(1,0,sw,1,0,0);cx.drawImage(im,-W/2,-H,W,H);cx.restore()}}
 /* ---------- 지도: 성벽·길·집 ---------- */
 {const _dwm=drawWorldMap;drawWorldMap=function(g,Wd,Hd,full){const o=_dwm(g,Wd,Hd,full);if(!TOWN||WMAP||!o)return o;const T=TOWN;g.save();mapXf(g,o.s,o.ox,o.oy);
  g.strokeStyle='rgba(200,190,170,.85)';g.lineWidth=T.RW*.8;g.beginPath();g.moveTo(CX-T.R,CY);g.lineTo(CX+T.R,CY);g.moveTo(CX,CY-T.R);g.lineTo(CX,CY+T.R);g.stroke();g.lineWidth=60;g.beginPath();g.arc(CX,CY,T.RR,0,7);g.stroke();
