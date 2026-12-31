@@ -661,12 +661,21 @@ export class LegacyWorld extends Phaser.Scene {
     const bar = (m, x, top) => {
       if (m.dead || !(m.mhp > 0)) return;
       const f = Math.max(0, Math.min(1, m.hp / m.mhp));
-      if (!m.boss && f >= 1 && !(m.aggro > 0) && !(m.hit > 0)) return;
-      const w = m.boss ? 96 : Math.max(36, Math.min(70, m.r * 1.7)), h = m.boss ? 8 : 6, bx = x - w / 2, by = top - h - 4;
+      if (!m.boss && !m.mid && f >= 1 && !(m.aggro > 0) && !(m.hit > 0)) return;
+      const w = m.boss ? 96 : m.mid ? 80 : Math.max(36, Math.min(70, m.r * 1.7)), h = m.boss ? 8 : m.mid ? 7 : 6, bx = x - w / 2, by = top - h - 4;
       hg.fillStyle(0x1a1010, 0.8).fillRoundedRect(bx - 1.5, by - 1.5, w + 3, h + 3, 3);
-      hg.fillStyle(m.boss ? 0xb02a5a : f > 0.5 ? 0xe2463a : f > 0.25 ? 0xf08a2a : 0xf2c12e, 1).fillRoundedRect(bx, by, Math.max(0.01, w * f), h, 2);
+      hg.fillStyle(m.boss ? 0xb02a5a : m.mid ? 0x9a3ad0 : f > 0.5 ? 0xe2463a : f > 0.25 ? 0xf08a2a : 0xf2c12e, 1).fillRoundedRect(bx, by, Math.max(0.01, w * f), h, 2);
       hg.fillStyle(0xffffff, 0.22).fillRect(bx + 1, by + 1, Math.max(0, w * f - 2), h * 0.35);
+      // 12/31 요청: 중간 보스·보스는 체력바 위에 이름을 띄운다
+      if ((m.boss || m.mid) && m.name) {
+        let t = this.mobNames.get(m);
+        if (!t) { t = this.add.text(0, 0, (m.boss ? '☠ ' : '◆ ') + m.name, { fontFamily: '"Do Hyeon", sans-serif', fontSize: m.boss ? '17px' : '15px', color: m.boss ? '#ffd27a' : '#ffb3e6', stroke: '#1a0c08', strokeThickness: 4 }).setOrigin(0.5, 1).setResolution(2); this.mobNames.set(m, t); }
+        t.setPosition(x, by - 3).setDepth(9e6 + 1).setVisible(true); t.__seen = this.mobNameTick;
+      }
     };
+    if (!this.mobNames) this.mobNames = new Map();
+    this.mobNameTick = (this.mobNameTick || 0) + 1;
+    for (const [mm, t] of this.mobNames) { if (mm.dead || !mobs.includes(mm)) { t.destroy(); this.mobNames.delete(mm); } else if (t.__seen !== this.mobNameTick - 1) t.setVisible(false); }
     for (const m of mobs) {
       const x = this.PX(m.x, m.y), y = this.PY(m.x, m.y);
       if (x < V.vx0 - 100 || x > V.vx1 + 100 || y < V.vy0 - 100 || y > V.vy1 + 160) continue;
