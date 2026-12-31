@@ -548,3 +548,8 @@ body.plive #autoW{display:flex!important}
 @keyframes rkPulse{50%{transform:scale(1.08)}}
 body.plive #toasts{z-index:30;top:calc(min(56vh,560px) + 52px)}
 @media (orientation:landscape){body.plive #toasts{top:calc(env(safe-area-inset-top) + 70px);left:30%}}
+/* 12/31 요청 106번: 작업대 위 장비 칸을 흰 상자 대신 금테 두른 어두운 유리 패로 */
+.sico{background:radial-gradient(circle at 50% 40%,rgba(255,248,232,.96),rgba(250,226,180,.9) 55%,rgba(120,70,30,.85) 100%);border:3px solid var(--g);border-radius:50%;box-shadow:0 0 0 2px rgba(20,10,4,.8),0 0 26px 4px var(--g),inset 0 0 18px rgba(255,220,150,.25)}
+.sico svg,.sico img,.sico canvas{filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)) drop-shadow(0 0 6px rgba(255,230,180,.5))}
+.sico em{color:#ffe3a0;text-shadow:0 1px 2px #000}
+.stage{border-radius:14px;box-shadow:inset 0 0 0 2px rgba(201,149,62,.55),0 3px 10px rgba(40,20,5,.35)}
