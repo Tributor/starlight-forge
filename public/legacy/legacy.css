@@ -498,3 +498,18 @@ body.plive #autoW{display:flex!important}
 /* 12/31 테마 보스방: 테마 색 배경과 문구 */
 .bintro.th{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--bt) 28%,transparent),rgba(0,0,0,.82))}
 .bintro .bl{font:700 17px 'Gothic A1',sans-serif;color:#fff;margin-top:10px;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid color-mix(in srgb,var(--bt,#fff) 70%,transparent);text-shadow:0 0 10px var(--bt,#fff);animation:bnz 2.6s ease forwards}
+/* 12/31 요청 23번 시작 화면 다듬기: 탑과 공방이 있는 밤하늘 그림, 반투명 장식 틀, 반짝이는 별 */
+#intro{background:#0b0714 url('ui/title_p.jpg') center 30%/cover no-repeat}
+@media (min-aspect-ratio:1/1){#intro{background-image:url('ui/title_l.jpg');background-position:65% center;justify-items:start;padding-left:6vw}}
+#intro::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(255,170,80,.18),transparent 55%),linear-gradient(180deg,rgba(8,6,20,.15),rgba(8,6,20,.55));pointer-events:none}
+#intro::after{content:'';position:absolute;inset:-10%;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 32% 8%,#fff,transparent),radial-gradient(1.8px 1.8px at 72% 14%,#ffe9b0,transparent),radial-gradient(1.2px 1.2px at 86% 26%,#fff,transparent),radial-gradient(1.4px 1.4px at 54% 22%,#cfe6ff,transparent),radial-gradient(1px 1px at 22% 34%,#fff,transparent);animation:twk 3.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes twk{from{opacity:.35}to{opacity:1}}
+#intro .ibox{z-index:1;background:linear-gradient(180deg,rgba(40,26,16,.62),rgba(20,13,8,.86) 30%,rgba(20,13,8,.9));border:2px solid #c9953e;box-shadow:0 0 0 1px #3a2410,0 0 0 5px rgba(201,149,62,.25),0 0 50px rgba(255,190,110,.22),0 24px 60px rgba(0,0,0,.65)}
+#intro .ibox::before,#intro .ibox::after{content:'';position:absolute;width:46px;height:46px;border:3px solid #e8c478;pointer-events:none;opacity:.85}
+#intro .ibox::before{top:6px;left:6px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+#intro .ibox::after{bottom:6px;right:6px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+#intro .logo{font-size:50px;color:#ffeab0;text-shadow:0 3px 0 #6a3a10,0 0 22px rgba(255,200,110,.75),0 0 4px rgba(255,240,200,.9)}
+#intro .crest{color:#ffe39a;text-shadow:0 0 8px rgba(255,220,140,.8)}
+@media (max-aspect-ratio:1/1){#intro{place-items:end center;padding-bottom:max(12px,env(safe-area-inset-bottom))}#intro .ibox{max-height:78vh}}
+#intro .itower,#intro .isky{display:none}
+@media (max-aspect-ratio:1/1){#intro .ibox{padding:12px 14px}#intro .logo{font-size:42px}#intro .ibox p{margin:6px 0;font-size:13px}#intro #ipv{width:110px!important;height:94px!important}#intro .hairs button,#intro .hairs i{width:30px!important;height:30px!important}#intro .big{height:56px;font-size:22px}}
