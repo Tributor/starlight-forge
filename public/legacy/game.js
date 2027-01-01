@@ -1437,7 +1437,7 @@ setTimeout(()=>{const el=document.getElementById('qtrk');if(el)el.addEventListen
    - 던전은 방과 통로를 칸 단위 지도(WMAP)로 만들고, 벽은 미끄러지듯 따라 걷게 처리한다.
    - 전투·몬스터 상태는 mobs/P/loot 한곳에서만 바뀌므로, 나중에 협동(서버 동기화)을 붙일 때 이 경계를 그대로 쓴다. */
 const FIELD_WS=5700,DUN_WS=31200,WCHK=800,CELL=100;
-let WMAP=null,WPORT=[],DCH=new Map(),WZ=-1,PDT=.016;
+let CSEL=null;let WMAP=null,WPORT=[],DCH=new Map(),WZ=-1,PDT=.016;
 function zFloor(z){return FLOORS[(z.fl||1)-1]}
 function setWorld(i){const z=ZONES[i];WZ=i;WS=z.dun?DUN_WS:FIELD_WS;DCH=new Map();WPORT=[];WMAP=null;
  if(z.dun){WMAP=genDungeon(i);const st=WMAP.rooms[0];CX=st.cx;CY=st.cy}else{CX=WS/2;CY=WS/2}}
@@ -2886,7 +2886,11 @@ function pBag(){let h=tabs('bag',[['eq','장비'],['mat','재료'],['con','소�
   /* 고른 장비 설명은 맨 아래 고정 칸에 띄운다: 위쪽 칸들이 밀리지 않게 */
   if(s)h+=`<div class="selsheet"><button class="selx" data-a="sel" data-id="${s.it.id}" aria-label="닫기">✕</button>${itCard(s.it,s.eq)}</div>`}
  else if(TAB.bag==='mat'){const ks=Object.keys(MAT).filter(k=>S.mat[k]>0);h+=`<div class="card">${ks.length?`<div class="mats">${ks.map(k=>`<span class="mat" style="--c:${MAT[k][1]}">${(typeof artIco==='function'&&artIco(k,22))||'<i></i>'}${MAT[k][0]} ${S.mat[k]}</span>`).join('')}</div>`:'<div class="empty-n">재료가 없어요.</div>'}<p class="muted">재료는 몬스터 처치와 채집으로 모여요. 별가루는 장비를 분해하면 나와요.</p></div>`;h+=`<div class="card"><h3>채집 숙련도</h3>${Object.keys(PROFN).map(k=>{const p=profOf(k);return `<div class="prof"><div class="row"><b class="sp">${PROFN[k]} Lv ${p.lv}</b><span class="muted">${p.lv>=PROFMAX?'최고':`${p.x}/${profNeed(p.lv)}`}</span></div><div class="bar x"><i style="width:${p.lv>=PROFMAX?100:Math.round(p.x/profNeed(p.lv)*100)}%"></i></div><div class="muted" style="font-size:12px">${profTxt(k)}</div></div>`}).join('')}<p class="muted">숙련도가 오를수록 한 번에 더 많이 캐고, 은·별철 같은 좋은 광석과 달빛 약초가 더 자주 나와요.</p></div>`}
- else{const ks=Object.keys(CON).filter(k=>S.con[k]>0);h+=ks.length?ks.map(k=>`<div class="card row"><div class="sp"><b>${CON[k][0]}</b> × ${S.con[k]}<div class="muted">${CON[k][1]}</div></div>${['elix','frostpot','luck'].includes(k)?`<button class="btn" data-a="usecon" data-k="${k}">사용</button>`:''}</div>`).join(''):'<div class="card empty-n">소모품이 없어요. 제작 › 연금술·도구·마법 부여에서 만들 수 있어요.</div>'}
+ else{/* 1/1 요청: 소모품도 장비 칸처럼 그림 칸으로 보여 준다 */const ks=Object.keys(CON).filter(k=>S.con[k]>0);const USE=['elix','frostpot','luck'];
+  const grp=k=>/^pot/.test(k)?0:USE.includes(k)?1:/^whet|ward|fcore/.test(k)?2:/^rune/.test(k)?3:4;const GN=[['물약','#e0475a','사냥 중 체력이 줄면 저절로 마셔요'],['영약·향','#a35cf0','눌러서 쓰면 잠깐 동안 힘이 세져요'],['강화 재료','#2f8fe0','강화 화면에서 골라 넣어요'],['각인석','#e0a020','강화 화면의 각인 칸에서 써요'],['기타','#6b7a8f','']];
+  if(!ks.length)h+='<div class="card empty-n">소모품이 없어요. 제작 › 연금술·도구·마법 부여에서 만들 수 있어요.</div>';
+  else{if(!ks.includes(CSEL))CSEL=null;for(let gi=0;gi<5;gi++){const g=ks.filter(k=>grp(k)===gi);if(!g.length)continue;h+=`<div class="card"><div class="row"><h3 class="sp">${GN[gi][0]}</h3><span class="muted" style="font-size:12px">${GN[gi][2]}</span></div><div class="grid cgrid">${g.map(k=>`<button class="it cit${CSEL===k?' sel':''}" data-a="csel" data-k="${k}" style="--g:${GN[gi][1]}" aria-label="${esc(CON[k][0])}">${icoOf(k,46)}<em class="cn">×${fmt(S.con[k])}</em><span class="cnm">${esc(CON[k][0])}</span></button>`).join('')}</div></div>`}
+   if(CSEL){const k=CSEL,gi=grp(k);h+=`<div class="selsheet"><button class="selx" data-a="csel" data-k="${k}" aria-label="닫기">✕</button><div class="card ccard" style="--g:${GN[gi][1]}"><div class="row"><span class="cbig">${icoOf(k,64)}</span><div class="sp"><h3 style="margin:0;color:var(--g)">${esc(CON[k][0])}</h3><div class="muted">${GN[gi][0]} · ${fmt(S.con[k])}개 가지고 있어요</div></div></div><p style="margin:8px 0">${esc(CON[k][1])}</p>${USE.includes(k)?`<div class="btns"><button class="btn" data-a="usecon" data-k="${k}">지금 사용</button></div>`:`<p class="muted" style="margin:0">${GN[gi][2]||''}</p>`}</div></div>`}}}
  return h}
 function canCraft(r){for(const k in r.m)if((S.mat[k]||0)<r.m[k])return false;return true}
 function outName(o){return B[o]?B[o].n:CON[o][0]}
@@ -3231,6 +3235,7 @@ $('pB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b|
  switch(a){
  case'lock':{const f=findIt(id);if(f){f.it.lk=!f.it.lk;toast(f.it.lk?'잠갔어요. 판매·분해에서 빠져요':'잠금을 풀었어요')}break}
  case'bsel':BSM={pk:new Set(),cf:false};sel=null;break;
+ case'csel':{const k=b.dataset.k;CSEL=CSEL===k?null:k;break}
  case'bsx':BSM=null;break;
  case'bpick':{if(!BSM)break;const it=S.bag.find(x=>x.id===id);if(!it)break;if(it.lk){toast('잠긴 장비예요. 아이템 정보에서 잠금을 풀 수 있어요');break}BSM.pk.has(id)?BSM.pk.delete(id):BSM.pk.add(id);break}
  case'bsg':{if(!BSM)break;const g=+b.dataset.v;for(const it of S.bag)if(it.g===g&&!it.lk)BSM.pk.add(it.id);break}

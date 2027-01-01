@@ -678,3 +678,11 @@ body.plive #toasts{z-index:30;top:calc(min(56vh,560px) + 52px)}
 @media (min-aspect-ratio:1/1){#intro{background-position:center center!important}}
 @media (min-aspect-ratio:1/1){#intro .ibox{max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain}}
 @media (min-aspect-ratio:1/1) and (max-height:820px){#intro .logo{font-size:36px!important}#intro .crest{display:none}#intro #iTx{font-size:12.5px!important;margin:4px 0!important}#intro #ipv{width:96px!important;height:82px!important}#intro .big{height:54px!important;min-height:54px!important}#intro .im{height:42px!important}#intro .ibox{padding:12px 16px!important}}
+/* 1/1 요청: 가방 소모품 그림 칸 */
+.cgrid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important}
+.it.cit{aspect-ratio:auto;min-height:96px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;background:linear-gradient(#fffdf6,#f4ead2)}
+.it.cit .aic,.it.cit svg{margin-top:2px;filter:drop-shadow(0 2px 3px rgba(60,30,0,.25))}
+.it.cit .cn{position:absolute;right:5px;top:4px;font:800 11px/16px 'Gothic A1',sans-serif;font-style:normal;color:#fff;background:var(--g);border-radius:8px;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.it.cit .cnm{font:700 11px/1.2 'Gothic A1',sans-serif;color:#4a3418;text-align:center;word-break:keep-all}
+.it.cit.sel{outline:3px solid var(--g);outline-offset:1px}
+.ccard .cbig{width:76px;height:76px;display:grid;place-items:center;border-radius:16px;border:2px solid var(--g);background:radial-gradient(#fff,#f1e3c3);margin-right:10px;flex:none}
