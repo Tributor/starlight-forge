@@ -450,7 +450,7 @@ function wtype(){return S.eq.weapon?B[S.eq.weapon.b].wt:'sword'}
 function activeSets(){const c={};for(const [k] of SLOTS){const it=S.eq[k];if(it&&B[it.b].set)c[B[it.b].set]=(c[B[it.b].set]||0)+1}return Object.entries(c).map(([k,n])=>({k,n,s:SETS[k]}))}
 function calcStats(){const st={atk:6+S.lv*2.2,hp:90+S.lv*16,def:S.lv*.6,crit:5,cdmg:150,aspd:0,mspd:0,ls:0,atkP:0,hpP:0,defP:0,expP:0,gt:0,fire:0,ice:0};
  for(const [k] of SLOTS){const it=S.eq[k];if(!it)continue;const m=mainOf(it);for(const s in m)st[s]+=m[s];const sm=subMul(it);for(const o of it.subs)st[o.k]+=o.v*sm;for(const o of it.sp||[])st[o.k]+=o.v;for(const o of it.uo||[])st[o.k]+=o.v}
- for(const a of activeSets()){if(a.n>=2)for(const k in a.s.b2)st[k]+=a.s.b2[k];if(a.n>=4)for(const k in a.s.b4)st[k]+=a.s.b4[k]}
+ for(const a of activeSets()){if(a.n>=2)for(const k in a.s.b2)st[k]+=a.s.b2[k];if(a.n>=4)for(const k in a.s.b4)st[k]+=a.s.b4[k];if(a.n>=6&&a.s.b6)for(const k in a.s.b6)st[k]+=a.s.b6[k]}
  extraStats(st);souvStats(st);qolStats(st);usetStats(st);st.skm=1+.06*(S.sk[WSK[wtype()]].r-1);if(P&&P.buff>0)st.atkP+=25;if(P&&P.fbuf>0)st.ice+=20;
  st.atk*=1+st.atkP/100;st.hp=Math.round(st.hp*(1+st.hpP/100));st.def*=1+st.defP/100;st.crit=Math.min(75,st.crit);
  st.power=Math.round(st.atk*st.skm*(1+(st.fire+st.ice)/100)*(1+st.crit/100*(st.cdmg/100-1))*(1+st.aspd/100)*4+st.hp*.5+st.def*6);return st}
@@ -3037,7 +3037,7 @@ function repCost(it){if(!it||it.dur==null||it.dur>=100)return 0;/* 수리비: �
 function repAll(){let c=0;for(const k in S.eq)c+=repCost(S.eq[k]);return c}
 function statLines(it){const m=mainOf(it),L=[];if(m.atk)L.push(['공격력',statTxt(it,'atk')]);if(m.def)L.push(['방어력',statTxt(it,'def')]);if(m.hp)L.push(['최대 체력',statTxt(it,'hp')]);if(m.mspd)L.push(['이동 속도',`+${m.mspd.toFixed(1)}%`]);if(m.gt){L.push(['채집량',`+${m.gt}`]);L.push(['채집 속도',`+${Math.round(toolSpd(it)*100)}%`]);L.push(['제작 등급 상승',`+${(toolCraft(it)*100).toFixed(1)}%`])}const sm=subMul(it);
  return`<dl class="stl">${L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}${''}${(it.uo||[]).map(s=>`<dt class="sub uq">◆ 보스 전용 · ${SPN[s.k]||SUBN[s.k]}</dt><dd class="sub uq">+${s.v}%</dd>`).join('')}${(it.sp||[]).map(s=>`<dt class="sub sp">★ ${SPN[s.k]}</dt><dd class="sub sp">+${s.v}%</dd>`).join('')}${it.subs.map(s=>`<dt class="sub${s.k==='fire'?' fi':s.k==='ice'?' ic':''}${s.mk?' mk':''}">${s.dg?'🐉 용의 각인 · ':s.mk?'✦ 장인 각인 '+'★'.repeat(s.mk)+' · ':''}${SUBN[s.k]}</dt><dd class="sub${s.k==='fire'?' fi':s.k==='ice'?' ic':''}">+${(s.v*sm).toFixed(1)}%</dd>`).join('')}</dl>${sm>1?`<div class="muted">강화 보너스로 옵션 수치 +${Math.round((sm-1)*100)}%</div>`:''}${usetLines(it)}`}
-function setInfo(b){if(!b.set)return'';const s=SETS[b.set],n=(activeSets().find(a=>a.k===b.set)||{n:0}).n;const L=o=>Object.entries(o).map(([k,v])=>`${SUBN[k]||k} +${v}%`).join(', ');return`<div class="setbox"><b>${s.n} 세트</b> <span class="muted">${n}/4 착용</span><div class="${n>=2?'on':''}">2부위: ${L(s.b2)}</div><div class="${n>=4?'on':''}">4부위: ${L(s.b4)}</div></div>`}
+function setInfo(b){if(!b.set)return'';const s=SETS[b.set],n=(activeSets().find(a=>a.k===b.set)||{n:0}).n;const L=o=>Object.entries(o).map(([k,v])=>`${SUBN[k]||k} +${v}%`).join(', ');return`<div class="setbox"><b>${s.n} 세트</b> <span class="muted">${n}/${s.b6?6:4} 착용</span><div class="${n>=2?'on':''}">2부위: ${L(s.b2)}</div><div class="${n>=4?'on':''}">4부위: ${L(s.b4)}</div>${s.b6?`<div class="${n>=6?'on':''}">6부위: ${L(s.b6)}</div>`:''}</div>`}
 /* ---------- 12/30 요청: 겉모습 보관함 · 이름 새기기 ---------- */
 let SKSEL=null,ENGSEL=null;
 const SKSL=['head','body'];
@@ -3333,7 +3333,7 @@ $('pB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b|
  case'autosalv':S.autoSalv=+b.dataset.v;save();renderP();break;
  case'autog':S.autoG=S.autoG!==0?0:1;break;
  case'sel':sel=sel===id?null:id;break;
- case'equip':if(f&&!f.eq){const s=B[f.it.b].s;const old=S.eq[s];S.bag=S.bag.filter(x=>x!==f.it);S.eq[s]=f.it;if(old)S.bag.push(old);/* 1/1 요청 163: 두 손 무기(양손검·활·지팡이)를 들면 방패는 못 든다 */let _w2=null;if(typeof twoHand==='function'&&twoHand()&&S.eq.off){if(s==='off'){S.bag=S.bag.filter(x=>x!==f.it);S.eq.off=old||null;if(old)S.bag=S.bag.filter(x=>x!==old);S.bag.push(f.it);recompute();toast('두 손 무기를 든 동안에는 방패를 들 수 없어요','#ffb3b3');sel=null;break}const sh=S.eq.off;S.eq.off=null;S.bag.push(sh);_w2=`두 손 무기라 ${iname(sh)}을(를) 가방에 넣었어요`}recompute();toast(`${iname(f.it)} 장착`);if(_w2)setTimeout(()=>toast(_w2,'#9fd8ff'),600);/* 12/31 요청: 장착하고 나면 장비 설명 창을 닫는다(기존 장비 창이 뜨던 것) */sel=null}break;
+ case'equip':if(f&&!f.eq&&(typeof lgReqOk!=='function'||lgReqOk(f.it))){const s=B[f.it.b].s;const old=S.eq[s];S.bag=S.bag.filter(x=>x!==f.it);S.eq[s]=f.it;if(old)S.bag.push(old);/* 1/1 요청 163: 두 손 무기(양손검·활·지팡이)를 들면 방패는 못 든다 */let _w2=null;if(typeof twoHand==='function'&&twoHand()&&S.eq.off){if(s==='off'){S.bag=S.bag.filter(x=>x!==f.it);S.eq.off=old||null;if(old)S.bag=S.bag.filter(x=>x!==old);S.bag.push(f.it);recompute();toast('두 손 무기를 든 동안에는 방패를 들 수 없어요','#ffb3b3');sel=null;break}const sh=S.eq.off;S.eq.off=null;S.bag.push(sh);_w2=`두 손 무기라 ${iname(sh)}을(를) 가방에 넣었어요`}recompute();toast(`${iname(f.it)} 장착`);if(_w2)setTimeout(()=>toast(_w2,'#9fd8ff'),600);/* 12/31 요청: 장착하고 나면 장비 설명 창을 닫는다(기존 장비 창이 뜨던 것) */sel=null}break;
  case'uneq':if(f&&f.eq){if(S.bag.length>=BAGMAX){toast('가방이 가득 찼어요');break}S.eq[f.eq]=null;S.bag.push(f.it);recompute()}break;
  case'salv':if(f&&!f.eq){const d=salv(f.it);S.mat.dust=(S.mat.dust||0)+d;S.bag=S.bag.filter(x=>x!==f.it);sel=null;toast(`별가루 +${d}`)}break;
  case'sell':if(f&&!f.eq){const g=sellP(f.it);S.gold+=g;S.bag=S.bag.filter(x=>x!==f.it);sel=null;toast(`${fmt(g)}골드 받았어요`)}break;
@@ -4050,6 +4050,37 @@ function slotPhantom(d){return d&&(d.name||'모험가')==='모험가'&&(d.lv|0)<
  const k=Math.min(1,dt*(d>6?7:10));PET.vx+=(wx-PET.vx)*k;PET.vy+=(wy-PET.vy)*k;PET.x+=PET.vx*dt;PET.y+=PET.vy*dt;
  const spd=Math.hypot(PET.vx,PET.vy);PET.mv=spd>14?1:0;PET.run=spd>200?1:0;if(spd>14)PET.fa=Math.atan2(PET.vy,PET.vx);else if(PET.still<=2.2)PET.fa=Math.atan2(P.y-PET.y,P.x-PET.x);
  if((PET.pk=(PET.pk||0)-dt)<=0){PET.pk=.4;for(let i=loot.length-1;i>=0;i--){const l=loot[i];if(Math.hypot(l.x-P.x,l.y-P.y)<170){loot.splice(i,1);pickLoot(l);break}}}}}
+/* 1/1 요청(고급 장비): 레벨 200·300·500·700·900 이상만 입을 수 있는 고급 장비 세트.
+   무기 5종(한손검·양손검·창·활·지팡이) + 투구·갑옷·장갑·신발·방패·팔찌 = 세트마다 11가지.
+   그 레벨대 층 보스만 떨구는 전용 재료로 만들고, 같은 레벨대 층 장비보다 35% 강하다. 2·4·6부위 세트 효과 */
+const LGS=[
+ {k:'a',lv:200,n:'창공 기사',mk:'lgq_a',mn:'창공 결정',mc:'#8fd8ff',ma:'star',mh:190,hue:195,look:'plate',head:'helm',m:1},
+ {k:'b',lv:300,n:'심해 군주',mk:'lgq_b',mn:'심해 진주핵',mc:'#3fd9c0',ma:'scale',mh:160,hue:165,look:'scale',head:'crown',m:1.35},
+ {k:'c',lv:500,n:'흑요 제왕',mk:'lgq_c',mn:'흑요 왕핵',mc:'#ff5a5a',ma:'star',mh:350,hue:350,look:'plate',head:'helm',m:1.8},
+ {k:'d',lv:700,n:'용왕',mk:'lgq_d',mn:'용왕의 심장석',mc:'#ffb43c',ma:'scale',mh:30,hue:35,look:'scale',head:'crown',m:2.4},
+ {k:'e',lv:900,n:'별의 명장',mk:'lgq_e',mn:'별핵 결정',mc:'#c79bff',ma:'star',mh:270,hue:275,look:'frost',head:'crown',m:3.1}];
+const LGSL=[['sw','xs','weapon','검','sw5',5],['gs','xd','weapon','대검','gs5',8],['lc','xl','weapon','창','lc5',5],['bw','xw','weapon','장궁','bw5',5],['st','xt','weapon','지팡이','st5',5],
+ ['hd','xh','head','','',4],['ar','xa','body','','',6],['gl','xg','hands','건틀릿','gl4',4],['bt','xb','feet','장화','bt4',4],['sh','xsh','off','방패','sh5',5],['br','xbr','wrist','팔찌','br5',4]];
+function lgFloor(lv){for(let f=11;f<=101;f++)if(lvOfFloor(f)>=lv-6)return f;return 101}
+function lgReq(it){const b=it&&B[it.b];return b&&b.req||0}
+function lgReqOk(it){const r=lgReq(it);if(r&&S.lv<r){toast(`Lv ${r}부터 입을 수 있어요 (지금 Lv ${S.lv})`,'#ffb3b3');return false}return true}
+for(const G of LGS){const fl=lgFloor(G.lv),T=tierOfFloor(fl),bi=Math.min(BANDSPEC.length-1,Math.max(0,Math.floor((fl-11)/10))),sp=BANDSPEC[bi],m=sp&&sp.mat;G.fl=fl;G.T=T;
+ MAT[G.mk]=[G.mn,G.mc];ICA[G.mk]={a:G.ma,h:G.mh,s:1.35,b:1.15};if(typeof MATV!=='undefined')MATV[G.mk]=Math.round(900*G.m);
+ const HN={helm:'투구',cap:'모자',hood:'두건',crown:'왕관'},AN={plate:'판금 갑옷',leather:'가죽 갑옷',robe:'로브',scale:'비늘 갑주',silk:'비단 로브',frost:'결정 갑주'};
+ for(const[s,bk,slot,nm,art,q]of LGSL){const src=B[bk+T];if(!src)continue;const k=`lg${G.k}_${s}`,mul=1.35;
+  const o=Object.assign({},src,{n:`${G.n}의 ${s==='hd'?HN[G.head]:s==='ar'?AN[G.look]:nm}`,t:T,hue:G.hue,sat:1.15,bri:1.08,set:'lg'+G.k,req:G.lv,lg:G.k});
+  for(const st of['atk','hp','def'])if(src[st])o[st]=Math.round(src[st]*mul);
+  if(s==='hd'){o.look=G.head;o.art=HEADB[G.head]}else if(s==='ar'){o.look=G.look;o.art=LOOKB[G.look]}else o.art=art;
+  if(s==='bt')o.mspd=(src.mspd||0)+2;B[k]=o;
+  const mm={[G.mk]:q};if(m){mm[m.alloy.k]=6+Math.ceil(q*1.2);mm[m.core.k]=q>=6?3:2}mm.star=2+Math.ceil(q/2);if(G.lv>=500)mm.mithril=2+Math.ceil(q/3);
+  RC.push({o:k,c:slot==='weapon'?'w':slot==='wrist'?'e':'a',r:Math.min(20,14+Math.ceil(T/2)),fl,m:mm,lg:G.k})}
+ const x=G.m;SETS['lg'+G.k]={n:G.n,b2:{atkP:Math.round(8*x),hpP:Math.round(8*x)},b4:{crit:Math.round(6*x),cdmg:Math.round(20*x)},b6:{atkP:Math.round(12*x),defP:Math.round(12*x),expP:10}}}
+/* 보스가 전용 재료를 떨군다: 그 레벨대 층부터 */
+{const _fbk=floorBossKill;floorBossKill=function(m,z){_fbk(m,z);try{const f=z&&z.fl;if(!f)return;const L=LGS.filter(G=>f>=G.fl);if(!L.length)return;const G=L[L.length-1];
+  if(Math.random()<(z.dun?.8:.5)){const n=1+(z.dun&&Math.random()<.4?1:0);addMat(G.mk,n,m.x,m.y);setTimeout(()=>toast(`${G.mn} ${n}개 · Lv ${G.lv} 고급 장비 재료`,G.mc),500)}
+  if(L.length>1&&Math.random()<.3){const G2=L[Math.floor(Math.random()*(L.length-1))];addMat(G2.mk,1,m.x,m.y)}}catch(e){}}}
+/* 장비 설명: 착용 레벨 */
+{const _sl=statLines;statLines=function(it){const h=_sl(it),r=lgReq(it);if(!r)return h;const ok=S.lv>=r;return`<div class="lgreq ${ok?'ok':'no'}">Lv ${r} 이상 착용${ok?'':` · 지금 Lv ${S.lv}`}</div>`+h}}
 /* 1/1 요청 158·160: 창·방패·팔찌·양손검 등급별 아이콘 그림(gear_ico). 높은 층 것은 5단계 그림에 그 세트 색을 입힌다 */
 {const GI={lc1:[5,4,118,120],lc2:[133,4,118,120],lc3:[261,4,118,120],lc4:[388,4,119,120],lc5:[517,4,117,120],sh1:[4,132,120,120],sh2:[143,132,98,120],sh3:[271,132,97,120],sh4:[400,132,96,120],sh5:[527,132,97,120],br1:[4,260,120,119],br2:[132,261,120,117],br3:[260,261,120,117],br4:[388,261,120,117],br5:[516,263,120,114],gs1:[6,388,115,120],gs2:[134,388,116,120],gs3:[262,388,115,120],gs4:[390,388,115,120],gs5:[518,388,115,120]},IX=41,SRC='./legacy/art/gear_ico.png';
  for(const k in GI){const r=GI[k];ART.map['i_'+k]=[r[0],r[1],r[2],r[3],IX]}
