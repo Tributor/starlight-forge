@@ -776,3 +776,16 @@ body.pbusy #combo{opacity:0!important}
 .sbk{display:block;font-size:11.5px;font-weight:400;color:#7a6a50;margin-top:1px}.sbk i{font-style:normal;font-weight:700}.sbk i.up{color:#2da44e}.sbk i.op{color:#8a3ad0}
 .stl dd b{font-size:15px}
 .it .up.dn{color:#d0453a}
+/* 1/1 요청: 스킬 단추 크기를 고르게 — 주 공격만 조금 크게, 스킬 다섯 칸은 같은 크기로 둥글게 */
+#acts{width:300px!important;height:300px!important}
+#bSk{width:84px!important;height:84px!important;right:0!important;bottom:0!important}
+#acts .sl{width:62px!important;height:62px!important;font-size:12px!important}
+#s1{right:169px!important;bottom:9px!important}
+#s2{right:157px!important;bottom:70px!important}
+#s3{right:122px!important;bottom:122px!important}
+#s4{right:70px!important;bottom:157px!important}
+#s5{right:9px!important;bottom:169px!important}
+#bDs{right:236px!important;bottom:76px!important;width:58px!important;height:58px!important}
+#bPt{right:76px!important;bottom:236px!important;width:58px!important;height:58px!important}
+.durl{font-size:12.5px;color:#5a4a30;margin:4px 0}.durl b{color:#2f7a4a}.durl.lo b{color:#d0453a}.durl.lo{color:#b03a2a;font-weight:700}
+.durg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.durg span{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:10px;background:#f3ecd8;font:700 12px 'Gothic A1',sans-serif;color:#2f7a4a}.durg span.lo{background:#ffe2dc;color:#c03a2a}
