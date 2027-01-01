@@ -1593,7 +1593,7 @@ setTimeout(()=>{const el=document.getElementById('qtrk');if(el)el.addEventListen
    - 화면 근처 구역(청크)만 그때그때 만들어 그린다: 큰 맵에서도 폰이 느려지지 않게.
    - 던전은 방과 통로를 칸 단위 지도(WMAP)로 만들고, 벽은 미끄러지듯 따라 걷게 처리한다.
    - 전투·몬스터 상태는 mobs/P/loot 한곳에서만 바뀌므로, 나중에 협동(서버 동기화)을 붙일 때 이 경계를 그대로 쓴다. */
-const FIELD_WS=5700,DUN_WS=31200,WCHK=800,CELL=100;
+const FIELD_WS=8100,/* 1/1 요청 142: 필드를 약 2배 넓이로 */DUN_WS=31200,WCHK=800,CELL=100;
 let CSEL=null;let WMAP=null,WPORT=[],DCH=new Map(),WZ=-1,PDT=.016;
 function zFloor(z){return FLOORS[(z.fl||1)-1]}
 function setWorld(i){const z=ZONES[i];WZ=i;WS=z.dun?DUN_WS:FIELD_WS;DCH=new Map();WPORT=[];WMAP=null;
@@ -1709,7 +1709,7 @@ genMap=function(i){const z=ZONES[i],r=seeded(4321+i*977);decor=[];patches=[];pat
   for(const c of WMAP.chests)decor.push({t:'chest',c,x:c.x,y:c.y,s:1,v:0});
   const st=WMAP.rooms[0];WPORT.push({k:'town',x:st.cx-380,y:st.cy-380,n:'마을로 나가기'});
   WPORT.push({k:'next',x:WMAP.boss.cx,y:WMAP.boss.cy+WMAP.boss.h*.32,n:'다음 층으로',off:1})}
- else{for(let k=0;k<340;k++)patches.push({x:r()*WS,y:r()*WS,rx:70+r()*170,ry:40+r()*110,v:r()});
+ else{for(let k=0;k<Math.round(340*WS*WS/(5700*5700));k++)patches.push({x:r()*WS,y:r()*WS,rx:70+r()*170,ry:40+r()*110,v:r()});
   for(let a=0;a<6;a++){const ang=a*Math.PI/3+r()*.5-.25;const pts=[];let x=CX,y=CY,h=ang;for(let s=0;s<44;s++){pts.push([x,y]);h+=(r()-.5)*.45;x+=Math.cos(h)*70;y+=Math.sin(h)*70;if(x<80||y<80||x>WS-80||y>WS-80)break}paths.push(pts)}
   decor.push({t:'fount',x:CX,y:CY,s:1,v:0});decor.push({t:'house',x:CX-210,y:CY-120,s:1,v:.1,roof:'#ff8f8f'},{t:'house',x:CX+215,y:CY-130,s:1,v:.6,roof:'#7fb2ff'},{t:'shop',x:CX+180,y:CY+150,s:1,v:.3,roof:'#ffb347'},{t:'house',x:CX-195,y:CY+160,s:.9,v:.8,roof:'#b48cff'});
   const F=zFloor(z);if(F&&ZONES[F.dun])WPORT.push({k:'dun',x:CX+330,y:CY-330,n:`${ZONES[F.dun].n} 입구`,to:F.dun});
@@ -2198,9 +2198,10 @@ function tLook(r,o,th){const hs=Math.floor(r()*5),hc=1+Math.floor(r()*(HCOL.leng
 function tgDisc(x,y,r){if(!TG)return;const n=Math.ceil(WS/TGC);const a=Math.max(0,Math.floor((x-r)/TGC)),b=Math.min(n-1,Math.floor((x+r)/TGC)),c=Math.max(0,Math.floor((y-r)/TGC)),d=Math.min(n-1,Math.floor((y+r)/TGC));
  for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const cx2=i*TGC+TGC/2,cy2=j*TGC+TGC/2;if((cx2-x)**2+(cy2-y)**2<=r*r)TG[j*n+i]=1}}
 {const _wk=walkable;walkable=function(x,y){if(!_wk(x,y))return false;if(!WMAP&&TG&&TOWN){const n=Math.ceil(WS/TGC),i=Math.floor(x/TGC),j=Math.floor(y/TGC);if(i>=0&&j>=0&&i<n&&j<n&&TG[j*n+i])return false}return true}}
+var TYN={smith:['대장간 마당','무기 손질터','쇠 식히는 곳'],forge:['용광로 마당','쇠 녹이는 곳','모루 골목'],cloth:['베틀 마당','옷감 말리는 곳','재봉 골목'],trade:['짐 부리는 곳','물건 쌓는 곳','닻 광장'],mine:['광차 정류장','광석 쌓는 곳','수레 골목'],jewel:['보석 진열장','세공 골목','조각상 뜰'],armor:['갑옷 전시장','무기 걸이 골목','수선 마당'],ench:['룬 돌 정원','마법 연구 뜰','약초 마당'],bless:['기도의 뜰','종탑 마당','성상 정원'],alch:['약초 밭','가마솥 마당','약 달이는 곳'],hunt:['가죽 말리는 곳','사냥꾼 야영지','짐승 손질터']};
 /* ---------- 마을 만들기 ---------- */
 {const _gm=genMap;genMap=function(i){_gm(i);const z=ZONES[i];TOWN=null;TG=null;if(WMAP||!z.fl)return;const f=z.fl,F=FLOORS[f-1],pk=F&&F.pk||'smith',th=TTH[pk]||TTH.smith,r=seeded(9001+f*7717);
- const R=1150+((f*7919)%10)*60,PR=270,RR=Math.round(R*.56),RW=130;
+ const R=1640+((f*7919)%10)*85,PR=340,RR=Math.round(R*.56),RW=150;/* 1/1 요청 142: 마을을 약 2배 넓이로 */
  TOWN={f,R,PR,RR,RW,pk,th,name:F?F.town:z.n,houses:[],wx:F&&F.band&&ZTHB[F.band]&&ZTHB[F.band].f!=='sky'?'wall_'+ZTHB[F.band].f:null};TG=new Uint8Array(Math.ceil(WS/TGC)**2);
  const gate=WPORT.find(p=>p.k==='dun');const og=gate?{x:gate.x,y:gate.y}:null;
  /* 마을 안쪽의 예전 장식은 치운다(문·횃불은 따로 옮긴다) */
@@ -2210,7 +2211,7 @@ function tgDisc(x,y,r){if(!TG)return;const n=Math.ceil(WS/TGC);const a=Math.max(
  /* 성문 밖으로 뻗는 흙길 */
  paths=[];for(const [gx,gy,a0] of [[CX+R,CY,0],[CX,CY+R,1.571],[CX-R,CY,3.142],[CX,CY-R,4.712]]){const pts=[[gx,gy]];let x=gx,y=gy,h=a0;for(let s=0;s<30;s++){h+=(r()-.5)*.4;h=a0+clamp(h-a0,-.7,.7);x+=Math.cos(h)*80;y+=Math.sin(h)*80;if(x<80||y<80||x>WS-80||y>WS-80)break;pts.push([x,y])}paths.push(pts)}
  /* 필드 보스 둥지: 성벽에서 멀리, 대각선 쪽 */
- if(typeof FLAIR!=='undefined'&&FLAIR){const la=(1+2*Math.floor(r()*4))*Math.PI/4,dd=Math.min(R+1050,3300);const nx=clamp(CX+Math.cos(la)*dd,450,WS-450),ny=clamp(CY+Math.sin(la)*dd,450,WS-450);for(const d of decor)if(d.lair){d.x=nx;d.y=ny+40}FLAIR.x=nx;FLAIR.y=ny}
+ if(typeof FLAIR!=='undefined'&&FLAIR){const la=(1+2*Math.floor(r()*4))*Math.PI/4,dd=Math.min(R+1300,WS/2-520);const nx=clamp(CX+Math.cos(la)*dd,450,WS-450),ny=clamp(CY+Math.sin(la)*dd,450,WS-450);for(const d of decor)if(d.lair){d.x=nx;d.y=ny+40}FLAIR.x=nx;FLAIR.y=ny}
  const add=o=>{o.v=o.v==null?r():o.v;decor.push(o);return o};
  /* 성벽: 둘레를 짧은 토막으로, 네 성문은 비운다 */
  const gw=96/R,segL=78,N=Math.ceil(2*Math.PI*R/segL),GA=[0,Math.PI/2,Math.PI,Math.PI*1.5];const inGate=a=>GA.some(g=>{let d=Math.abs(((a-g)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);return d<gw});
@@ -2230,15 +2231,21 @@ function tgDisc(x,y,r){if(!TG)return;const n=Math.ceil(WS/TGC);const a=Math.max(
  /* 상점가(동쪽 큰길): 노점이 양쪽으로 */
  const stalls=[];for(let d=PR+110;d<RR+60;d+=150)for(const sd of[-1,1]){const x=CX+d,y=CY+sd*(RW/2+58);if((d/150|0)%3===2&&sd>0)continue;stalls.push(add({t:'tstall',x,y,sd,g:th.goods}));tgDisc(x,y,40)}
  TOWN.stalls=stalls;
+ /* 1/1 요청 142: 마을마다 특색 있는 일터 마당 3곳(대각선 골목), 그 마을 소품을 모아 둔다 */
+ TOWN.yards=[];{const YN=TYN[pk]||['일터 마당'];const yd=(PR+RR)/2+40;for(let q=0;q<3;q++){const an=[Math.PI*1.25,Math.PI*.75,Math.PI*.25][q]+(r()-.5)*.18,x=CX+Math.cos(an)*yd,y=CY+Math.sin(an)*yd,Y={x,y,r:150,n:YN[q%YN.length]};TOWN.yards.push(Y);add({t:'tyard',x,y:y-150,yx:x,yy:y,r:150,v:r()});
+  const P0=th.props;add({t:'tprop',x,y,k:P0[0],big:1.35});tgDisc(x,y,30);for(let k=0;k<6;k++){const a=k/6*6.283+r()*.4,rr2=92+r()*24,px2=x+Math.cos(a)*rr2,py2=y+Math.sin(a)*rr2*.8;add({t:'tprop',x:px2,y:py2,k:P0[(k+1)%P0.length]});tgDisc(px2,py2,20)}
+  add({t:'tlamp',x:x-150,y:y+20});tgDisc(x-150,y+20,10);add({t:'tlamp',x:x+150,y:y+20});tgDisc(x+150,y+20,10);add({t:'tguide',x:x,y:y+135,txt:Y.n,to:null,yard:1});tgDisc(x,y+135,10)}}
+ /* 길 안내 표지판: 둘레길과 큰길이 만나는 네 곳 */
+ {const DG=TOWN.dg;for(const g of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const ox=Math.cos(g),oy=Math.sin(g),x=CX+ox*RR-oy*(RW/2+40),y=CY+oy*RR+ox*(RW/2+40);add({t:'tguide',x,y,sx:x,sy:y,ways:[['광장',CX,CY],DG?['던전 입구',DG.x,DG.y]:null,g!==0?['상점가',CX+PR+200,CY]:null].filter(Boolean)});tgDisc(x,y,10)}}
  /* 집: 큰길·둘레길·광장을 피해 골목마다 */
  const onRoad=(x,y,pad)=>{const dx=x-CX,dy=y-CY,dd=Math.hypot(dx,dy);if(dd<PR+pad)return true;if(Math.abs(dd-RR)<45+pad)return true;if(Math.abs(dy)<RW/2+pad&&dd>PR-20)return true;if(Math.abs(dx)<RW/2+pad&&dd>PR-20)return true;return false};
- const okH=(x,y,s)=>{if(onRoad(x-30*s,y-30*s,70*s))return false;if(Math.hypot(x-CX,y-CY)<PR+190)return false;const dd=Math.hypot(x-CX,y-CY);if(dd>R-150)return false;if(Math.hypot(x-lx,y-ly)<260)return false;for(const h of TOWN.houses)if(Math.hypot(h.x-x,h.y-y)<(h.s+s)*85)return false;return true};
+ const okH=(x,y,s)=>{if(TOWN.yards&&TOWN.yards.some(Y=>Math.hypot(x-38*s-Y.x,(y-38*s-Y.y)*1.15)<Y.r+150*s))return false;if(onRoad(x-30*s,y-30*s,70*s))return false;if(Math.hypot(x-CX,y-CY)<PR+190)return false;const dd=Math.hypot(x-CX,y-CY);if(dd>R-150)return false;if(Math.hypot(x-lx,y-ly)<260)return false;for(const h of TOWN.houses)if(Math.hypot(h.x-x,h.y-y)<(h.s+s)*85)return false;return true};
  const step=158;for(let gx=CX-R;gx<=CX+R;gx+=step)for(let gy=CY-R;gy<=CY+R;gy+=step){const x=gx+(r()-.5)*50,y=gy+(r()-.5)*50,s=.82+r()*.3;if(r()<.14)continue;if(!okH(x,y,s))continue;
   const nearMk=Math.abs(y-CY)<RW/2+220&&x>CX+PR&&x<CX+RR+120;const ki=nearMk&&r()<.6?2:r()<.5?0:1;add({t:'tbs',k:`tb${f}_${ki}`,fb:ki===2?'shop':'house',roof:th.roof,x,y,h:TBH[ki]*s,fl:r()<.5});TOWN.houses.push({x,y,s});tgDisc(x-38*s,y-38*s,62*s)}
  /* 집 앞마당: 집마다 앞쪽 양옆에 꽃·풀숲·소품 */
  for(const h of TOWN.houses.slice(1)){const s2=h.s;for(const [ax,ay,c] of [[44,74,0],[78,40,1]]){const x=h.x+ax*s2,y=h.y+ay*s2;if(onRoad(x,y,6))continue;const q=r();if(c===0||q<.4)add({t:'tbs',k:`tb${f}_6`,fb:'flower',x,y,h:TBH[6]*.9,fl:r()<.5});else if(q<.75)add({t:'tbs',k:`tb${f}_5`,fb:'bush',x,y,h:TBH[5]*.85,fl:r()<.5});else add({t:'tprop',x,y,k:th.props[Math.floor(r()*th.props.length)]})}}
  /* 마당 꾸미기: 나무·풀숲·꽃·소품, 테마 소품 */
- let tries=0,nT=0;while(nT<Math.round(R/10)&&tries<6000){tries++;const a=r()*6.283,dd=PR+60+r()*(R-PR-160),x=CX+Math.cos(a)*dd,y=CY+Math.sin(a)*dd;if(onRoad(x,y,30))continue;if(TOWN.houses.some(h=>Math.hypot(h.x-38*h.s-x,h.y-38*h.s-y)<70*h.s+20))continue;const c=r();
+ let tries=0,nT=0;while(nT<Math.round(R/10)&&tries<6000){tries++;const a=r()*6.283,dd=PR+60+r()*(R-PR-160),x=CX+Math.cos(a)*dd,y=CY+Math.sin(a)*dd;if(onRoad(x,y,30))continue;if(TOWN.yards.some(Y=>Math.hypot(x-Y.x,y-Y.y)<Y.r+30))continue;if(TOWN.houses.some(h=>Math.hypot(h.x-38*h.s-x,h.y-38*h.s-y)<70*h.s+20))continue;const c=r();
   if(c<.28){add({t:'tbs',k:`tb${f}_4`,fb:'tree',x,y,h:TBH[4]*(.75+r()*.3),sway:1,fl:r()<.5});tgDisc(x,y,18)}else if(c<.5)add({t:'tbs',k:`tb${f}_5`,fb:'bush',x,y,h:TBH[5],fl:r()<.5});else if(c<.68)add({t:'tbs',k:`tb${f}_6`,fb:'flower',x,y,h:TBH[6],fl:r()<.5});
   else if(c<.82){add({t:'tbs',k:`tb${f}_7`,fb:'rock',x,y,h:TBH[7],fl:r()<.5});tgDisc(x,y,16)}else{add({t:'tprop',x,y,k:th.props[Math.floor(r()*th.props.length)]});tgDisc(x,y,22)}nT++}
  for(let q=0;q<6;q++){const a=q*1.047+.4,x=CX+Math.cos(a)*(PR+40),y=CY+Math.sin(a)*(PR+40);if(onRoad(x,y,-10)&&Math.abs(Math.hypot(x-CX,y-CY)-PR)>30)continue;add({t:'tprop',x,y,k:th.props[q%th.props.length]});tgDisc(x,y,22)}
@@ -3783,6 +3790,20 @@ function blkCh(){const it=S.eq.off;if(!it||twoHand())return 0;const b=B[it.b];re
 {const SHI={};const shIco=(b,g,sz)=>{if(!window.__shieldIco)return null;const k2=(b.t||1)+'_'+(b.hue||0)+'_'+(g|0);if(!(k2 in SHI))SHI[k2]=window.__shieldIco(b.t||1,(b.t||1)>5?(b.hue||0):null,g|0);return SHI[k2]?`<img src="${SHI[k2]}" width="${Math.round(sz*.8)}" height="${sz}" style="object-fit:contain" alt="">`:null};
  const _io2=icoOf;icoOf=function(bid,sz){const b=B[bid];if(b&&b.s==='off'){const h=shIco(b,2,sz||26);if(h)return h}return _io2.apply(this,arguments)};
  const _ii2=icoIt;icoIt=function(it,sz){const b=it&&B[it.b];if(b&&b.s==='off'){const h=shIco(b,it.g,sz||26);if(h)return h}return _ii2.apply(this,arguments)}}
+/* 1/1 요청 142: 마을 소품(모루·화덕·가마솥·통·상자 등 16종)을 손그림 소품 그림으로 */
+{const PRM={"anvil": [9, 4, 150, 160], "furnace": [184, 4, 136, 160], "cauldron": [364, 4, 111, 160], "barrel": [528, 4, 120, 160], "crates": [4, 176, 160, 156], "cart": [172, 195, 160, 137], "rack": [350, 172, 140, 160], "loom": [516, 172, 144, 160], "anchor": [22, 340, 123, 160], "gemstand": [173, 340, 157, 160], "statue": [381, 340, 77, 160], "runestone": [519, 340, 138, 160], "bell": [16, 508, 136, 160], "herbs": [172, 508, 160, 160], "mannequin": [382, 508, 75, 160], "hide": [524, 508, 128, 160]},PRH={anvil:36,furnace:66,cauldron:46,barrel:42,crates:46,cart:44,rack:56,loom:58,anchor:52,gemstand:46,statue:74,runestone:58,bell:58,herbs:50,mannequin:60,hide:54};let PIM=null;{const im=new Image();im.onload=()=>{PIM=im;TPAT=null;window.__townArtV=(window.__townArtV||0)+1};im.src='./legacy/town/props.png'}
+const _tpO=tProp;tProp=function(k,x,y,v){const R=PRM[k];if(!PIM||!R)return _tpO(k,x,y,v);const H=PRH[k]*(.92+((v||0)%1)*.16),W=H*R[2]/R[3];shadow(x,y+2,W*.38,Math.max(5,W*.12));const fl=((v||0)*7%1)<.5&&k!=='statue'&&k!=='gemstand';cx.save();if(fl){cx.translate(x,0);cx.scale(-1,1);cx.translate(-x,0)}cx.drawImage(PIM,R[0],R[1],R[2],R[3],x-W/2,y-H+4,W,H);cx.restore();
+ if(k==='furnace'){const f=.7+.3*Math.sin(now*9+v*9);cx.globalCompositeOperation='lighter';cx.globalAlpha=.35*f;circ(x+(fl?-1:1)*W*.08,y-H*.38,W*.2,'#ff8a2a');cx.globalAlpha=1;cx.globalCompositeOperation='source-over';for(let q=0;q<3;q++){const t=(now*.6+q/3+v)%1;cx.globalAlpha=.3*(1-t);circ(x+Math.sin(t*6)*5,y-H-t*44,5+t*11,'#8a8a90');cx.globalAlpha=1}}
+ else if(k==='cauldron'){for(let q=0;q<3;q++){const t=(now*.8+q/3+v)%1;cx.globalAlpha=.45*(1-t);circ(x-6+q*6,y-H*.8-t*28,3+t*5,'#a0ffb8');cx.globalAlpha=1}}
+ else if(k==='runestone'){cx.globalCompositeOperation='lighter';cx.globalAlpha=.18+.14*Math.sin(now*2.4+v*5);circ(x,y-H*.5,W*.42,'#5ad0ff');cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}}}
+/* 1/1 요청 142: 일터 마당 바닥·길 안내 표지판·큰 지도 이름 */
+
+TDRAW.tyard=function(d){const x=PX(d.yx,d.yy),y=PY(d.yx,d.yy),st=TOWN&&TOWN.th&&TOWN.th.wall;const c=st==='wood'?['rgba(150,110,70,.55)','rgba(120,85,50,.5)']:st==='brick'?['rgba(170,120,100,.5)','rgba(130,85,70,.5)']:st==='marble'?['rgba(225,220,210,.6)','rgba(180,175,165,.55)']:['rgba(185,175,155,.55)','rgba(140,132,115,.5)'];const rx=d.r*1.25,ry=d.r*.66;cx.save();cx.fillStyle=c[0];cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,7);cx.fill();cx.strokeStyle=c[1];cx.lineWidth=5;cx.setLineDash([14,9]);cx.beginPath();cx.ellipse(x,y,rx-6,ry-4,0,0,7);cx.stroke();cx.setLineDash([]);const rr3=seeded(Math.floor(d.v*1e6));cx.fillStyle=c[1];for(let q=0;q<26;q++){const a=rr3()*6.283,t=Math.sqrt(rr3())*.9;cx.beginPath();cx.ellipse(x+Math.cos(a)*rx*t,y+Math.sin(a)*ry*t,5+rr3()*7,3+rr3()*4,0,0,7);cx.fill()}cx.restore()};
+TDRAW.tguide=function(d){const x=d.px,y=d.py;shadow(x,y+1,12,4);rr(x-3,y-66,6,66,2,'#6a4428');const ways=d.yard?[[d.txt,0,0]]:(d.ways||[]).map(w=>[w[0],PX(w[1],w[2])-x,PY(w[1],w[2])-y]);cx.save();cx.font='15px "Do Hyeon", sans-serif';cx.textBaseline='middle';ways.forEach((w,i)=>{const yy=y-60+i*22,ax=Math.abs(w[1]),ay=Math.abs(w[2]),dir=ax<30&&ay<30?0:ax>=ay*.8?(w[1]<0?-1:1):0,up=dir===0&&ay>=30?(w[2]<0?'▲ ':'▼ '):'',t=up+(dir<0?'◀ ':'')+w[0]+(dir>0?' ▶':''),tw=cx.measureText(t).width+16,bx=dir<0?x-tw+10:dir>0?x-10:x-tw/2;OL='#3a2a1c';rr(bx,yy-9,tw,18,3,d.yard?'#c9a063':'#b58a52');OL=null;cx.fillStyle='#2a1a0c';cx.fillText(t,bx+8,yy+1)});cx.restore()};
+{const _tpB=tProp;tProp=function(k,x,y,v,big){if(big){cx.save();cx.translate(x,y);cx.scale(big,big);cx.translate(-x,-y);_tpB(k,x,y,v);cx.restore();return}_tpB(k,x,y,v)};const _tpr=TDRAW.tprop;TDRAW.tprop=function(d){tProp(d.k,d.px,d.py,d.v,d.big)}}
+{const _dwm=drawWorldMap;drawWorldMap=function(g,Wd,Hd,full){const o=_dwm(g,Wd,Hd,full);if(!TOWN||WMAP||!o||!full)return o;const T=TOWN;g.save();const lab=(wx,wy,t,c)=>{const [a,b]=mapPt(wx,wy,o.s,o.ox,o.oy);g.font=`${Math.round(13*(window.devicePixelRatio||1))}px "Do Hyeon", sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(20,14,8,.85)';g.strokeText(t,a,b);g.fillStyle=c||'#fff3c8';g.fillText(t,a,b)};
+ g.save();mapXf(g,o.s,o.ox,o.oy);g.fillStyle='rgba(235,215,160,.55)';for(const Y of T.yards||[]){g.beginPath();g.ellipse(Y.x,Y.y,Y.r,Y.r*.8,0,0,7);g.fill()}g.restore();
+ lab(CX,CY,'광장');if(o.s*T.R>150)lab(CX+T.PR+260,CY-T.RW,'상점가','#ffd9a0');if(o.s*T.R>150)for(const Y of T.yards||[])lab(Y.x,Y.y,Y.n,'#d8f0c0');if(T.dg)lab(T.dg.x,T.dg.y-170,'던전 입구','#e0c8ff');g.restore();return o}}
 LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dxt"],[data-a="bplearn"]');if(!b)return;e.stopPropagation();if(b.dataset.a==='dxt'){window.DXT=b.dataset.k;const r=document.getElementById('dexR');if(r)r.innerHTML=dexRes()}else{bpLearn(+b.dataset.k);renderP()}},true);
 /* ================= 1/1 요청: 상점 '특산품' 코너 — 상점에서만 살 수 있는 물건으로 골드를 쓸 곳을 늘린다 =================
