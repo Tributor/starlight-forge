@@ -799,8 +799,12 @@ export class LegacyWorld extends Phaser.Scene {
     // 1/1: 방패도 가방 그림에 같이
     { const si = S.eq && S.eq.off, sb = si && B && B[si.b], w1 = S.eq && S.eq.weapon, wb1 = w1 && B && B[w1.b];
       if (sb && !(wb1 && (wb1.wt === 'bow' || wb1.wt === 'staff' || wb1.g2)) && an) { const O = { s: [0.4, 1.78], se: [0.3, 1.78], e: [0.08, 1.72], ne: [-0.3, 1.72], n: [-0.4, 1.76] }[sd] || [0.4, 1.78], view = sd === 'e' ? 'side' : (sd === 'n' || sd === 'ne') ? 'back' : 'front', t = Math.min(5, sb.t || 1), hue = (sb.t || 1) > 5 ? Math.round(sb.hue || 0) : null;
-        const sc2 = shieldCanvas(view, t, hue, si.g | 0), hw = an[2], w = hw * (view === 'side' ? 0.34 : 0.6), h = hw * 0.76, cxs = an[0] + O[0] * hw, cys = an[1] + O[1] * hw;
-        if (view === 'side') g.globalCompositeOperation = 'destination-over'; g.drawImage(sc2, (cxs - cell / 2 - w / 2) * sc, (cys - cell * 0.86 - h / 2) * sc, w * sc, h * sc); g.globalCompositeOperation = 'source-over'; } }
+        const sc2 = shieldCanvas(view, t, hue, si.g | 0), hw = an[2]; let w = hw * (view === 'side' ? 0.34 : 0.6), h = hw * 0.76, cxs = an[0] + O[0] * hw, cys = an[1] + O[1] * hw, behind = view === 'side';
+        /* 1/1: 가방 그림도 게임 속처럼 칼(창) 안 든 손에 쥔 모습으로 */
+        const OHm = this.offHand && this.offHand[key], hand = OHm && OHm[`${sd}_${fi}`];
+        if (hand && view !== 'side') { const out = hand[0] < an[0] ? -1 : 1; cxs = hand[0] + out * hw * 0.08; cys = hand[1] + hw * 0.2; w = hw * (view === 'back' ? 0.46 : 0.5); h = hw * 0.62; behind = view === 'back' && sd !== 'ne'; }
+        if (view === 'side') { if (hk.startsWith('hero_sp')) { cxs = an[0] + hw * 0.16; cys = an[1] + hw * 1.6; w = hw * 0.3; h = hw * 0.62; behind = false; } else { cxs = an[0] + hw * 0.36; cys = an[1] + hw * 1.62; w = hw * 0.3; h = hw * 0.6; } }
+        if (behind) g.globalCompositeOperation = 'destination-over'; g.drawImage(sc2, (cxs - cell / 2 - w / 2) * sc, (cys - cell * 0.86 - h / 2) * sc, w * sc, h * sc); g.globalCompositeOperation = 'source-over'; } }
     g.restore(); return true;
   }
   // 투구: 방향마다 캐릭터가 실제로 쓴 모습에서 오려 낸 그림을, 프레임마다 잰 머리 위치(가운데·정수리·폭)에 맞춰 씌운다
@@ -811,6 +815,8 @@ export class LegacyWorld extends Phaser.Scene {
     const fr = (spr.anims && spr.anims.currentFrame && spr.anims.currentFrame.textureFrame) || spr.frame.name || 's_0', [d, idx] = fr.split('_'), act = (spr.texture.key.split('_').pop());
     const A = this.anchors[this.heroKey] || this.anchors.hero_a; const L = A && A[act] && A[act][d]; const an = L && (L[+idx] || L[0]);
     if (!an) { this.shield.setVisible(false); return; }
+    /* 1/1: 나무 베기·광석 캐기·풀 뜯기는 두 손으로 도구를 쥐니 방패는 잠깐 내려 둔다(등 뒤로) */
+    if (act === 'chop' || act === 'mine' || act === 'pick') { this.shield.setVisible(false); return; }
     const O = { s: [0.4, 1.78, 1], se: [0.3, 1.78, 1], e: [0.08, 1.72, 0], ne: [-0.3, 1.72, 1], n: [-0.4, 1.76, 1] }[d] || [0.4, 1.78, 1];
     const view = d === 'e' ? 'side' : (d === 'n' || d === 'ne') ? 'back' : 'front', t = Math.min(5, b.t || 1), hue = Math.round(b.hue || 0), key = `shd${gearIco() ? 'a' : ''}_${view}_${t}_${(b.t || 1) > 5 ? hue : 0}_${Math.min(4, it.g | 0)}`;
     if (!this.textures.exists(key)) this.textures.addCanvas(key, shieldCanvas(view, t, (b.t || 1) > 5 ? hue : null, it.g | 0));
