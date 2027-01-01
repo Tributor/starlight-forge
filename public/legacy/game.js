@@ -591,9 +591,9 @@ function update(dt){now+=dt;comboTick(dt);shake=Math.max(0,shake-dt);flash=Math.
   goTick(dt);asTick(dt);P.x=clamp(P.x,24,WS-24);P.y=clamp(P.y,24,WS-24);
   if(P.gather){P.gather.t+=dt*(1+profB(P.gather.n.k).spd+toolSpd(S.eq.tool)+((ST.gspd||0)/100));const k=P.gather.n.k,cyc=k==='tree'||k==='ore'?.727:.89,hit=k==='tree'||k==='ore'?.45:.5;P.gather.rt=(P.gather.rt||0)+dt;if(P.gather.rt>=hit+(P.gather.hn||0)*cyc){P.gather.hn=(P.gather.hn||0)+1;P.gather.s=P.gather.t;sfx(k==='tree'?'chop2':k==='ore'?'mine2':'herb2',{gap:0});burst(P.gather.n.x,P.gather.n.y,16,3,['#fff',MAT[k==='tree'?'wood':k==='ore'?'ore':'herb'][1]],100)}if(P.gather.t>=P.gather.d){finishGather(P.gather.n);P.gather=null}}
   const wt=wtype(),R=WR[wt];let tg=null,best=1e9;for(const m of mobs){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<R&&d<best){best=d;tg=m}}P.tg=tg;
-  if(tg&&!P.gather){if(!P.moving||wt!=='sword')P.face=Math.atan2(tg.y-P.y,tg.x-P.x);
+  if(tg&&!P.gather){if(!P.moving||(wt!=='sword'&&wt!=='spear'))P.face=Math.atan2(tg.y-P.y,tg.x-P.x);
    if(P.atkT<=0){P.atkT=WI[wt]/(1+ST.aspd/100);P.swing=.22;const sk=WSK[wt];const fa=Math.atan2(tg.y-P.y,tg.x-P.x);
-    if(wt==='sword'){P.face=fa;sfx('swing');fx.push({k:'slash',x:PX(P.x,P.y),y:PY(P.x,P.y)-20,a:sang(fa),t:0,d:.2,r:R+14,c:S.eq.weapon?GR[S.eq.weapon.g].c:'#fff'});for(const m of mobs){if(m.dead)continue;const dd=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(dd>R+6)continue;let da=Math.atan2(m.y-P.y,m.x-P.x)-fa;da=Math.atan2(Math.sin(da),Math.cos(da));if(m===tg||Math.abs(da)<1)hitMob(m,1,sk)}}
+    if(wt==='sword'||wt==='spear'){P.face=fa;sfx('swing');fx.push({k:'slash',x:PX(P.x,P.y),y:PY(P.x,P.y)-20,a:sang(fa),t:0,d:.2,r:R+14,c:S.eq.weapon?GR[S.eq.weapon.g].c:'#fff'});for(const m of mobs){if(m.dead)continue;const dd=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(dd>R+6)continue;let da=Math.atan2(m.y-P.y,m.x-P.x)-fa;da=Math.atan2(Math.sin(da),Math.cos(da));if(m===tg||Math.abs(da)<(wt==='spear'?.5:1))hitMob(m,1,sk)}}
     else if(wt==='bow'){sfx('arrow');projs.push({k:'arrow',x:P.x,y:P.y,vx:Math.cos(fa)*620,vy:Math.sin(fa)*620,t:0,l:.55,m:1,sk,hit:new Set(),pierce:0})}
     else{sfx('magic');projs.push({k:'orb',x:P.x+Math.cos(fa)*18,y:P.y+Math.sin(fa)*18,tg,sp:360,vx:Math.cos(fa)*360,vy:Math.sin(fa)*360,t:0,l:1.4,m:1.15,sk,aoe:46})}}}
   /* 1/1 요청: 포션이 필요하게 — 자연 회복을 줄였다(싸우는 중 0.1%/초, 5초 안 맞으면 1%/초) */P.hp=Math.min(ST.hp,P.hp+ST.hp*(P.lastHit>5?.01:.001)*dt);
@@ -3705,10 +3705,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  recompute();sfx('potion',{gap:0});save();renderP()},true);
 /* 1/1 요청(136): '관' 투구를 월계관처럼 — 아이콘과 머리에 쓴 모습 모두 잎사귀 관. 등급별 잎 색: 일반·고급 은빛, 희귀·걸작 금빛, 전설 빛나는 잎 */
 function lauPal(g){return g>=4?['#fffdf2','#ffe9a6','#9fe8ff']:g>=2?['#ffe27a','#c9921e',null]:['#eef3f7','#93a2b1',null]}
-function laurelSvg(sz,g){const[a,b,gl]=lauPal(g);let L='';for(const sd of[-1,1])for(let i=0;i<7;i++){const t=(200+i*19)*Math.PI/180,x=32+sd*Math.cos(t)*-20,y=34-Math.sin(t)*-20*.95,ang=(sd>0?180-(200+i*19):200+i*19)+90;L+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="7.5" transform="rotate(${(sd>0?-1:1)*(i*19-70)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#lg${g})" stroke="${b}" stroke-width=".8"/>`}
- return`<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" style="${gl?`filter:drop-shadow(0 0 4px ${gl})`:''}"><defs><linearGradient id="lg${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M14 38 Q32 64 50 38" fill="none" stroke="${b}" stroke-width="2"/>${L}<path d="M27 52 L32 57 L37 52 L34 60 L30 60 Z" fill="#c0392b"/>${gl?'<circle cx="32" cy="18" r="3" fill="#fff" opacity=".9"/>':''}</svg>`}
-{const _io=icoOf;icoOf=function(bid,sz){const b=B[bid];if(b&&b.look==='crown')return laurelSvg(sz||26,2);return _io.apply(this,arguments)}}
-{const _ii=icoIt;icoIt=function(it,sz){if(it&&!it.ic&&B[it.b]&&B[it.b].look==='crown')return laurelSvg(sz||26,it.g|0);return _ii.apply(this,arguments)}}
+function laurelSvg(sz,g,hue){const hh=((200+(hue||0))%360+360)%360,a=`hsl(${hh} 55% 86%)`,b=`hsl(${hh} 60% 48%)`,ed=g>=4?'#fffbe6':g>=2?'#f2c94c':'#e6edf3',gl=g>=4?`hsl(${hh} 90% 80%)`:null;let L='';for(const sd of[-1,1])for(let i=0;i<7;i++){const t=(200+i*19)*Math.PI/180,x=32+sd*Math.cos(t)*-20,y=34-Math.sin(t)*-20*.95;L+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.6" ry="7.5" transform="rotate(${(sd>0?-1:1)*(i*19-70)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#lg${g}_${hh})" stroke="${ed}" stroke-width="1"/>`}
+ return`<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" style="${gl?`filter:drop-shadow(0 0 4px ${gl})`:''}"><defs><linearGradient id="lg${g}_${hh}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M14 38 Q32 64 50 38" fill="none" stroke="${b}" stroke-width="2"/>${L}<circle cx="32" cy="52" r="3" fill="${g>=2?'#f2c94c':a}" stroke="${b}"/></svg>`}
+{const _io=icoOf;icoOf=function(bid,sz){const b=B[bid];if(b&&b.look==='crown')return laurelSvg(sz||26,2,b.hue||0);return _io.apply(this,arguments)}}
+{const _ii=icoIt;icoIt=function(it,sz){if(it&&!it.ic&&B[it.b]&&B[it.b].look==='crown')return laurelSvg(sz||26,it.g|0,B[it.b].hue||0);return _ii.apply(this,arguments)}}
 {const _ah=artHead;artHead=function(k,p,fl,s,bob){const it=S.eq.head,hd=it?B[it.b]:null;if(!hd||hd.look!=='crown')return _ah.apply(this,arguments);const G=headGeo(k,p);if(!G)return;const back=[3,4,7,8].includes(+p),side=[1,2,5,6].includes(+p);
  const[a,b,gl]=lauPal(it.g|0),rim=G.top+(G.skin-G.top)*.5,rx=G.fw*.62,ry=G.fw*.2;let cxh=G.cx*s;if(fl)cxh=-cxh;cx.save();cx.translate(cxh,rim*s+bob);if(fl)cx.scale(-1,1);cx.scale(s,s);
  if(gl){cx.shadowColor=gl;cx.shadowBlur=6}const leaf=(x,y,ang,len)=>{cx.save();cx.translate(x,y);cx.rotate(ang);const gr=cx.createLinearGradient(0,-len,0,len);gr.addColorStop(0,a);gr.addColorStop(1,b);cx.fillStyle=gr;cx.beginPath();cx.ellipse(0,0,len*.36,len,0,0,Math.PI*2);cx.fill();cx.lineWidth=.5;cx.strokeStyle=b;cx.stroke();cx.restore()};
@@ -3738,6 +3738,31 @@ function cash2Html(){const now=Date.now();S.cashOnce=S.cashOnce||{};const bl=['x
 {const _ps=pShop;pShop=function(){let h=_ps.apply(this,arguments);if(SHT==='cash'){const k=h.indexOf('<div class="card"><h3>준비 중인 상품</h3>');h=k>=0?h.slice(0,k)+cash2Html()+h.slice(k):h+cash2Html()}return h}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="cash2"]');if(!b)return;e.stopPropagation();e.preventDefault();cash2Buy(b.dataset.k);renderP()},true);
 {const _hd=hud;hud=function(){_hd.apply(this,arguments);try{if(!S)return;const bs=['xp','dr'].filter(boostOn);if(!bs.length)return;const g=$('hGoal');if(g&&!g.querySelector('.bst'))g.insertAdjacentHTML('beforeend',`<span class="bst"> · ${bs.map(b=>(b==='xp'?'경험치↑ ':'드롭↑ ')+Math.ceil(boostLeft(b)/60000)+'분').join(' · ')}</span>`)}catch(e){}}}
+/* 1/1 요청(140): 창 — 칼보다 멀리(찌르기 폭은 좁게) 닿는 근접 무기. 검술 숙련으로 함께 성장. 전용 스킬 5개(원거리 광범위 2개) */
+Object.assign(WSK,{spear:'sword'});Object.assign(WR,{spear:96});Object.assign(WI,{spear:.62});Object.assign(WN,{spear:'창'});Object.assign(WBASE,{spear:'sp_whirl'});Object.assign(SKILLN,{spear:'회오리<br>찌르기'});
+ICO.spear='M20 4l-3 1-1 3 2-1 1-2zM17 7L4 20M8 14l2 2';
+{const SPN0=[['lc1','나무 창',1],['lc2','청동 창',2],['lc3','은빛 장창',3],['lc4','별철 창',4],['lc5','서리달 창',5]];for(const[k,n,t]of SPN0){const sb=B['sw'+t];B[k]={n,s:'weapon',wt:'spear',t,atk:Math.round(sb.atk*1.05)}}
+ for(const[k,,t]of SPN0){const r=RC.find(x=>x.o==='sw'+t);if(r){const m=Object.assign({},r.m);m.wood=(m.wood||0)+2;RC.push({o:k,c:'w',r:r.r,m})}}
+ for(let t=6;t<=20;t++){const sb=B['xs'+t];if(!sb)continue;B['xl'+t]=Object.assign({},sb,{n:sb.n.replace(/검$/,'창'),wt:'spear',atk:Math.round(sb.atk*1.05)});const r=RC.find(x=>x.o==='xs'+t);if(r){const m=Object.assign({},r.m);RC.push({o:'xl'+t,c:'w',r:r.r,fl:r.fl,m})}}}
+Object.assign(AS,{
+ sp_whirl:{n:'회오리 찌르기',t:'sword',w:'spear',r:1,cd:5,d:'창을 크게 돌려 둘레의 적을 모두 베어요 (칼보다 넓게)',b:1},
+ sp_thrust:{n:'관통 찌르기',t:'sword',w:'spear',r:2,cd:6,d:'앞으로 길게 찔러 한 줄의 적을 모두 꿰뚫어요'},
+ sp_throw:{n:'창 던지기',t:'sword',w:'spear',r:4,cd:7,d:'멀리 창을 던져 지나가는 적을 모두 꿰뚫어요 (원거리)'},
+ sp_rain:{n:'별창 비',t:'sword',w:'spear',r:6,cd:11,d:'멀리 있는 적 무리 위로 창 여덟 자루를 쏟아부어요 (원거리 광범위)'},
+ sp_dragon:{n:'용오름 창',t:'sword',w:'spear',r:10,cd:14,d:'앞쪽으로 세 번 솟구치는 충격파, 맞은 적은 잠깐 기절 (원거리 광범위)'}});
+ASK.push('sp_whirl','sp_thrust','sp_throw','sp_rain','sp_dragon');
+Object.assign(SKIA,{sp_whirl:'whirl',sp_thrust:'rush',sp_throw:'pierce',sp_rain:'fan',sp_dragon:'quake'});
+{const _cas=castAS;castAS=function(k){if(!k||!/^sp_/.test(k)||!AS[k])return _cas.apply(this,arguments);if(paused||!P||P.dead>0)return;const a=AS[k];P.cd=P.cd||{};
+ if(!asLearned(k)){toast(`${SKN[a.t].n} 랭크 ${a.r}에 배워요`);return}if(wtype()!=='spear'){toast('창을 들어야 쓸 수 있어요');return}if(P.cd[k]>0)return;P.cd[k]=asCd(k);P.gather=null;P.go=null;asXp(k);skXp(a.t,3);const m=asMul(k),sk='sword';
+ const near=R=>{let t=null,b=1e9;for(const o of mobs){if(o.dead)continue;const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<R&&d<b){b=d;t=o}}return t};
+ const line=(fa,len,w,mul,st)=>{for(const o of mobs){if(o.dead)continue;const dx=o.x-P.x,dy=o.y-P.y,al=dx*Math.cos(fa)+dy*Math.sin(fa),pe=Math.abs(-dx*Math.sin(fa)+dy*Math.cos(fa));if(al>-10&&al<len&&pe<w+o.r){hitMob(o,mul,sk);if(st)o.stun=Math.max(o.stun||0,st)}}};
+ switch(k){
+ case'sp_whirl':fx.push({k:'spin',x:P.x,y:P.y,t:0,d:.5,r:150});P.spin=.5;sfx('swing',{gap:0});for(const o of mobs)if(!o.dead&&Math.hypot(o.x-P.x,o.y-P.y)-o.r<150)hitMob(o,2.2*m,sk);shake=.15;break;
+ case'sp_thrust':{faceTarget(280);const fa=P.face;P.swing=.25;sfx('swing',{gap:0});for(let i=1;i<=4;i++)fx.push({k:'boom',x:P.x+Math.cos(fa)*60*i,y:P.y+Math.sin(fa)*60*i,t:-i*.03,d:.25,r:22,c:'#dfe9ff'});line(fa,270,26,3*m);shake=.1;break}
+ case'sp_throw':{faceTarget(480);const fa=P.face;P.swing=.22;sfx('arrow',{gap:0});projs.push({k:'arrow',x:P.x,y:P.y,vx:Math.cos(fa)*760,vy:Math.sin(fa)*760,t:0,l:.66,m:2.6*m,sk,hit:new Set(),pierce:99});break}
+ case'sp_rain':{const t=near(460)||{x:P.x+Math.cos(P.face)*240,y:P.y+Math.sin(P.face)*240};P.face=Math.atan2(t.y-P.y,t.x-P.x);P.swing=.22;sfx('magic',{gap:0});for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,r=Math.random()*130,x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r;fx.push({k:'boom',x,y,t:-i*.07,d:.35,r:34,c:'#ffe9a6'});setTimeout(()=>{for(const o of mobs)if(!o.dead&&Math.hypot(o.x-x,o.y-y)-o.r<60)hitMob(o,1.25*m,sk)},120+i*70)}shake=.2;break}
+ case'sp_dragon':{faceTarget(420);const fa=P.face;P.swing=.3;shake=.35;sfx('boom',{gap:0});for(let i=1;i<=3;i++){const x=P.x+Math.cos(fa)*130*i,y=P.y+Math.sin(fa)*130*i;fx.push({k:'boom',x,y,t:-i*.09,d:.5,r:60+i*10,c:'#9fe3ff'});setTimeout(()=>{for(const o of mobs)if(!o.dead&&Math.hypot(o.x-x,o.y-y)-o.r<95){hitMob(o,2.8*m,sk);o.stun=Math.max(o.stun||0,.8)}},i*90)}break}
+ }hud()}}
 LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dxt"],[data-a="bplearn"]');if(!b)return;e.stopPropagation();if(b.dataset.a==='dxt'){window.DXT=b.dataset.k;const r=document.getElementById('dexR');if(r)r.innerHTML=dexRes()}else{bpLearn(+b.dataset.k);renderP()}},true);
 /* ================= 1/1 요청: 상점 '특산품' 코너 — 상점에서만 살 수 있는 물건으로 골드를 쓸 곳을 늘린다 =================
