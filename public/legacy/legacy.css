@@ -773,3 +773,6 @@ body.plive #toasts{z-index:30;top:calc(min(56vh,560px) + 52px)}
 body.pbusy #combo{opacity:0!important}
 .blessed{margin:4px 0;padding:4px 10px;border-radius:999px;font:800 12px 'Gothic A1',sans-serif;color:#5a3a00;background:linear-gradient(90deg,#fff3c0,#ffd76a,#fff3c0);box-shadow:0 0 12px rgba(255,200,60,.7);text-align:center;animation:nwp 1.6s ease-in-out infinite}
 .mgbar.bl{box-shadow:0 0 0 2px #ffd34a,0 0 18px rgba(255,200,60,.85)!important}.mgbar.bl #mgM{box-shadow:0 0 10px #ffd34a}
+.sbk{display:block;font-size:11.5px;font-weight:400;color:#7a6a50;margin-top:1px}.sbk i{font-style:normal;font-weight:700}.sbk i.up{color:#2da44e}.sbk i.op{color:#8a3ad0}
+.stl dd b{font-size:15px}
+.it .up.dn{color:#d0453a}
