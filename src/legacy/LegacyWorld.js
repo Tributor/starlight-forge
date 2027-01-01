@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import { registerAnims } from '../systems/anims.js';
 import { sliceAtlas, aliasMissing } from '../scenes/BootScene.js';
+import { syncRemotes } from './remotePlayers.js';
 
 const CELL = 100;                 // 기존판 한 칸(월드 단위)
 const IA = 0.7071, IB = 0.39;     // 기존판 투영
@@ -190,6 +191,7 @@ export class LegacyWorld extends Phaser.Scene {
     this.bakeQ = 0;
     this.syncEntities(z, WMAP, V, P, S);
     this.syncPlayer(P, S);
+    syncRemotes(this); // 온라인: 같은 구역의 다른 모험가(장비 모습 그대로)
     this.syncMobs(z);
     this.sweep();
     if (window.innerWidth !== this.fitW || window.innerHeight !== this.fitH) this.fitCanvas();
