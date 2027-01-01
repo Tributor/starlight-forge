@@ -1262,7 +1262,12 @@
    "file": "sprites/hero_a_lga_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk4.png",
+   "px": 0,
+   "py": 0,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_a_lga",
@@ -1270,7 +1275,12 @@
    "file": "sprites/hero_a_lga_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk0.png",
+   "px": 0,
+   "py": 0,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_a_lga",
@@ -1278,7 +1288,12 @@
    "file": "sprites/hero_a_lga_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk0.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_a_lga",
@@ -1286,7 +1301,12 @@
    "file": "sprites/hero_a_lga_atk2.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk0.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_a_lga",
@@ -1294,7 +1314,12 @@
    "file": "sprites/hero_a_lga_atk3.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk1.png",
+   "px": 0,
+   "py": 0,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_a_lga",
@@ -1302,7 +1327,12 @@
    "file": "sprites/hero_a_lga_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk4.png",
+   "px": 2048,
+   "py": 0,
+   "w": 1024,
+   "h": 1280
   },
   {
    "key": "hero_a_lga",
@@ -1310,7 +1340,12 @@
    "file": "sprites/hero_a_lga_chop.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk4.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_a_lga",
@@ -1318,7 +1353,12 @@
    "file": "sprites/hero_a_lga_mine.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk4.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_a_lga",
@@ -1326,7 +1366,12 @@
    "file": "sprites/hero_a_lga_pick.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk5.png",
+   "px": 0,
+   "py": 0,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_bow_lga",
@@ -1334,7 +1379,12 @@
    "file": "sprites/hero_bow_lga_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk5.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_bow_lga",
@@ -1342,7 +1392,12 @@
    "file": "sprites/hero_bow_lga_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk1.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_bow_lga",
@@ -1350,7 +1405,12 @@
    "file": "sprites/hero_bow_lga_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk1.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_bow_lga",
@@ -1358,7 +1418,12 @@
    "file": "sprites/hero_bow_lga_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk4.png",
+   "px": 2048,
+   "py": 1280,
+   "w": 1024,
+   "h": 1280
   },
   {
    "key": "hero_staff_lga",
@@ -1366,7 +1431,12 @@
    "file": "sprites/hero_staff_lga_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk5.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_staff_lga",
@@ -1374,7 +1444,12 @@
    "file": "sprites/hero_staff_lga_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk2.png",
+   "px": 0,
+   "py": 0,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_staff_lga",
@@ -1382,7 +1457,12 @@
    "file": "sprites/hero_staff_lga_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk2.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_staff_lga",
@@ -1390,7 +1470,12 @@
    "file": "sprites/hero_staff_lga_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk4.png",
+   "px": 2048,
+   "py": 2560,
+   "w": 1024,
+   "h": 1280
   },
   {
    "key": "hero_gs_lga",
@@ -1398,7 +1483,12 @@
    "file": "sprites/hero_gs_lga_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk6.png",
+   "px": 0,
+   "py": 0,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_gs_lga",
@@ -1406,7 +1496,12 @@
    "file": "sprites/hero_gs_lga_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk2.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_gs_lga",
@@ -1414,7 +1509,12 @@
    "file": "sprites/hero_gs_lga_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk3.png",
+   "px": 0,
+   "py": 0,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_gs_lga",
@@ -1422,7 +1522,12 @@
    "file": "sprites/hero_gs_lga_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk5.png",
+   "px": 2048,
+   "py": 0,
+   "w": 1024,
+   "h": 1280
   },
   {
    "key": "hero_sp_lga",
@@ -1430,7 +1535,12 @@
    "file": "sprites/hero_sp_lga_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk6.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_sp_lga",
@@ -1438,7 +1548,12 @@
    "file": "sprites/hero_sp_lga_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk3.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_sp_lga",
@@ -1446,7 +1561,12 @@
    "file": "sprites/hero_sp_lga_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk3.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_sp_lga",
@@ -1454,7 +1574,12 @@
    "file": "sprites/hero_sp_lga_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lga_pk5.png",
+   "px": 2048,
+   "py": 1280,
+   "w": 1024,
+   "h": 1280
   },
   {
    "key": "hero_a_lgb",
@@ -1462,7 +1587,12 @@
    "file": "sprites/hero_a_lgb_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk4.png",
+   "px": 0,
+   "py": 0,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_a_lgb",
@@ -1470,7 +1600,12 @@
    "file": "sprites/hero_a_lgb_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk0.png",
+   "px": 0,
+   "py": 0,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_a_lgb",
@@ -1478,7 +1613,12 @@
    "file": "sprites/hero_a_lgb_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk0.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_a_lgb",
@@ -1486,7 +1626,12 @@
    "file": "sprites/hero_a_lgb_atk2.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk0.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_a_lgb",
@@ -1494,7 +1639,12 @@
    "file": "sprites/hero_a_lgb_atk3.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk1.png",
+   "px": 0,
+   "py": 0,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_a_lgb",
@@ -1502,7 +1652,12 @@
    "file": "sprites/hero_a_lgb_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk4.png",
+   "px": 2048,
+   "py": 0,
+   "w": 1024,
+   "h": 1280
   },
   {
    "key": "hero_a_lgb",
@@ -1510,7 +1665,12 @@
    "file": "sprites/hero_a_lgb_chop.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk4.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_a_lgb",
@@ -1518,7 +1678,12 @@
    "file": "sprites/hero_a_lgb_mine.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk4.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_a_lgb",
@@ -1526,7 +1691,12 @@
    "file": "sprites/hero_a_lgb_pick.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk5.png",
+   "px": 0,
+   "py": 0,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_bow_lgb",
@@ -1534,7 +1704,12 @@
    "file": "sprites/hero_bow_lgb_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk5.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_bow_lgb",
@@ -1542,7 +1717,12 @@
    "file": "sprites/hero_bow_lgb_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk1.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_bow_lgb",
@@ -1550,7 +1730,12 @@
    "file": "sprites/hero_bow_lgb_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk1.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_bow_lgb",
@@ -1558,7 +1743,12 @@
    "file": "sprites/hero_bow_lgb_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk4.png",
+   "px": 2048,
+   "py": 1280,
+   "w": 1024,
+   "h": 1280
   },
   {
    "key": "hero_staff_lgb",
@@ -1566,7 +1756,12 @@
    "file": "sprites/hero_staff_lgb_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk5.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_staff_lgb",
@@ -1574,7 +1769,12 @@
    "file": "sprites/hero_staff_lgb_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk2.png",
+   "px": 0,
+   "py": 0,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_staff_lgb",
@@ -1582,7 +1782,12 @@
    "file": "sprites/hero_staff_lgb_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk2.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_staff_lgb",
@@ -1590,7 +1795,12 @@
    "file": "sprites/hero_staff_lgb_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk4.png",
+   "px": 2048,
+   "py": 2560,
+   "w": 1024,
+   "h": 1280
   },
   {
    "key": "hero_gs_lgb",
@@ -1598,7 +1808,12 @@
    "file": "sprites/hero_gs_lgb_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk6.png",
+   "px": 0,
+   "py": 0,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_gs_lgb",
@@ -1606,7 +1821,12 @@
    "file": "sprites/hero_gs_lgb_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk2.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_gs_lgb",
@@ -1614,7 +1834,12 @@
    "file": "sprites/hero_gs_lgb_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk3.png",
+   "px": 0,
+   "py": 0,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_gs_lgb",
@@ -1622,7 +1847,12 @@
    "file": "sprites/hero_gs_lgb_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk5.png",
+   "px": 2048,
+   "py": 0,
+   "w": 1024,
+   "h": 1280
   },
   {
    "key": "hero_sp_lgb",
@@ -1630,7 +1860,12 @@
    "file": "sprites/hero_sp_lgb_idle.png",
    "cell": 256,
    "frames": 8,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk6.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2048,
+   "h": 1280
   },
   {
    "key": "hero_sp_lgb",
@@ -1638,7 +1873,12 @@
    "file": "sprites/hero_sp_lgb_walk.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk3.png",
+   "px": 0,
+   "py": 1280,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_sp_lgb",
@@ -1646,7 +1886,12 @@
    "file": "sprites/hero_sp_lgb_attack.png",
    "cell": 256,
    "frames": 10,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk3.png",
+   "px": 0,
+   "py": 2560,
+   "w": 2560,
+   "h": 1280
   },
   {
    "key": "hero_sp_lgb",
@@ -1654,7 +1899,12 @@
    "file": "sprites/hero_sp_lgb_hurt.png",
    "cell": 256,
    "frames": 4,
-   "lazy": true
+   "lazy": true,
+   "pack": "sprites/hero_lgb_pk5.png",
+   "px": 2048,
+   "py": 1280,
+   "w": 1024,
+   "h": 1280
   }
  ],
  "images": [],

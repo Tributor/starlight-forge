@@ -10,9 +10,12 @@ const bust = { name: 'legacy-bust', transformIndexHtml(h) { const v = Date.now()
 // 12/31 요청 103번: 오프라인용 파일 목록(sw-list.json)과 서비스 워커 판 번호를 만든다. 몬스터 그림·음악은 쓸 때 담는다
 const swList = { name: 'sw-list', closeBundle() { const d = path.resolve('dist'); const out = []; const walk = p => { for (const f of fs.readdirSync(p)) { const q = path.join(p, f); if (fs.statSync(q).isDirectory()) walk(q); else { const r = path.relative(d, q).split(path.sep).join('/'); if (/^assets\/music\//.test(r) || /^assets\/sprites\/(mob_|hero_)/.test(r) || r === 'sw.js' || r === 'sw-list.json') continue; out.push(r); } } }; walk(d); fs.writeFileSync(path.join(d, 'sw-list.json'), JSON.stringify(out)); const sw = path.join(d, 'sw.js'); if (fs.existsSync(sw)) fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace('__SF_VER__', Date.now().toString(36))); } };
 
+// 1/2: 머리 위치 파일(anchors_*.json)은 코드에 이미 묶여 들어가므로 dist 에서 뺀다 (아티팩트 파일 수 한도 512개)
+const dropAnchors = { name: 'drop-anchors', closeBundle() { const d = path.resolve('dist/assets'); for (const f of fs.readdirSync(d)) if (/^anchors_.*\.json$/.test(f)) fs.unlinkSync(path.join(d, f)); } };
+
 export default defineConfig({
   base: './',
-  plugins: [bust, swList],
+  plugins: [bust, dropAnchors, swList],
   build: {
     target: 'es2020',
     assetsInlineLimit: 0,

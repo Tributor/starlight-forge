@@ -520,6 +520,18 @@ export class LegacyWorld extends Phaser.Scene {
     this.lookBusy = this.lookBusy || new Set(); if (this.lookBusy.has(look)) return;
     const list = (this.cache.json.get('manifest')?.sheets || []).filter(s => s.lazy && s.key.endsWith('_' + look)); if (!list.length) return;
     this.lookBusy.add(look);
+    const done = () => { const keys = [...new Set(list.map(s => s.key))]; aliasMissing(this, keys.map(key => ({ key }))); keys.forEach(k => registerAnims(this, k)); (this.lookReady = this.lookReady || new Set()).add(look); };
+    // 1/2: 파일 수 한도 때문에 세트 시트 여러 장을 큰 그림 몇 장에 묶었다. 받아서 시트별로 잘라 쓴다
+    if (list.some(s => s.pack)) {
+      const packs = [...new Set(list.map(s => s.pack))];
+      Promise.all(packs.map(f => fetch('assets/' + f).then(r => { if (!r.ok) throw new Error(f); return r.blob(); }).then(b => createImageBitmap(b)).then(bm => [f, bm]))).then(async got => {
+        const M = new Map(got);
+        for (const s of list) { const tk = `${s.key}_${s.action}`; if (this.textures.exists(tk)) continue;
+          const bm = await createImageBitmap(M.get(s.pack), s.px, s.py, s.w, s.h); this.textures.addImage(tk, bm); sliceSheet(this, tk, s.cell, s.frames, s.dirs); }
+        got.forEach(([, bm]) => bm.close && bm.close()); done();
+      }).catch(e => { console.warn('set look load failed', e); this.lookBusy.delete(look); });
+      return;
+    }
     for (const s of list) if (!this.textures.exists(`${s.key}_${s.action}`)) this.load.image(`${s.key}_${s.action}`, 'assets/' + s.file);
     this.load.once('complete', () => {
       for (const s of list) if (this.textures.exists(`${s.key}_${s.action}`) && !this.textures.get(`${s.key}_${s.action}`).has('s_0')) sliceSheet(this, `${s.key}_${s.action}`, s.cell, s.frames, s.dirs);
