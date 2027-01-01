@@ -625,7 +625,7 @@ body.plive #toasts{z-index:30;top:calc(min(56vh,560px) + 52px)}
 @media (max-aspect-ratio:1/1){#intro .ibox{max-height:calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}}
 @media (max-aspect-ratio:1/1) and (max-height:820px){#intro .logo{font-size:34px!important}#intro .crest{display:none}#intro .isub{font-size:11.5px}#intro #iTx{font-size:12px!important;margin:4px 0!important;line-height:1.35}#intro #ipv{width:92px!important;height:80px!important}#intro .big{height:52px!important}#intro .im{height:40px!important}#intro .hairs{gap:5px!important}}
 /* 12/31 요청: 폰 「자동 어둡게」 때문에 제작 화면이 어둡게 보이던 것 — 게임이 색을 직접 정한다고 알려 브라우저가 칠하지 않게 */
-:root{color-scheme:light dark}
+:root{color-scheme:only light}
 /* 12/31 요청: 가로 화면에서 제작·강화 창이 반쪽 폭인데 두 칸으로 나뉘어 그림이 작고 빈 곳이 컸던 것 → 한 줄로, 작업대 그림을 크게 */
 @media (orientation:landscape){body.plive .two{display:block}body.plive .two .stage canvas{aspect-ratio:1.45/1}}
 /* 12/31 다시: 망치질 막대·별 칸·두드리기 단추를 밝고 고급스럽게 */
@@ -665,7 +665,7 @@ body.plive #toasts{z-index:30;top:calc(min(56vh,560px) + 52px)}
 }
 /* 1/1 요청: 폰·태블릿 브라우저의 「다크 모드」가 밝은 색을 어둡게 칠하던 것 — 이 게임이 어두운 화면용 색도 직접 정해 둔다고 알리면(같은 밝은 색) 브라우저가 칠하지 않는다 */
 @media (prefers-color-scheme:dark){
- :root{color-scheme:light dark}
+ :root{color-scheme:only light}
  .mg .mgbar{background:linear-gradient(180deg,#fffaf0,#f1ddb2)!important}
  .mgbar .z3{background:linear-gradient(#fbefce,#f2d9a0)}.mgbar .z2{background:linear-gradient(#ffe99a,#f6c94c)}.mgbar .z1{background:linear-gradient(#fffbc2,#ffd21f 55%,#ffb300)}
  .mg .hits.big{background:linear-gradient(#fff6dc,#f6dfa6)!important}
@@ -821,3 +821,12 @@ body.pbusy #pban{display:none}
 .sprep .rpb{height:10px;border-radius:6px;background:#e9dcc0;overflow:hidden;margin:10px 0 4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}.sprep .rpb i{display:block;height:100%;background:linear-gradient(90deg,#f7c948,#e08a1e)}
 .spdeal{background:linear-gradient(90deg,#fff2d2,#ffe3b0)!important;border-color:#e0a030!important}.spdeal .dtag{background:#d9412b;color:#fff;font:700 12px 'Gothic A1',sans-serif;padding:3px 8px;border-radius:8px;margin-right:8px}
 .it.shi .lk{position:absolute;left:6px;top:6px;font-size:14px;z-index:2}
+#combo em{display:block;margin-top:4px;font:700 11px 'Gothic A1',sans-serif;font-style:normal;color:#fff3cf;background:rgba(40,24,10,.72);border:1px solid rgba(255,211,106,.55);border-radius:9px;padding:2px 7px;letter-spacing:0;text-shadow:none;white-space:nowrap}
+#combo em:empty{display:none}#combo em i{font-style:normal;color:#ffd34a}
+#flTag .gapw{display:block;margin-top:2px;font:700 11px 'Gothic A1',sans-serif;color:#ffb3a0}
+#flTag .bcd{display:block;margin-top:2px;font:700 11px 'Gothic A1',sans-serif;color:#ffd0a0}
+.chip.bcd{background:#3a1f2a;color:#ffc2b0;border-color:#8a3a4a}
+
+/* 1/1 요청(152): 폰 다크 모드·강제 다크에서도 밝은 게임 색 그대로 */
+html,body,:root{color-scheme:only light!important;forced-color-adjust:none}
+input,button,select,textarea{color-scheme:only light}
