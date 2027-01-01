@@ -21,7 +21,7 @@ for sh in man['sheets']:
             ys0 = np.nonzero(a)[0]
             if len(ys0): a = a & ~(blue & (np.arange(cell)[:, None] < ys0.min() + (ys0.max() - ys0.min()) * .4))
             # 양손검: 머리 위·옆으로 솟은 칼날(회색 쇠)도 머리로 치지 않는다
-            if 'gs' in key:
+            if 'gs' in key or 'sp' in key:
                 r_, g_, b_ = px[..., 0], px[..., 1], px[..., 2]
                 grey = (np.abs(r_ - g_) < 24) & (np.abs(g_ - b_) < 30) & (np.maximum(np.maximum(r_, g_), b_) > 95)
                 a = a & ~grey

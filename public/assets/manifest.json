@@ -1059,6 +1059,202 @@
    "file": "sprites/hero_gs_frost_hurt.png",
    "cell": 256,
    "frames": 4
+  },
+  {
+   "key": "hero_sp",
+   "action": "idle",
+   "file": "sprites/hero_sp_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_sp",
+   "action": "walk",
+   "file": "sprites/hero_sp_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp",
+   "action": "attack",
+   "file": "sprites/hero_sp_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp",
+   "action": "hurt",
+   "file": "sprites/hero_sp_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_sp_robe",
+   "action": "idle",
+   "file": "sprites/hero_sp_robe_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_sp_robe",
+   "action": "walk",
+   "file": "sprites/hero_sp_robe_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_robe",
+   "action": "attack",
+   "file": "sprites/hero_sp_robe_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_robe",
+   "action": "hurt",
+   "file": "sprites/hero_sp_robe_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_sp_leather",
+   "action": "idle",
+   "file": "sprites/hero_sp_leather_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_sp_leather",
+   "action": "walk",
+   "file": "sprites/hero_sp_leather_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_leather",
+   "action": "attack",
+   "file": "sprites/hero_sp_leather_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_leather",
+   "action": "hurt",
+   "file": "sprites/hero_sp_leather_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_sp_plate",
+   "action": "idle",
+   "file": "sprites/hero_sp_plate_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_sp_plate",
+   "action": "walk",
+   "file": "sprites/hero_sp_plate_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_plate",
+   "action": "attack",
+   "file": "sprites/hero_sp_plate_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_plate",
+   "action": "hurt",
+   "file": "sprites/hero_sp_plate_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_sp_scale",
+   "action": "idle",
+   "file": "sprites/hero_sp_scale_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_sp_scale",
+   "action": "walk",
+   "file": "sprites/hero_sp_scale_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_scale",
+   "action": "attack",
+   "file": "sprites/hero_sp_scale_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_scale",
+   "action": "hurt",
+   "file": "sprites/hero_sp_scale_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_sp_silk",
+   "action": "idle",
+   "file": "sprites/hero_sp_silk_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_sp_silk",
+   "action": "walk",
+   "file": "sprites/hero_sp_silk_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_silk",
+   "action": "attack",
+   "file": "sprites/hero_sp_silk_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_silk",
+   "action": "hurt",
+   "file": "sprites/hero_sp_silk_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_sp_frost",
+   "action": "idle",
+   "file": "sprites/hero_sp_frost_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_sp_frost",
+   "action": "walk",
+   "file": "sprites/hero_sp_frost_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_frost",
+   "action": "attack",
+   "file": "sprites/hero_sp_frost_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_sp_frost",
+   "action": "hurt",
+   "file": "sprites/hero_sp_frost_hurt.png",
+   "cell": 256,
+   "frames": 4
   }
  ],
  "images": [],
@@ -2660,6 +2856,7 @@
   "hero_a",
   "hero_bow",
   "hero_staff",
-  "hero_gs"
+  "hero_gs",
+  "hero_sp"
  ]
 }
