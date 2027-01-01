@@ -867,3 +867,20 @@ input,button,select,textarea{color-scheme:only light}
  body[data-pan="enh"] #pB .stl dd{margin:0;text-align:right}
  body[data-pan="enh"] #pB button.big[data-a="enh"]{position:sticky;bottom:6px;z-index:5;box-shadow:0 -6px 16px rgba(60,30,0,.25),0 4px 10px rgba(0,0,0,.35)}
 }
+/* 1/1 요청: 가로 강화 창 제단 그림도 작게, 세로는 강화석 줄까지 한 화면에 */
+@media (orientation:landscape){
+ body.plive[data-pan="enh"] .two .stage,body[data-pan="enh"] .stage{display:block!important;background:none!important}
+ body.plive[data-pan="enh"] .two .stage canvas,body[data-pan="enh"] .stage canvas{width:100%!important;height:auto!important;max-width:none!important;aspect-ratio:3.6/1!important}
+ body[data-pan="enh"] #pB .grid{grid-template-columns:repeat(auto-fill,minmax(42px,1fr))!important;gap:4px!important}
+ body[data-pan="enh"] #pB .btns .tog{padding:3px 6px;font-size:11px;min-height:0}
+ body[data-pan="enh"] #pB h3{margin:2px 0 4px!important;font-size:14px}
+}
+@media (orientation:portrait){
+ body[data-pan="enh"] .stage canvas{aspect-ratio:3.8/1!important}
+ body[data-pan="enh"] .stage .sico{transform:scale(.6)}
+ body[data-pan="enh"] #pB .grid{grid-template-columns:repeat(7,1fr)!important;gap:4px!important}
+ body[data-pan="enh"] #pB .stl{gap:0 10px;font-size:12px;line-height:1.22}
+ body[data-pan="enh"] #pB .iname{font-size:15px;margin:0 0 2px}
+ body[data-pan="enh"] #pB .btns{margin:4px 0!important;gap:4px!important}
+ body[data-pan="enh"] #pB .stb+p.muted{font-size:11px;margin:2px 0}
+}

@@ -2749,8 +2749,8 @@ function renderLabels(){cx.textAlign='center';cx.lineJoin='round';
  /* 12/31: 보스 이름은 체력바 위 이름표 하나만(두 겹으로 겹쳐 보이던 것 정리) */if(!(window.PHW&&PHW.ready))for(const m of mobs)if(m.boss&&!m.dead){const X=PX(m.x,m.y),Y=PY(m.x,m.y);cx.font='12px "Do Hyeon", sans-serif';cx.lineWidth=3;cx.strokeStyle='rgba(43,45,66,.8)';const ty=Y-m.r*3.2;cx.strokeText(m.name,X,ty);cx.fillStyle='#ffcf4a';cx.fillText(m.name,X,ty)}}
 let ZM=1.35;let lo=null,lx=null;
 /* 12/30 요청: 화면 배율 — 75%·100%·125%·150%, 저장됨 */
-const ZOOMS=[.75,1,1.25,1.5];function zoomLbl(){return'🔍 '+Math.round((S&&S.zoom||1)*100)+'%'}
-function render(){ZM=Math.max(1.25,Math.min(2.3,Math.min(W,H)/412*1.35))*((S&&ZOOMS.includes(S.zoom))?S.zoom:1);const BW=Math.ceil(W/ZM),BH=Math.ceil(H/ZM);if(!lo||lo.width!==BW||lo.height!==BH){lo=document.createElement('canvas');lo.width=BW;lo.height=BH;lx=lo.getContext('2d');if(!lx||!lx.arc)lx=null}
+const ZOOMS=[.75,1,1.25,1.5],ZMIN=.6,ZMAX=1.8;function zoomLbl(){return'🔍 '+Math.round((S&&S.zoom||1)*100)+'%'}
+function render(){ZM=Math.max(1.25,Math.min(2.3,Math.min(W,H)/412*1.35))*((S&&S.zoom>0)?Math.max(ZMIN,Math.min(ZMAX,S.zoom)):1);const BW=Math.ceil(W/ZM),BH=Math.ceil(H/ZM);if(!lo||lo.width!==BW||lo.height!==BH){lo=document.createElement('canvas');lo.width=BW;lo.height=BH;lx=lo.getContext('2d');if(!lx||!lx.arc)lx=null}
  const main=cx;let o;LGV.ZM=ZM;LGV.BW=BW;LGV.BH=BH;
  if(window.PHW&&PHW.ready&&PHW.alive&&performance.now()-PHW.alive<1500){cx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);o=renderWorldPH(BW,BH)}
  else if(lx&&!ART.ok){cx=lx;cx.setTransform(1,0,0,1,0,0);try{o=renderWorld(BW,BH)}finally{cx=main}cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.drawImage(lo,0,0,BW,BH,0,0,Math.round(BW*ZM*DPR),Math.round(BH*ZM*DPR));cx.imageSmoothingEnabled=true}
@@ -3400,7 +3400,7 @@ function start(d){hasSave=load(d||{});SND.mode=S.snd|0;enterZone(clamp(S.zone|0,
  $('hGoal').addEventListener('pointerdown',e=>{e.stopPropagation();if(!$('intro').hidden||!$('panel').hidden)return;sfx('click');openP('quest')});
  $('bDs').innerHTML=skIco('dash','구르기');
  /* 12/31 다듬기: 퀘스트 카드 아래 높이를 CSS에 알려서 자동 사냥 단추·알림이 겹치지 않게 */{const hb=()=>{const h=document.getElementById('hud');if(h)document.documentElement.style.setProperty('--hudB',Math.round(h.getBoundingClientRect().bottom)+'px')};try{new ResizeObserver(hb).observe(document.getElementById('hud'))}catch(e){}addEventListener('resize',hb);setInterval(hb,1500);hb()}
-{const ab=document.createElement('div');ab.id='autoW';ab.innerHTML='<button class="pill" id="autoB"></button><button class="pill" id="autoS" aria-label="자동 사냥 설정">⚙</button><button class="pill" id="zoomB" aria-label="화면 배율"></button>';document.body.appendChild(ab);ab.style.display='none';$('autoB').addEventListener('click',e=>{e.stopPropagation();if(paused)return;S.auto=S.auto?0:1;autoBtn();sfx('click');toast(S.auto?'자동 사냥을 켰어요':'자동 사냥을 껐어요');save()});$('autoS').addEventListener('click',e=>{e.stopPropagation();if(!$('intro').hidden)return;sfx('click');openP('auto')});$('zoomB').addEventListener('click',e=>{e.stopPropagation();if(!S)return;const i=ZOOMS.indexOf(S.zoom||1);S.zoom=ZOOMS[(i+1)%ZOOMS.length];$('zoomB').textContent=zoomLbl();sfx('click');toast(`화면 배율 ${Math.round(S.zoom*100)}% · ${S.zoom>1?'가까이 크게':S.zoom<1?'멀리 넓게':'기본'} 보여요`);save()});$('zoomB').textContent=zoomLbl();autoBtn()}
+{const ab=document.createElement('div');ab.id='autoW';ab.innerHTML='<button class="pill" id="autoB"></button><button class="pill" id="autoS" aria-label="자동 사냥 설정">⚙</button><button class="pill" id="zoomB" aria-label="화면 배율"></button>';document.body.appendChild(ab);ab.style.display='none';$('autoB').addEventListener('click',e=>{e.stopPropagation();if(paused)return;S.auto=S.auto?0:1;autoBtn();sfx('click');toast(S.auto?'자동 사냥을 켰어요':'자동 사냥을 껐어요');save()});$('autoS').addEventListener('click',e=>{e.stopPropagation();if(!$('intro').hidden)return;sfx('click');openP('auto')});$('zoomB').addEventListener('click',e=>{e.stopPropagation();if(!S)return;{const z=S.zoom||1;S.zoom=ZOOMS.find(v=>v>z+.01)||ZOOMS[0]}$('zoomB').textContent=zoomLbl();sfx('click');toast(`화면 배율 ${Math.round(S.zoom*100)}% · ${S.zoom>1?'가까이 크게':S.zoom<1?'멀리 넓게':'기본'} 보여요`);save()});$('zoomB').textContent=zoomLbl();autoBtn()}
  if(window.__introReady)try{introPanes()}catch(e){diagErr('시작 화면 오류: '+e.message)}
  requestAnimationFrame(loop);
  try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){diagErr('저장 연결 오류: '+e.message)}}
@@ -3746,5 +3746,19 @@ function dkTip(force){try{const sam=/SamsungBrowser/i.test(navigator.userAgent),
  d.innerHTML=`<div class="dkb"><b>화면이 어둡게 보이나요?</b><p>지금 쓰시는 <b>삼성 인터넷</b>이 폰 다크 모드일 때 모든 사이트를 억지로 어둡게 칠해요. 사이트 쪽에서는 이걸 끌 수 없어서, 아래 둘 중 하나를 해 주시면 원래 밝은 색으로 보여요.</p><ol><li>삼성 인터넷 메뉴(≡ 또는 ⋮) → <b>설정</b> → <b>실험실</b> → <b>「웹사이트 다크 테마 사용」</b> 켜기</li><li>또는 같은 메뉴에서 <b>라이트 모드</b>로 바꾸기 (폰 다크 모드는 그대로 둬도 돼요)</li></ol><p class="muted">크롬으로 열면 폰 다크 모드여도 밝게 보여요.</p><button data-dkx>알겠어요</button></div>`;
  d.className='on';d.onclick=e=>{if(e.target.closest('[data-dkx]')||e.target===d){d.className='';localStorage.setItem('sf_dktip','1')}}}catch(e){}}
 setTimeout(()=>dkTip(false),2500);
+/* 1/1 요청(154): 두 손가락 벌리기·오므리기로 화면 확대·축소 (PC는 마우스 휠). 게임 화면에서만, 창이 열려 있으면 안 먹음. 확대하는 동안 이동 패드는 멈춤 */
+{const pzP=new Map();let pz=null,wT=0;const pOpen=()=>{const p=$('panel');return !!(p&&!p.hidden)||!$('intro').hidden};
+ const setZ=z=>{if(!S)return;S.zoom=Math.max(ZMIN,Math.min(ZMAX,Math.round(z*100)/100));const b=$('zoomB');if(b)b.textContent=zoomLbl()};
+ const lazySave=()=>{clearTimeout(wT);wT=setTimeout(()=>{try{save()}catch(x){}},400)};
+ const pd=()=>{const [a,b]=[...pzP.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;pzP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pzP.size===2&&!pOpen()&&S){pz={d:Math.max(20,pd()),z:S.zoom||1};joy.id=null;joy.x=joy.y=0;tp.id=null}},true);
+ cv.addEventListener('pointermove',e=>{const q=pzP.get(e.pointerId);if(!q)return;q.x=e.clientX;q.y=e.clientY;if(pz&&pzP.size>=2){setZ(pz.z*pd()/pz.d);e.stopImmediatePropagation()}},true);
+ const up=e=>{if(!pzP.delete(e.pointerId))return;if(pz&&pzP.size<2){pz=null;lazySave();toast('화면 배율 '+Math.round((S.zoom||1)*100)+'%')}};
+ cv.addEventListener('pointerup',up,true);cv.addEventListener('pointercancel',up,true);
+ for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('#panel'))e.preventDefault()},{passive:false});
+ cv.addEventListener('wheel',e=>{if(pOpen()||!S)return;e.preventDefault();setZ((S.zoom||1)*Math.exp(-e.deltaY*.0015));lazySave()},{passive:false});
+ window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+ LGR.setZ=()=>setZ;}
 window.__introReady=1;if(typeof S!=='undefined'&&S)try{introPanes()}catch(e){diagErr('시작 화면 오류: '+e.message)}
 }
