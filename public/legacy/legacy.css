@@ -908,3 +908,5 @@ input,button,select,textarea{color-scheme:only light}
 #dunIn.mini .dirib{position:static!important;transform:none!important;margin:0 auto 2px;opacity:.95}
 #dunIn.mini .dibox h2{margin:2px 0!important}
 #dunIn.mini .dirib{display:inline-block!important;visibility:visible!important}
+
+/* 1/1 159: 골드 모자라 꺼진 단추 */button.gdis{opacity:.5;filter:saturate(.5);cursor:not-allowed}

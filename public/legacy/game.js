@@ -816,7 +816,7 @@ const glNeed=l=>Math.floor(60*Math.pow(l+1,1.7));
 function gearXp(x){for(const [k] of SLOTS){const it=S.eq[k];if(!it||k==='tool')continue;it.gl=it.gl||0;if(it.gl>=10)continue;it.gx=(it.gx||0)+x;if(it.gx>=glNeed(it.gl)){it.gx=0;it.gl++;toast(`${iname(it)} 손에 익음 Lv ${it.gl}`,GR[it.g].c);if(it.gl>=10&&!it.aw){it.aw=1;if(it.subs.length<maxSubs(it)+1){it.subs.push(rollSub(it.ilv,it.subs.map(x=>x.k),1.3));toast(`${iname(it)} 각성! 옵션이 하나 더 붙었어요`,'#ffd34a');sfx('legend')}}recompute()}}}
 function deepOn(){return!!(S.deep&&S.deep[S.zone])}
 /* 12/31 요청: 전체 난이도 올리기. 몬스터 체력·공격력을 올리고, 제작 무기로 한 방에 끝나지 않게 '같은 층 일반 몹은 내 평타 3~4대' 아래로 내려가지 않게 한다. 보스·중간 보스는 훨씬 튼튼하게 */
-/* 12/31 15:43 요청: 보통 몬스터 5배, 보스·중간 보스 10배 강하게(체력은 그 배수, 공격력은 1.5배: 2배로 올리면 한 대에 쓰러지는 층이 생겨서) *//* 1/1 요청: 체력은 30%에 40% 더 줄여 원래의 42%, 공격력은 30% 올림 (일반·보스 모두) */const DIF={hp:6.5*.42,atk:2.0*1.3*1.2*1.3,boss:4,bossAtk:2.25,mid:40,midAtk:3.9,minHits:[7,9],eliteHits:5,bossHits:588,fbossHits:378,midHits:210,cd:.85};
+/* 12/31 15:43 요청: 보통 몬스터 5배, 보스·중간 보스 10배 강하게(체력은 그 배수, 공격력은 1.5배: 2배로 올리면 한 대에 쓰러지는 층이 생겨서) *//* 1/1 요청: 체력은 30%에 40% 더 줄여 원래의 42%, 공격력은 30% 올림 (일반·보스 모두) *//* 1/1 18:42 요청: 몬스터 공격력 전체 +50% */const DIF={hp:6.5*.42,atk:2.0*1.3*1.2*1.3*1.5,boss:4,bossAtk:2.25,mid:40,midAtk:3.9,minHits:[7,9],eliteHits:5,bossHits:588,fbossHits:378,midHits:210,cd:.85};
 /* 12/31 요청 "몬스터 한방에 죽는디": 몬스터 체력의 기준을 '치명타·속성 피해까지 넣은 실제 한 대'로 잡는다.
    전에는 맨 공격력만 기준이라, 치명타 피해(187% 등)·불/얼음 피해·기술 배율이 붙으면 기술 한 번에 쓰러졌다 */
 function pHit(){if(!ST)return 1;const cr=Math.min(1,(ST.crit||0)/100),cd=Math.max(1,(ST.cdmg||150)/100);return Math.max(1,ST.atk*ST.skm*(1+cr*(cd-1))*(1+((ST.fire||0)+(ST.ice||0))/200))}
@@ -1045,13 +1045,13 @@ function pShop(){const zi=townZ(),z=ZONES[zi];let h=`<div class="tabs"><button c
 function matIco(k){return (typeof artIco==='function'&&artIco(k,20))||`<span class="mi" style="--c:${MAT[k][1]}"></span>`}
 function shopClick(a,b){const zi=townZ();
  switch(a){case'sht':SHT=b.dataset.k;return true;
- case'shbuy':{const t=b.dataset.t,k=b.dataset.k;if(t==='g'){const st=shopStock(zi),o=st.items.find(x=>x.id===k),bo=shopBought(zi);if(!o||bo[k])return true;const pr=shGP(o,zi);if(S.gold<pr){toast('골드가 모자라요');return true}if(S.bag.length>=BAGMAX){toast('가방이 가득 찼어요');return true}S.gold-=pr;const it=mkItem(o.bk,o.g,{v:o.v});it.bp=pr;it.nw=1;S.newb=(S.newb||0)+1;S.bag.push(it);S.newb++;bo[k]=1;toast(`${iname(it)} 구매`)}
-  else if(t==='c'){const pr=conBuy(k,zi);if(S.gold<pr){toast('골드가 모자라요');return true}S.gold-=pr;S.con[k]=(S.con[k]||0)+1;toast(`${CON[k][0]} 구매`)}
-  else{const pr=matBuy(k,zi);if(S.gold<pr){toast('골드가 모자라요');return true}S.gold-=pr;S.mat[k]=(S.mat[k]||0)+1;toast(`${MAT[k][0]} 구매`)}sfx('loot');return true}
+ case'shbuy':{const t=b.dataset.t,k=b.dataset.k;if(t==='g'){const st=shopStock(zi),o=st.items.find(x=>x.id===k),bo=shopBought(zi);if(!o||bo[k])return true;const pr=shGP(o,zi);if(S.gold<pr){toast(goldMsg(pr),'#ffb3b3');return true}if(S.bag.length>=BAGMAX){toast('가방이 가득 찼어요');return true}S.gold-=pr;const it=mkItem(o.bk,o.g,{v:o.v});it.bp=pr;it.nw=1;S.newb=(S.newb||0)+1;S.bag.push(it);S.newb++;bo[k]=1;toast(`${iname(it)} 구매`)}
+  else if(t==='c'){const pr=conBuy(k,zi);if(S.gold<pr){toast(goldMsg(pr),'#ffb3b3');return true}S.gold-=pr;S.con[k]=(S.con[k]||0)+1;toast(`${CON[k][0]} 구매`)}
+  else{const pr=matBuy(k,zi);if(S.gold<pr){toast(goldMsg(pr),'#ffb3b3');return true}S.gold-=pr;S.mat[k]=(S.mat[k]||0)+1;toast(`${MAT[k][0]} 구매`)}sfx('loot');return true}
  case'shsell':{const k=b.dataset.k,n=b.dataset.n==='all'?S.mat[k]:1;if(!(S.mat[k]>=n))return true;S.mat[k]-=n;const g=matSell(k,zi)*n;S.gold+=g;toast(`${fmt(g)}골드 받았어요`);sfx('loot');return true}
  case'smelt':smelt(b.dataset.k);return true;
  case'mkref':MARKET.refresh(true);return true;
- case'mkbuy':{const r=MARKET.buy(b.dataset.k);toast({ok:'샀어요',gold:'골드가 모자라요',bag:'가방이 가득 찼어요',gone:'이미 팔렸어요'}[r]);if(r==='ok')sfx('loot');return true}
+ case'mkbuy':{const r=MARKET.buy(b.dataset.k);toast({ok:'구매했어요',gold:goldMsg(),bag:'가방이 가득 찼어요',gone:'이미 팔렸어요'}[r]);if(r==='ok')sfx('loot');return true}
  case'mksel':mkSel=+b.dataset.id;return true;
  case'mkpost':{const id=+b.dataset.k,x=S.bag.find(y=>y.id===id);if(!x)return true;if(x.lk){toast('잠긴 장비는 올릴 수 없어요');return true}const r=MARKET.post({it:x,price:+b.dataset.p});if(r==='full'){toast('한 번에 6개까지 올릴 수 있어요');return true}if(r==='fee'){toast('등록 수수료(2%)가 모자라요');return true}S.bag=S.bag.filter(y=>y!==x);mkSel=null;toast('거래소에 올렸어요');return true}
  case'mkcan':{const r=MARKET.cancel(b.dataset.k);if(r==='bag')toast('가방이 가득 찼어요');return true}
@@ -1113,7 +1113,7 @@ function wardCost(){const e=topE();return Math.round(6000*(1+Math.pow(e,1.6)/4)*
 function rrCost(it){const base=gearPrice(it.b,it.g,it.v||1)*.6*(1+it.subs.length*.25);const locked=Object.values(RRL).filter(Boolean).length;return Math.round(base*10*(locked?2+locked:1))}
 /* 운명의 상자 */
 function fateCost(){const t=shTier();const pool=Object.keys(B).filter(k=>B[k].t===t&&B[k].s!=='tool');const bk=pool[0]||'sw1';return Math.round(gearPrice(bk,2,1)*24)}
-function fateOpen(){const c=fateCost();if(S.gold<c){toast('골드가 모자라요');return}const t=Math.min(15,shTier()+(Math.random()<.08?1:0));const pool=Object.keys(B).filter(k=>B[k].t===t&&B[k].s!=='tool'&&!B[k].boss);if(!pool.length)return;S.gold-=c;const g=rollGrade([38,34,19,8,1]);const it=mkItem(pick(pool),g,{});it.nw=1;S.newb=(S.newb||0)+1;S.bag.push(it);FATE={id:it.id,g,at:Date.now()};sfx(g>=3?'legend':'chest');if(typeof wrAdd==='function')wrAdd(it)}
+function fateOpen(){const c=fateCost();if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return}const t=Math.min(15,shTier()+(Math.random()<.08?1:0));const pool=Object.keys(B).filter(k=>B[k].t===t&&B[k].s!=='tool'&&!B[k].boss);if(!pool.length)return;S.gold-=c;const g=rollGrade([38,34,19,8,1]);const it=mkItem(pick(pool),g,{});it.nw=1;S.newb=(S.newb||0)+1;S.bag.push(it);FATE={id:it.id,g,at:Date.now()};sfx(g>=3?'legend':'chest');if(typeof wrAdd==='function')wrAdd(it)}
 pShop=function(){const zi=townZ(),z=ZONES[zi];const T=[['town','🏪 마을 상점'],['sp2','🎁 특산품'],['mk','📈 거래소'],['spc','✨ 특별 서비스'],['smelt','🔥 제련'],['cash','💎 캐쉬']];
  let h=`<div class="shtop"><div class="shgold"><span class="gcoin gbig">${fmt(S.gold)}</span><span class="muted">가진 골드</span></div>${wmOn()?`<button class="wmflag" data-a="sht" data-k="spc">떠돌이 상인 ${Math.ceil((S.wm.until-Date.now())/60000)}분</button>`:''}</div><div class="tabs shtabs">${T.map(([k,n])=>`<button class="${SHT===k?'on':''}" data-a="sht" data-k="${k}">${n}</button>`).join('')}</div>`;
  if(SHT==='town'){const st=shopStock(zi),bo=shopBought(zi);
@@ -1167,17 +1167,17 @@ pShop=function(){const zi=townZ(),z=ZONES[zi];const T=[['town','🏪 마을 상�
  case'shpick':{const t=b.dataset.t,k=b.dataset.k;SHP=SHP&&SHP.t===t&&SHP.k===k?null:{t,k};return true}
  case'mkpick':{const k=b.dataset.k;SHP=SHP&&SHP.t==='mk'&&SHP.k===k?null:{t:'mk',k};return true}
  case'mkf':MKF=b.dataset.k;return true;
- case'shbuyn':{const t=b.dataset.t,k=b.dataset.k,n=+b.dataset.n||1;const pr=(t==='c'?conBuy(k,zi):matBuy(k,zi))*n;if(S.gold<pr){toast('골드가 모자라요');return true}S.gold-=pr;if(t==='c')S.con[k]=(S.con[k]||0)+n;else S.mat[k]=(S.mat[k]||0)+n;toast(`${t==='c'?CON[k][0]:MAT[k][0]} ${n}개 샀어요`);sfx('loot');return true}
+ case'shbuyn':{const t=b.dataset.t,k=b.dataset.k,n=+b.dataset.n||1;const pr=(t==='c'?conBuy(k,zi):matBuy(k,zi))*n;if(S.gold<pr){toast(goldMsg(pr),'#ffb3b3');return true}S.gold-=pr;if(t==='c')S.con[k]=(S.con[k]||0)+n;else S.mat[k]=(S.mat[k]||0)+n;toast(`${t==='c'?CON[k][0]:MAT[k][0]} ${n}개 샀어요`);sfx('loot');return true}
  case'mkbuy':{const r=_sc(a,b);if(SHP&&SHP.k===b.dataset.k)SHP=null;return r}
  case'shbuy':{const r=_sc(a,b);if(b.dataset.t==='g')SHP=null;return r}
- case'wmbuy':{if(!wmOn())return true;const w=S.wm,o=w.items.find(x=>x.id===b.dataset.k);if(!o||w.bought[o.id])return true;if(S.gold<o.price){toast('골드가 모자라요');return true}S.gold-=o.price;w.bought[o.id]=1;if(o.bk){const it=mkItem(o.bk,o.g,{v:1.05});it.nw=1;S.newb=(S.newb||0)+1;S.bag.push(it);toast(`${iname(it)} 샀어요`)}else{S.mat[o.m]=(S.mat[o.m]||0)+o.n;toast(`${MAT[o.m][0]} ×${o.n} 샀어요`)}sfx('loot');return true}
- case'wardbuy':{const n=+b.dataset.n||1,c=wardCost()*n;if(S.gold<c){toast('골드가 모자라요');return true}S.gold-=c;S.con.ward=(S.con.ward||0)+n;toast(`강화 보호 주문서 ${n}장 샀어요`);sfx('loot');return true}
+ case'wmbuy':{if(!wmOn())return true;const w=S.wm,o=w.items.find(x=>x.id===b.dataset.k);if(!o||w.bought[o.id])return true;if(S.gold<o.price){toast(goldMsg(o.price),'#ffb3b3');return true}S.gold-=o.price;w.bought[o.id]=1;if(o.bk){const it=mkItem(o.bk,o.g,{v:1.05});it.nw=1;S.newb=(S.newb||0)+1;S.bag.push(it);toast(`${iname(it)} 샀어요`)}else{S.mat[o.m]=(S.mat[o.m]||0)+o.n;toast(`${MAT[o.m][0]} ×${o.n} 샀어요`)}sfx('loot');return true}
+ case'wardbuy':{const n=+b.dataset.n||1,c=wardCost()*n;if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return true}S.gold-=c;S.con.ward=(S.con.ward||0)+n;toast(`강화 보호 주문서 ${n}장 샀어요`);sfx('loot');return true}
  case'rrsel':{const id=+b.dataset.id;RRS=RRS===id?null:id;RRL={};return true}
  case'rrlk':{const i=+b.dataset.k;RRL[i]=!RRL[i];return true}
- case'rrgo':{const f=RRS!=null&&findIt(RRS);if(!f)return true;const it=f.it,c=rrCost(it);if(S.gold<c){toast('골드가 모자라요');return true}S.gold-=c;for(let i=0;i<it.subs.length;i++){if(RRL[i])continue;const ex=it.subs.filter((_,j)=>j!==i).map(x=>x.k);it.subs[i]=rollSub(it.ilv,ex,1+craftRk('ench')*.02)}recompute();toast('옵션을 다시 뽑았어요','#c9a8ff');sfx('rank');return true}
- case'wsup':{const k=b.dataset.k,L=wsL(k);if(L>=WSMAX)return true;const c=wsCost(k);if(S.gold<c){toast('골드가 모자라요');return true}S.gold-=c;S.ws=S.ws||{};S.ws[k]=L+1;toast(`${WSX.find(w=>w.k===k).n} ${L+1}단계!`,'#ffd34a');sfx('succ');return true}
+ case'rrgo':{const f=RRS!=null&&findIt(RRS);if(!f)return true;const it=f.it,c=rrCost(it);if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return true}S.gold-=c;for(let i=0;i<it.subs.length;i++){if(RRL[i])continue;const ex=it.subs.filter((_,j)=>j!==i).map(x=>x.k);it.subs[i]=rollSub(it.ilv,ex,1+craftRk('ench')*.02)}recompute();toast('옵션을 다시 뽑았어요','#c9a8ff');sfx('rank');return true}
+ case'wsup':{const k=b.dataset.k,L=wsL(k);if(L>=WSMAX)return true;const c=wsCost(k);if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return true}S.gold-=c;S.ws=S.ws||{};S.ws[k]=L+1;toast(`${WSX.find(w=>w.k===k).n} ${L+1}단계!`,'#ffd34a');sfx('succ');return true}
  case'fate':fateOpen();return true;
- case'repall':{const c=repAll();if(!c)return true;if(S.gold<c){toast('골드가 모자라요');return true}S.gold-=c;for(const k in S.eq)if(S.eq[k])S.eq[k].dur=100;recompute();toast(`장비를 모두 고쳤어요 (-${fmt(c)}골드)`,'#9fe3ff');sfx('clang');return true}
+ case'repall':{const c=repAll();if(!c)return true;if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return true}S.gold-=c;for(const k in S.eq)if(S.eq[k])S.eq[k].dur=100;recompute();toast(`장비를 모두 고쳤어요 (-${fmt(c)}골드)`,'#9fe3ff');sfx('clang');return true}
  case'cashbuy':cashBuy(b.dataset.k);return true}
  return _sc(a,b)}}
 
@@ -2065,7 +2065,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='stab')STAB=k;
  else if(a==='splearn'){const isA=!!AS[k],mx=isA?10:PSV[k].mx,req=isA?asReq(k):PSV[k].lv;if((S.sp||0)<=0){toast('스킬 포인트가 없어요');return}if(S.lv<req){toast(`레벨 ${req}부터 배울 수 있어요`);return}if(spLv(k)>=mx){toast('이미 최고 레벨이에요');return}
   S.spl[k]=spLv(k)+1;S.sp--;sfx('rank');toast(`${isA?AS[k].n:PSV[k].n} Lv ${S.spl[k]}`,'#ffd34a');if(isA&&S.spl[k]===1&&!S.slots.includes(k)){const i=S.slots.indexOf(null);if(i>=0){S.slots[i]=k;toast(`스킬 링 ${i+1}번에 끼웠어요`)}}recompute()}
- else if(a==='spreset'){const c=spResetCost();if(S.gold<c){toast('골드가 모자라요');return}S.gold-=c;let n=0;for(const x in S.spl){if(AS[x]&&AS[x].b){n+=Math.max(0,S.spl[x]-1);S.spl[x]=1;continue}n+=S.spl[x]}S.spl=Object.fromEntries(Object.entries(S.spl).filter(([x])=>AS[x]&&AS[x].b));S.sp=(S.sp||0)+n;S.slots=S.slots.map(x=>x&&asLearned(x)?x:null);toast(`포인트 ${n}점을 돌려받았어요`);recompute()}
+ else if(a==='spreset'){const c=spResetCost();if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return}S.gold-=c;let n=0;for(const x in S.spl){if(AS[x]&&AS[x].b){n+=Math.max(0,S.spl[x]-1);S.spl[x]=1;continue}n+=S.spl[x]}S.spl=Object.fromEntries(Object.entries(S.spl).filter(([x])=>AS[x]&&AS[x].b));S.sp=(S.sp||0)+n;S.slots=S.slots.map(x=>x&&asLearned(x)?x:null);toast(`포인트 ${n}점을 돌려받았어요`);recompute()}
  save();hud();openP('skill')},true);
 
 const TA_SRC={"t1": "./legacy/art/t1.webp", "t11": "./legacy/art/t11.webp", "t21": "./legacy/art/t21.webp", "t31": "./legacy/art/t31.webp", "t41": "./legacy/art/t41.webp", "t51": "./legacy/art/t51.webp", "t61": "./legacy/art/t61.webp", "t71": "./legacy/art/t71.webp", "t81": "./legacy/art/t81.webp", "t91": "./legacy/art/t91.webp", "nat": "./legacy/art/nat.webp"};
@@ -3273,13 +3273,13 @@ function reqMake0(){const pool=reqPool();if(!pool.length)return null;const r=pic
 function reqFill(){qolInit();S.req=(S.req||[]).filter(Boolean);while(S.req.length<3){const q=reqMake();if(!q)break;S.req.push(q)}}
 function reqFind(q){return S.bag.filter(it=>it.b===q.b&&it.g>=q.g&&!it.lk&&!it.u&&(!q.opt||(it.subs||[]).some(x=>x.k===q.opt))).sort((a,b)=>a.g-b.g||a.e-b.e)[0]}
 function reqDone(i){reqFill();const q=S.req[i];if(!q)return;const it=reqFind(q);if(!it){toast('가방에 맞는 장비가 없어요');return}S.bag=S.bag.filter(x=>x!==it);S.gold+=q.gold;skXp(q.sk,q.x);if(q.con)S.con[q.con]=(S.con[q.con]||0)+1;cntAdd('req');toast(`의뢰 완료! ${fmt(q.gold)}골드${q.con?' · '+CON[q.con][0]:''} · 숙련도 +${q.x}`,'#ffd34a');sfx('rank');S.req[i]=reqMake();recompute()}
-function reqNew(){const c=200+maxFloor()*20;if(S.gold<c){toast('골드가 모자라요');return}S.gold-=c;S.req=[];reqFill();toast('새 의뢰가 붙었어요')}
+function reqNew(){const c=200+maxFloor()*20;if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return}S.gold-=c;S.req=[];reqFill();toast('새 의뢰가 붙었어요')}
 function pReq(){reqFill();let h=`<div class="card"><b>장인 의뢰 게시판</b><p class="muted" style="margin:4px 0 0">마을 사람들이 원하는 장비를 만들어 납품하면 골드·숙련도·강화 재료를 줘요. 등급이 높을수록 보상이 커요.</p></div>`;
  (S.req||[]).forEach((q,i)=>{const b=B[q.b],have=reqFind(q);h+=`<div class="card rec"><div class="it" style="--g:${GR[q.g].c}">${icoOf(q.b,40)}</div><div><b>${q.opt?'<span class="chip" style="background:#ff7ad9;color:#fff">주문 제작</span> ':''}<span style="color:${GR[q.g].c}">${GR[q.g].n} 이상</span> ${b.n}${q.opt?` · <span style="color:#a35cf0">'${SUBN[q.opt]}' 옵션 필수</span>`:''}</b><div class="muted">${q.who} · 보상 ${fmt(q.gold)}골드 · ${SKN[q.sk].n} +${q.x}${q.con?' · '+CON[q.con][0]:''}</div>${have?`<div class="muted" style="color:#2da44e">가방에 있어요: ${esc(iname(have))}</div>`:''}</div><button class="btn w" data-a="reqdo" data-k="${i}" ${have?'':'disabled'}>납품</button></div>`});
  h+=`<div class="btns" style="justify-content:center"><button class="btn" data-a="reqnew">의뢰 새로 받기 (${fmt(200+maxFloor()*20)}골드)</button></div>`;return h}
 function inhCost(x){return Math.floor(150*Math.pow(x.e,2)*(1+x.g*.3))}
 function inhCands(it){const sl=B[it.b].s;return[...SLOTS.map(([k])=>S.eq[k]).filter(Boolean),...S.bag].filter(x=>x!==it&&B[x.b].s===sl&&x.e-1>it.e).sort((a,b)=>b.e-a.e)}
-function doInh(id){const s=findIt(enSel),src=findIt(+id);if(!s||!src)return;const it=s.it,x=src.it,c=inhCost(x);if(S.gold<c){toast('골드가 모자라요');return}S.gold-=c;it.e=x.e-1;x.e=0;it.p=0;if(x.aw)x.aw=0;spSync(it);spSync(x);ENR={c:'ok',t:`강화 계승! ${iname(it)}`};toast(`강화 계승 완료 · +${it.e}`,'#ffd34a');sfx('rank');recompute()}
+function doInh(id){const s=findIt(enSel),src=findIt(+id);if(!s||!src)return;const it=s.it,x=src.it,c=inhCost(x);if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return}S.gold-=c;it.e=x.e-1;x.e=0;it.p=0;if(x.aw)x.aw=0;spSync(it);spSync(x);ENR={c:'ok',t:`강화 계승! ${iname(it)}`};toast(`강화 계승 완료 · +${it.e}`,'#ffd34a');sfx('rank');recompute()}
 const AWC={star:10,essence:6};function awCost(it){return Math.floor(4000*B[it.b].t*(1+it.g*.3))}
 function awSt(it){return !it||!it.aw?0:1+((it.ak||0)>=500?1:0)+((it.ak||0)>=2000?1:0)}
 function awKill(){const w=S.eq&&S.eq.weapon;if(!w||!w.aw)return;const b=awSt(w);w.ak=(w.ak||0)+1;if(awSt(w)>b){toast(`각성 무기가 ${awSt(w)}단계로 자랐어요! 공격력 +10% · 빛이 더 강해져요`,'#ff7ad9');sfx('legend');flash=.4;flashC='#ff9ef0';recompute()}}
@@ -3300,7 +3300,7 @@ function pEnh(){const s=findIt(enSel);const all=[...SLOTS.map(([k])=>S.eq[k]).fi
  if(s)h+=enhExtra(s.it);
  h+=`<div class="card"><h3>장비 고르기</h3><div class="grid">${all.map(it=>itBtn(it,{a:'esel',sel:it.id===enSel,noUp:1})).join('')}</div></div>`;return h}
 function enCost(it){const e=it.e;return{g:Math.floor((30+B[it.b].t*40)*Math.pow(e+1,1.5)*(1+it.g*.25)*(tpk('bless')?.6:1)*(1+Math.max(0,e-9)*.3)),d:e>=3?Math.ceil((e-2)*(1+it.g*.4)):0,s:e>=15?e-13:0}}
-function doEnh(){const s=findIt(enSel);if(!s||ENB)return;const it=s.it,e=it.e;if(e>=EMAX)return;const c=enCost(it);const sp=stPick(it);if(!sp.have){toast('강화석이 없어요. 상점이나 사냥에서 구할 수 있어요');return}if(S.gold<c.g||(S.mat.dust||0)<c.d||(S.mat.star||0)<c.s)return;S.con[sp.k]--;cntAdd('enh');const bless=sp.t===4;
+function doEnh(){const s=findIt(enSel);if(!s||ENB)return;const it=s.it,e=it.e;if(e>=EMAX)return;const c=enCost(it);const sp=stPick(it);if(!sp.have){toast('강화석이 없어요. 상점이나 사냥에서 구할 수 있어요');return}if(S.gold<c.g){toast(goldMsg(c.g),'#ffb3b3');return}if((S.mat.dust||0)<c.d||(S.mat.star||0)<c.s){toast(`강화 재료가 모자라요 · 별가루 ${S.mat.dust||0}/${c.d}`+(c.s?`, 별철 조각 ${S.mat.star||0}/${c.s}`:''),'#ffb3b3');return}S.con[sp.k]--;cntAdd('enh');const bless=sp.t===4;
  S.gold-=c.g;S.mat.dust=(S.mat.dust||0)-c.d;S.mat.star=(S.mat.star||0)-c.s;const rate=enRate(it,sp);const ward=ENO.ward;for(const k of['whet','whet2','whet3','ward','fcore'])if(ENO[k]){S.con[k]--;if(S.con[k]<=0)ENO[k]=false}
  ENB=true;ENR=null;STG.charge=0;renderP();sfx('charge',{gap:0});const t0=performance.now();const ch=setInterval(()=>{STG.charge=Math.min(1,(performance.now()-t0)/900)},30);
  setTimeout(()=>{clearInterval(ch);STG.charge=0;ENB=false;const skk=B[it.b].s==='weapon'?'wsmith':'asmith';skXp(skk,2+e);const st=$('stg'),W2=st?st.width/2:300,Hh=st?st.height/2:150;
@@ -3669,8 +3669,8 @@ function pBp(){S.bp=S.bp||{};S.bpS=S.bpS||{};const LS=Object.entries(S.bpS),L=Ob
  for(const[zi,bp]of L){const c=bpCost(+zi),z=ZONES[+zi],ok=canCraft({m:c.m})&&S.gold>=c.gold;
   h+=`<div class="card rec"><div class="it" style="--g:#ff7ad9">${bpIco(+zi,40)}</div><div><b>${esc((bpInfo(+zi)||bp).nm||bp.n)}</b> <span class="muted">${esc(z?z.n:'')}</span>${bpPrev(+zi)}${matChips(c.m)}<p class="muted" style="margin:2px 0">${fmt(c.gold)} 골드</p><button class="btn${ok?'':' dis'}" data-a="bpdo" data-k="${zi}">망치질로 만들기</button></div></div>`}
  return h}
-function bpLearn(zi){const s=S.bpS&&S.bpS[zi];if(!s)return;const c=bpCost(zi);if(S.gold<c.learn){toast('골드가 모자라요','#ffb3b3');return}S.gold-=c.learn;S.bp[zi]=s;delete S.bpS[zi];sfx('craft');toast(`📜 「${(bpInfo(zi)||s).nm||s.n}」 설계도를 배웠어요 · 제작 목록에 올라갔어요`,'#ffd24a');save()}
-function bpDo(zi){const bp=S.bp&&S.bp[zi],q=bpZ(zi);if(!bp||!q)return;const c=bpCost(zi),bk=bpBase(zi);if(!bk||!B[bk])return;if(!canCraft({m:c.m})){toast('재료가 모자라요 · 보스의 영혼석은 보스를 잡으면 나와요','#ffb3b3');return}if(S.gold<c.gold){toast('골드가 모자라요','#ffb3b3');return}
+function bpLearn(zi){const s=S.bpS&&S.bpS[zi];if(!s)return;const c=bpCost(zi);if(S.gold<c.learn){toast(goldMsg(c.learn),'#ffb3b3');return}S.gold-=c.learn;S.bp[zi]=s;delete S.bpS[zi];sfx('craft');toast(`📜 「${(bpInfo(zi)||s).nm||s.n}」 설계도를 배웠어요 · 제작 목록에 올라갔어요`,'#ffd24a');save()}
+function bpDo(zi){const bp=S.bp&&S.bp[zi],q=bpZ(zi);if(!bp||!q)return;const c=bpCost(zi),bk=bpBase(zi);if(!bk||!B[bk])return;if(!canCraft({m:c.m})){toast('재료가 모자라요 · 보스의 영혼석은 보스를 잡으면 나와요','#ffb3b3');return}if(S.gold<c.gold){toast(goldMsg(c.gold),'#ffb3b3');return}
  if(S.bag.length>=BAGMAX){toast('가방이 가득 찼어요','#ffb3b3');return}S.gold-=c.gold;
  const r={o:bk,c:B[bk].s==='weapon'?'w':(B[bk].s==='ring'||B[bk].s==='neck')?'e':'a',r:1,fl:q.F.f,m:c.m,bp:+zi};if(!CAT[r.c])r.c='a';
  MG={r,o:bk,cats:{},stage:'prep',steps:[],si:0,sc:[],t:0,heatV:0,holding:false,fb:null,done:false,res:null};STG.ps=[];STG.ray=0;STG.heat=0;
@@ -3804,6 +3804,12 @@ TDRAW.tguide=function(d){const x=d.px,y=d.py;shadow(x,y+1,12,4);rr(x-3,y-66,6,66
 {const _dwm=drawWorldMap;drawWorldMap=function(g,Wd,Hd,full){const o=_dwm(g,Wd,Hd,full);if(!TOWN||WMAP||!o||!full)return o;const T=TOWN;g.save();const lab=(wx,wy,t,c)=>{const [a,b]=mapPt(wx,wy,o.s,o.ox,o.oy);g.font=`${Math.round(13*(window.devicePixelRatio||1))}px "Do Hyeon", sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(20,14,8,.85)';g.strokeText(t,a,b);g.fillStyle=c||'#fff3c8';g.fillText(t,a,b)};
  g.save();mapXf(g,o.s,o.ox,o.oy);g.fillStyle='rgba(235,215,160,.55)';for(const Y of T.yards||[]){g.beginPath();g.ellipse(Y.x,Y.y,Y.r,Y.r*.8,0,0,7);g.fill()}g.restore();
  lab(CX,CY,'광장');if(o.s*T.R>150)lab(CX+T.PR+260,CY-T.RW,'상점가','#ffd9a0');if(o.s*T.R>150)for(const Y of T.yards||[])lab(Y.x,Y.y,Y.n,'#d8f0c0');if(T.dg)lab(T.dg.x,T.dg.y-170,'던전 입구','#e0c8ff');g.restore();return o}}
+/* 1/1 요청 159: 돈이 모자라면 "골드가 부족해요 · N골드 모자라요" 알림. 골드가 모자라 꺼진 단추도 누르면 알려 준다 */
+function goldMsg(need){const d=need!=null?Math.ceil(need-S.gold):0;return d>0?`골드가 부족해요 · ${fmt(d)}골드 모자라요`:'골드가 부족해요'}
+{const gNeed=b=>{const t=(b.textContent||'').replace(/\s/g,''),m=t.match(/([\d,.]+)(만)?골드/);if(!m)return 0;let v=parseFloat(m[1].replace(/,/g,''));if(m[2])v*=1e4;return v};
+ const conv=root=>{for(const b of root.querySelectorAll('button[disabled]')){const v=gNeed(b);if(v>0&&S&&S.gold<v){b.removeAttribute('disabled');b.classList.add('gdis');b.dataset.gneed=v}}};
+ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('button[disabled]'))conv(n.parentNode||n);else conv(n)}}).observe(document.body,{childList:true,subtree:true});
+ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.gdis');if(!b)return;const v=+b.dataset.gneed;if(S&&S.gold>=v){b.classList.remove('gdis');return}e.stopPropagation();e.preventDefault();toast(goldMsg(v),'#ffb3b3');try{sfx('err')}catch(_){}},true)}
 LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dxt"],[data-a="bplearn"]');if(!b)return;e.stopPropagation();if(b.dataset.a==='dxt'){window.DXT=b.dataset.k;const r=document.getElementById('dexR');if(r)r.innerHTML=dexRes()}else{bpLearn(+b.dataset.k);renderP()}},true);
 /* ================= 1/1 요청: 상점 '특산품' 코너 — 상점에서만 살 수 있는 물건으로 골드를 쓸 곳을 늘린다 =================
@@ -3843,7 +3849,7 @@ function spHtml(zi){const z=ZONES[zi],R=repOf(zi),G=spGoods(zi),bo=spBought(zi);
  const o=SPP&&G.find(x=>x.k===SPP);if(o){const lock=o.rep>R.L,sold=(o.once&&S.spt[o.id])||(o.daily&&bo[o.k]);let btn='';if(lock)btn=`<span class="muted">명성 ${o.rep}단계 「${REPN[o.rep]}」부터 살 수 있어요</span>`;else if(sold)btn=`<span class="muted">${o.once?'이미 가지고 있어요':'오늘은 다 팔렸어요 · 내일 다시 들어와요'}</span>`;else{const ns=o.kind==='con'?[1,5]:o.kind==='food'?[1,3]:[1];btn=ns.map(n=>`<button class="btn shbuyb" data-a="spbuy" data-k="${o.k}" data-n="${n}">${n>1?n+'개 ':''}구매 ${gold(o.pr*n)}</button>`).join('')}
   h+=`<div class="selsheet shsheet"><button class="selx" data-a="sppick" data-k="${o.k}" aria-label="닫기">✕</button><div class="row"><span class="cbig">${artIco(o.ic,60)||icoOf(o.ic,60)}</span><div class="sp"><h3 style="margin:0">${esc(o.n)}</h3><div class="muted">${o.kind==='con'?`가지고 있는 것 ${S.con[o.id]||0}개`:o.kind==='honor'?`${GR[o.g].n} 등급`:o.kind==='tool'?'영구 효과':'먹으면 바로 효과'}</div></div></div><p>${esc(o.d)}</p><div class="btns">${btn}</div></div>`}
  return h}
-function spBuy(zi,k,n){const o=spGoods(zi).find(x=>x.k===k);if(!o)return;const R=repOf(zi);if(o.rep>R.L){toast(`명성 ${o.rep}단계부터 살 수 있어요`);return}S.spt=S.spt||{};const bo=spBought(zi);if((o.once&&S.spt[o.id])||(o.daily&&bo[o.k]))return;n=Math.max(1,n|0);const pr=o.pr*n;if(S.gold<pr){toast('골드가 모자라요');return}
+function spBuy(zi,k,n){const o=spGoods(zi).find(x=>x.k===k);if(!o)return;const R=repOf(zi);if(o.rep>R.L){toast(`명성 ${o.rep}단계부터 살 수 있어요`);return}S.spt=S.spt||{};const bo=spBought(zi);if((o.once&&S.spt[o.id])||(o.daily&&bo[o.k]))return;n=Math.max(1,n|0);const pr=o.pr*n;if(S.gold<pr){toast(goldMsg(pr),'#ffb3b3');return}
  S.gold-=pr;repAdd(zi,pr);
  if(o.kind==='food'){const f=FOODS[o.id],key=f.g||o.id;S.fb=S.fb||{};S.fbv=S.fbv||{};const base=Math.max(Date.now(),S.fb[key]||0);S.fb[key]=base+30*60000*n;S.fbv[key]=Math.max(fbOn(key)?S.fbv[key]||0:0,f.v);recompute();toast(`${f.n} 먹었어요 · ${f.d.replace('30분',(30*n)+'분')}`,'#ffb36b');sfx('potion',{gap:0})}
  else if(o.kind==='con'){S.con[o.id]=(S.con[o.id]||0)+n;toast(`${o.n} ${n}개 샀어요 · 가방 › 소모품에서 써요`)}

@@ -114,6 +114,7 @@ export class LegacyWorld extends Phaser.Scene {
     this.mobSpr = new Map(); this.npcSpr = new Map();
     this.player = this.add.sprite(0, 0, 'hero_a_idle', 's_0').setOrigin(0.5, 0.86);
     this.helm = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 1).setVisible(false);
+    this.helmB = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 0.5).setVisible(false);
     this.shield = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 0.5).setVisible(false);
     this.anchors = {};
     window.__dollDraw = (g, w, h, di, t) => { try { return this.drawDoll(g, w, h, di, t); } catch (e) { return false; } };
@@ -720,7 +721,10 @@ export class LegacyWorld extends Phaser.Scene {
     // 투구
     const B = this.get('B'), it = this.vis(S.eq && S.eq.head), b = it && B[it.b], HL = this.registry.get('helms'), look = it && (HL && HL[it.b] ? it.b : b && b.art);
     const A = this.anchors[hk] || this.anchors.hero_a, L = A && A.idle && A.idle[sd], an = L && (L[fi] || L[0]);
-    if (HL && HL[look] && HL[look][sd] && an && this.textures.exists('helms')) {
+    if (b && b.look === 'crown' && an) {
+      const base = this.crownTex(it, b, sd), hw = an[2], dx = sd === 'e' ? -0.06 : sd === 'se' ? -0.03 : sd === 'ne' ? -0.04 : 0, cxh = an[0] + dx * hw, cyh = an[1] + hw * CROWN_Y, W = hw * CROWN_W, Hh = W * 0.5;
+      for (const k of ['_b', '_f']) { const im = this.textures.get(base + k).getSourceImage(); if (k === '_b') g.globalCompositeOperation = 'destination-over'; g.drawImage(im, (cxh - cell / 2 - W / 2) * sc, (cyh - cell * 0.86 - Hh / 2) * sc, W * sc, Hh * sc); g.globalCompositeOperation = 'source-over'; }
+    } else if (HL && HL[look] && HL[look][sd] && an && this.textures.exists('helms')) {
       const r = HL[look][sd], [hx, hy, fw, fh, hox, hoy, ww] = r, hw = an[2], LZ = b && b.look === 'crown' ? 1.12 : 1, w = ww * hw * LZ, cxh = an[0] + hox * hw + ww * hw / 2, top = an[1] + hoy * hw + (LZ > 1 ? ww * hw * 0.16 : 0);
       const [hk2, hn2] = this.helmTex(it, look, sd), hf = hn2 ? this.textures.getFrame(hk2, hn2) : this.textures.get(hk2).get();
       if (hf) { g.drawImage(hf.source.image, hf.cutX, hf.cutY, hf.cutWidth, hf.cutHeight, (cxh - cell / 2 - w / 2) * sc, (top - cell * 0.86) * sc, w * sc, w * sc * fh / fw); }
@@ -748,12 +752,30 @@ export class LegacyWorld extends Phaser.Scene {
     this.shield.setTexture(key).setDisplaySize(sz * ss, hw * 0.76 * ss).setFlipX(flip).setPosition(spr.x + rx * ca - ry * sa, spr.y + rx * sa + ry * ca).setDepth(spr.depth + (O[2] ? 0.03 : -0.01)).setAlpha(spr.alpha).setAngle(spr.angle).setVisible(true);
     if (spr.isTinted && spr.tintFill) this.shield.setTintFill(0xff5060); else this.shield.clearTint();
   }
+  crownTex(it, b, d) {
+    const gg = (it.g | 0) >= 4 ? 4 : (it.g | 0) >= 2 ? 2 : 0, Lk = this.get('itLook') ? this.get('itLook')(it) : null, hue = Math.round(b.hue || 0), sat = b.sat || 1, side = d === 'e' || d === 'se' || d === 'ne' ? 1 : 0, base = `crw3_${side}_${gg}_${hue}_${Lk ? Lk.c.slice(1) : 'x'}`;
+    if (!this.textures.exists(base + '_f')) { const C = crownCanvas(gg, hue, sat, Lk && Lk.c, side); this.textures.addCanvas(base + '_f', C.f); this.textures.addCanvas(base + '_b', C.b); }
+    return base;
+  }
+  syncCrown(it, b, d, an, spr, sc, flip) {
+    const base = this.crownTex(it, b, d), hw = an[2], cell = 256, ss = Math.abs(spr.scaleX) || sc;
+    const side = d === 'e' || d === 'se' || d === 'ne', dx = d === 'e' ? -0.06 : d === 'se' ? -0.03 : d === 'ne' ? -0.04 : 0;
+    const cxh = an[0] + dx * hw, cyh = an[1] + hw * CROWN_Y, rx = (cxh - cell / 2) * ss * (flip ? -1 : 1), ry = (cyh - cell * 0.86) * ss, ra = spr.rotation, ca = Math.cos(ra), sa = Math.sin(ra);
+    const X = spr.x + rx * ca - ry * sa, Y = spr.y + rx * sa + ry * ca, W = hw * CROWN_W * ss, Hh = W * 0.5;
+    for (const [img, k, dz] of [[this.helm, '_f', 0.02], [this.helmB, '_b', -0.005]]) {
+      img.setTexture(base + k).setOrigin(0.5, 0.5).setDisplaySize(W, Hh).setFlipX(flip).setPosition(X, Y).setDepth(spr.depth + dz).setAlpha(spr.alpha).setAngle(spr.angle).setVisible(spr.visible);
+      if (spr.isTinted && spr.tintFill) img.setTintFill(0xff5060); else img.clearTint();
+    }
+  }
   syncHelm(S, spr, sc, flip, al) {
     const B = this.get('B'), it = this.vis(S.eq && S.eq.head), b = it && B[it.b];
     const H = this.registry.get('helms'), look = it && (H && H[it.b] ? it.b : b && b.art);
-    if (!H || !H[look] || !this.textures.exists('helms')) { this.helm.setVisible(false); return; }
+    if (!H || !H[look] || !this.textures.exists('helms')) { this.helm.setVisible(false); if (this.helmB) this.helmB.setVisible(false); return; }
     const fr = (spr.anims && spr.anims.currentFrame && spr.anims.currentFrame.textureFrame) || spr.frame.name || 's_0', [d, idx] = fr.split('_'), act = (spr.texture.key.split('_').pop());
     const A = this.anchors[this.heroKey] || this.anchors.hero_a; const L = A && A[act] && A[act][d]; const an = L && (L[+idx] || L[0]);
+    // 1/1 18:41 요청(161): 관은 머리 둘레를 감싸는 띠 — 앞쪽 반은 머리 위(이마 위)에, 뒤쪽 반은 머리 뒤로 가려지게 두 장으로 그린다
+    if (b && b.look === 'crown' && an) { this.syncCrown(it, b, d, an, spr, sc, flip); return; }
+    if (this.helmB) this.helmB.setVisible(false);
     const r = H[look][d];
     if (!an || !r) { this.helm.setVisible(false); return; }
     const [, , fw, fh, ox, oy, ww] = r, hw = an[2], cell = 256;
@@ -848,6 +870,36 @@ function shade(hex, k) {
 }
 
 // 월계관 그림(투구 칸 크기에 맞춰 캔버스로 그림). d: 바라보는 방향(s, se, e, ne, n), g: 0 은 / 2 금 / 4 빛
+// 관 띠: 가로 CROWN_W×머리폭, 세로 그 절반. 띠 가운데는 정수리에서 CROWN_Y×머리폭 아래
+const CROWN_W = 0.98, CROWN_Y = 0.27;
+function crownCanvas(g, hue, sat, tint, side) {
+  const W = 192, H = 96, u = W / CROWN_W; // u = 머리폭 1만큼의 픽셀
+  const hh = ((200 + (hue || 0)) % 360 + 360) % 360, sv = Math.max(20, Math.min(80, 48 * (sat || 1)));
+  const light = tint || `hsl(${hh} ${sv}% 86%)`, mid = `hsl(${hh} ${sv + 8}% 70%)`, dark = `hsl(${hh} ${sv + 12}% 38%)`;
+  const edge = g >= 4 ? '#fffbe6' : g >= 2 ? '#f2c94c' : '#e6edf3', glow = g >= 4 ? `hsl(${hh} 90% 80%)` : null;
+  const cx0 = W / 2, cy0 = H / 2, rx = u * (side ? 0.33 : 0.355), ry = u * 0.135, L = u * 0.095;
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const out = { f: mk(), b: mk() };
+  for (const part of ['b', 'f']) {
+    const x = out[part].getContext('2d'), front = part === 'f';
+    const leaf = (px, py, ang, len, shade) => { x.save(); x.translate(px, py); x.rotate(ang); const gr = x.createLinearGradient(-len, 0, len, 0); gr.addColorStop(0, shade ? mid : light); gr.addColorStop(0.6, mid); gr.addColorStop(1, dark); x.fillStyle = gr; x.beginPath(); x.moveTo(-len, 0); x.quadraticCurveTo(-len * 0.1, -len * 0.62, len, 0); x.quadraticCurveTo(-len * 0.1, len * 0.62, -len, 0); x.fill(); x.strokeStyle = edge; x.lineWidth = Math.max(0.8, len * 0.09); x.stroke(); x.strokeStyle = dark; x.lineWidth = Math.max(0.6, len * 0.05); x.beginPath(); x.moveTo(-len * 0.8, 0); x.lineTo(len * 0.8, 0); x.stroke(); x.restore(); };
+    // 줄기(띠)
+    x.strokeStyle = mid; x.lineWidth = Math.max(1.2, u * 0.018); x.beginPath(); x.ellipse(cx0, cy0, rx, ry, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); x.stroke();
+    if (glow) { x.shadowColor = glow; x.shadowBlur = 6; }
+    // 잎: 뒤(정수리 쪽 가운데)에서 앞(이마 가운데)으로 양쪽에서 모여 오는 월계관. 앞 가운데는 살짝 비운다
+    const N = 12;
+    for (const sd of [-1, 1]) for (let i = 0; i < N; i++) {
+      const t = (i + 0.5) / N, th = Math.PI / 2 + sd * (Math.PI * 0.08 + t * Math.PI * 0.9); // 앞 가운데(π/2)에서 시작해 뒤로
+      const isF = Math.sin(th) > 0; if (isF !== front) continue;
+      const px = cx0 + Math.cos(th) * rx, py = cy0 + Math.sin(th) * ry, tx = -Math.sin(th) * rx, ty = Math.cos(th) * ry, ta = Math.atan2(ty, tx) + (sd > 0 ? Math.PI : 0);
+      const out2 = i % 2 ? 1 : -1, tilt = 0.32 * out2, len = L * (isF ? 1 : 0.85) * (0.85 + 0.3 * Math.abs(Math.cos(th)));
+      leaf(px + Math.cos(ta + tilt) * len * 0.55, py + Math.sin(ta + tilt) * len * 0.55 - (out2 > 0 ? len * 0.18 : 0), ta + tilt, len, !isF);
+    }
+    x.shadowBlur = 0;
+    if (front && !side) { x.fillStyle = g >= 4 ? '#ffffff' : g >= 2 ? '#f2c94c' : light; x.strokeStyle = dark; x.lineWidth = 1; x.beginPath(); x.arc(cx0, cy0 + ry, Math.max(2.2, L * 0.3), 0, Math.PI * 2); x.fill(); x.stroke(); }
+  }
+  return out;
+}
 function laurelCanvas(W, H, d, g, hue, sat, tint) {
   // 1/1 요청: 잎 색은 같은 세트 갑옷 색(서리꽃은 얼음빛 파랑)에 맞추고, 등급은 잎 가장자리 빛으로만(은·금·빛)
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
