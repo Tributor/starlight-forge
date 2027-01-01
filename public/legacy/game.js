@@ -3193,13 +3193,13 @@ let XR=null;
  if(hit){XR={ok:1,fresh:after>before,id:hit.id,t:Date.now()};return}
  let best=null,bo=0;for(const r of HR){if(hrKnown(r))continue;const o=ks.filter(k=>r.m[k]).length;if(o>bo){bo=o;best=r}}
  if(best&&bo>=1){S.hrh=S.hrh||{};S.hrh[best.id]=Math.max(S.hrh[best.id]||0,bo)}XR={ok:0,close:best&&bo>=2?best.id:null,t:Date.now()}}}
-function hrHint(r){const n=(S.hrh&&S.hrh[r.id])|0,ks=Object.keys(r.m);const shown=ks.slice(0,Math.min(ks.length-1,Math.max(1,n)));return ks.map(k=>shown.includes(k)?`<span class="hrk">${artIco(k,18)||''}${esc(MAT[k][0])}</span>`:'<span class="hrk q">?</span>').join('<i>+</i>')}
+function hrHint(r){const n=(S.hrh&&S.hrh[r.id])|0,ks=Object.keys(r.m);const shown=ks.slice(0,Math.min(ks.length-1,Math.max(1,n)));return ks.map(k=>shown.includes(k)?`<button class="hrk hrput" data-a="xput" data-k="${k}" title="솥에 넣기">${artIco(k,18)||''}${esc(MAT[k][0])}</button>`:'<span class="hrk q">?</span>').join('<i>+</i>')}
 pExp=function(){const known=HR.filter(hrKnown),pool=Object.keys(MAT).filter(k=>(S.mat[k]||0)>0);S.shgd=S.shgd||{};
  let h='';
  if(!S.shgd.exp)h+=`<div class="shg"><div class="row"><b class="sp">비법 실험은 숨은 제작법을 찾는 곳이에요</b><button class="chip" data-a="shgd" data-k="exp">알겠어요</button></div><ol><li>아래 재료를 눌러 <b>솥에 넣어요</b> (두 가지 이상, 여러 번 누르면 개수가 늘어요)</li><li><b>섞어 보기</b>를 눌러요</li><li>맞는 조합이면 <b>비법이 열리고</b> 바로 만들어져요. 틀리면 넣은 재료가 하나씩 사라지지만, 가까우면 힌트가 나와요</li></ol></div>`;
  else h+=`<button class="chip shgq" data-a="shgd" data-k="exp">쓰는 법 보기</button>`;
  if(XR&&Date.now()-XR.t<6000){const r=XR.id&&HR.find(x=>x.id===XR.id),c=XR.close&&HR.find(x=>x.id===XR.close);h+=XR.ok?`<div class="xres ok"><span class="xbig">${r?icoOf(r.out[1],56):'✦'}</span><div><b>${XR.fresh?'✦ 새 비법 발견!':'완성!'}</b><div>${esc(r?r.n:'')}</div></div></div>`:`<div class="xres no"><span class="xbig">💨</span><div><b>펑! 실패했어요</b><div>${c?'느낌이 와요: '+esc(c.hint):'다른 재료를 섞어 볼까요?'}</div></div></div>`}
- h+=`<div class="card"><div class="row"><h3 class="sp">찾은 비법</h3><b class="hrcnt">${known.length} / ${HR.length}</b></div><div class="bar" style="height:8px;margin:4px 0 8px"><i style="width:${known.length/HR.length*100}%;background:linear-gradient(90deg,#c48cff,#ffd34a)"></i></div><div class="hrl">${HR.map((r,i)=>{const k=hrKnown(r),[t,o,q]=r.out;return k?`<div class="hrc ok"><span class="hri">${icoOf(o,36)}</span><div class="sp"><b>${esc(r.n)}</b><div class="muted" style="font-size:11.5px">${Object.entries(r.m).map(([m,n])=>`${esc(MAT[m][0])} ${n}`).join(' + ')}</div></div><button class="btn w" data-a="hrdo" data-k="${i}" ${hrMax(r)?'':'disabled'}>만들기</button></div>`:`<div class="hrc"><span class="hri sil">${icoOf(o,36)}</span><div class="sp"><b>??? <span class="muted" style="font-weight:400">재료 ${Object.keys(r.m).length}가지</span></b><div class="hrh">${hrHint(r)}</div><div class="muted" style="font-size:11.5px">${esc(r.hint)}</div></div></div>`}).join('')}</div></div>`;
+ h+=`<div class="card"><div class="row"><h3 class="sp">찾은 비법</h3><b class="hrcnt">${known.length} / ${HR.length}</b></div><div class="bar" style="height:8px;margin:4px 0 8px"><i style="width:${known.length/HR.length*100}%;background:linear-gradient(90deg,#c48cff,#ffd34a)"></i></div><div class="hrl">${HR.map((r,i)=>{const k=hrKnown(r),[t,o,q]=r.out;return k?`<div class="hrc ok"><button class="hri hrfill" data-a="xfill" data-k="${i}" title="재료를 솥에 넣기">${icoOf(o,36)}</button><div class="sp"><b>${esc(r.n)}</b><div class="hrmats">${Object.entries(r.m).map(([m,n])=>`<button class="hrk hrput${(S.mat[m]||0)>=n?'':' lack'}" data-a="xput" data-k="${m}" data-n="${n}">${artIco(m,18)||''}${esc(MAT[m][0])} ${n}<small>(${S.mat[m]||0})</small></button>`).join('<i>+</i>')}</div></div><button class="btn w" data-a="hrdo" data-k="${i}" ${hrMax(r)?'':'disabled'}>만들기</button></div>`:`<div class="hrc"><button class="hri sil hrfill" data-a="xhint" data-k="${i}" title="아는 재료를 솥에 넣기">${icoOf(o,36)}</button><div class="sp"><b>??? <span class="muted" style="font-weight:400">재료 ${Object.keys(r.m).length}가지</span></b><div class="hrh">${hrHint(r)}</div><div class="muted" style="font-size:11.5px">${esc(r.hint)}</div></div></div>`}).join('')}</div></div>`;
  const inP=Object.entries(XP).filter(([k,v])=>v>0);
  h+=`<div class="card xcard"><div class="pot"><div class="potin">${inP.length?inP.map(([k,v])=>`<button class="xin" data-a="xsub" data-k="${k}">${artIco(k,30)||''}<b>×${v}</b></button>`).join(''):'<span class="muted">아래에서 재료를 골라 넣어요</span>'}</div><div class="btns" style="justify-content:center;margin-top:8px"><button class="btn big shbuyb" data-a="xmix" ${inP.length>=2?'':'disabled'}>섞어 보기</button><button class="btn o" data-a="xclr">비우기</button></div></div>
  <div class="grid shg2" style="margin-top:8px">${pool.map(k=>`<button class="it shi${XP[k]?' sel':''}" data-a="xadd" data-k="${k}" style="--g:${MAT[k][1]}">${artIco(k,36)||matIco(k)}<span class="cnm">${esc(MAT[k][0])}</span><em class="pr">보유 ${S.mat[k]}</em>${XP[k]?`<i class="shb deal">넣음 ${XP[k]}</i>`:''}</button>`).join('')||'<p class="muted">재료가 없어요</p>'}</div></div>`;
@@ -3332,7 +3332,7 @@ $('pB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b|
  case'autosalv':S.autoSalv=+b.dataset.v;save();renderP();break;
  case'autog':S.autoG=S.autoG!==0?0:1;break;
  case'sel':sel=sel===id?null:id;break;
- case'equip':if(f&&!f.eq){const s=B[f.it.b].s;const old=S.eq[s];S.bag=S.bag.filter(x=>x!==f.it);S.eq[s]=f.it;if(old)S.bag.push(old);recompute();toast(`${iname(f.it)} 장착`);/* 12/31 요청: 장착하고 나면 장비 설명 창을 닫는다(기존 장비 창이 뜨던 것) */sel=null}break;
+ case'equip':if(f&&!f.eq){const s=B[f.it.b].s;const old=S.eq[s];S.bag=S.bag.filter(x=>x!==f.it);S.eq[s]=f.it;if(old)S.bag.push(old);/* 1/1 요청 163: 두 손 무기(양손검·활·지팡이)를 들면 방패는 못 든다 */let _w2=null;if(typeof twoHand==='function'&&twoHand()&&S.eq.off){if(s==='off'){S.bag=S.bag.filter(x=>x!==f.it);S.eq.off=old||null;if(old)S.bag=S.bag.filter(x=>x!==old);S.bag.push(f.it);recompute();toast('두 손 무기를 든 동안에는 방패를 들 수 없어요','#ffb3b3');sel=null;break}const sh=S.eq.off;S.eq.off=null;S.bag.push(sh);_w2=`두 손 무기라 ${iname(sh)}을(를) 가방에 넣었어요`}recompute();toast(`${iname(f.it)} 장착`);if(_w2)setTimeout(()=>toast(_w2,'#9fd8ff'),600);/* 12/31 요청: 장착하고 나면 장비 설명 창을 닫는다(기존 장비 창이 뜨던 것) */sel=null}break;
  case'uneq':if(f&&f.eq){if(S.bag.length>=BAGMAX){toast('가방이 가득 찼어요');break}S.eq[f.eq]=null;S.bag.push(f.it);recompute()}break;
  case'salv':if(f&&!f.eq){const d=salv(f.it);S.mat.dust=(S.mat.dust||0)+d;S.bag=S.bag.filter(x=>x!==f.it);sel=null;toast(`별가루 +${d}`)}break;
  case'sell':if(f&&!f.eq){const g=sellP(f.it);S.gold+=g;S.bag=S.bag.filter(x=>x!==f.it);sel=null;toast(`${fmt(g)}골드 받았어요`)}break;
@@ -3781,7 +3781,7 @@ RC.push({o:'sh1',c:'a',r:2,m:{wood:4,leather:2}},{o:'sh2',c:'a',r:5,m:{ore:4,woo
 for(const r of RC.slice(-10))for(const k2 in r.m)if(!MAT[k2])delete r.m[k2];
 for(let t=6;t<=20;t++){const a=B['xa'+t];if(!a)continue;const f=Math.pow(1.42,t-5),P0=String(a.n).split(' ')[0],o={hue:a.hue||0,sat:a.sat||1,bri:a.bri||1,set:'t'+t};B['xsh'+t]=Object.assign({},o,{n:`${P0} 방패`,s:'off',t,def:Math.round(34*f),hp:Math.round(200*f)});B['xbr'+t]=Object.assign({},o,{n:`${P0} 팔찌`,s:'wrist',t,atk:Math.round(28*f),hp:Math.round(130*f)});
  const rg=RC.find(x=>x.o==='xg'+t),rr=RC.find(x=>x.o==='xr'+t);if(rg)RC.push({o:'xsh'+t,c:'a',r:rg.r,fl:rg.fl,m:Object.assign({},rg.m)});if(rr)RC.push({o:'xbr'+t,c:'e',r:rr.r,fl:rr.fl,m:Object.assign({},rr.m)})}
-function twoHand(){const w=S.eq.weapon,b=w&&B[w.b];return !!(b&&(b.wt==='bow'||b.wt==='staff'))}
+function twoHand(){const w=S.eq.weapon,b=w&&B[w.b];return !!(b&&(b.wt==='bow'||b.wt==='staff'||b.g2))}
 function shieldOn(){return !!(S.eq.off&&!twoHand())}
 function blkCh(){const it=S.eq.off;if(!it||twoHand())return 0;const b=B[it.b];return Math.min(30,6+(b.t||1)*1.6+(it.g||0)+(it.e||0)*.3)}
 {const _cs=calcStats;calcStats=function(){if(S&&S.eq.off&&twoHand()){const o=S.eq.off;S.eq.off=null;try{return _cs.apply(this,arguments)}finally{S.eq.off=o}}return _cs.apply(this,arguments)}}
@@ -3923,6 +3923,66 @@ window.__introReady=1;if(typeof S!=='undefined'&&S)try{introPanes()}catch(e){dia
 {const _rl=renderLabels;renderLabels=function(){_rl.apply(this,arguments);const N_=window.SFNET;if(N_&&N_.draw)try{N_.draw(cx,now)}catch(e){}}}
 {const _fc3=finishCraft;finishCraft=function(){_fc3.apply(this,arguments);const R=MG&&MG.res;if(R&&R.it)NET.emit('craft:done',{it:R.it})}}
 {const _rd=reqDone;reqDone=function(i){const q=S.req&&S.req[i];_rd.apply(this,arguments);if(q&&!(S.req||[]).includes(q))NET.emit('req:done',{})}}
+/* 1/1 요청 163: 양손검 — 검술로 성장하는 두 손 무기. 한손검보다 공격력 40% 높고 더 넓게 베지만 방패는 못 든다. 검 스킬 그대로 씀 */
+{const GS0=[['gs1','나무 양손검',1],['gs2','청동 양손검',2],['gs3','은빛 대검',3],['gs4','별철 대검',4],['gs5','서리 대검',5]];
+ for(const[k,n,t]of GS0){const sb=B['sw'+t];B[k]={n,s:'weapon',wt:'sword',g2:1,t,atk:Math.round(sb.atk*1.4)}}
+ for(const[k,,t]of GS0){const r=RC.find(x=>x.o==='sw'+t);if(r){const m={};for(const q in r.m)m[q]=Math.ceil(r.m[q]*1.5);RC.push({o:k,c:'w',r:r.r+1,m})}}
+ for(let t=6;t<=20;t++){const sb=B['xs'+t];if(!sb)continue;B['xd'+t]=Object.assign({},sb,{n:sb.n.replace(/검$/,'대검'),g2:1,atk:Math.round(sb.atk*1.4),art:'gs5'});const r=RC.find(x=>x.o==='xs'+t);if(r){const m={};for(const q in r.m)m[q]=Math.ceil(r.m[q]*1.5);RC.push({o:'xd'+t,c:'w',r:r.r,fl:r.fl,m})}}
+ Object.assign(WN,{gsword:'양손검'});
+ const _sl3=statLines;statLines=function(it){let h=_sl3.apply(this,arguments);const b=it&&B[it.b];if(b&&b.g2)h=h.replace('</dl>','<dt class="sub">두 손 무기</dt><dd class="sub">공격력이 한손검보다 40% 높고, 방패는 들 수 없어요</dd></dl>');return h}}
+/* 1/1 요청 165: 비법 — 재료 그림을 누르면 가진 재료를 솥에 넣는다(찾은 비법은 그림을 누르면 한 번에 다 넣기). 없으면 모자란 재료를 알려 준다 */
+{const need=(m)=>{const lack=Object.entries(m).filter(([k,q])=>(S.mat[k]||0)<q).map(([k,q])=>`${MAT[k][0]} ${q-(S.mat[k]||0)}개`);return lack};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="xput"],[data-a="xfill"],[data-a="xhint"]');if(!b)return;e.stopPropagation();e.preventDefault();const a=b.dataset.a;
+  if(a==='xput'){const k=b.dataset.k,n=+b.dataset.n||1,have=S.mat[k]||0;if(!have){toast(`재료가 부족해요 · ${MAT[k][0]}이(가) 없어요`,'#ffb3b3');return}XP[k]=b.dataset.n?Math.min(have,n):Math.min(have,(XP[k]||0)+1);toast(`${MAT[k][0]} ${XP[k]}개를 솥에 넣었어요`,'#c9b6ff')}
+  else if(a==='xfill'){const r=HR[+b.dataset.k];if(!r)return;const lack=need(r.m);if(lack.length){toast('재료가 부족해요 · '+lack.join(', ')+' 모자라요','#ffb3b3');return}XP={};for(const k in r.m)XP[k]=r.m[k];toast(`'${r.n}' 재료를 솥에 넣었어요 · 섞어 보기를 누르세요`,'#c9b6ff')}
+  else{const r=HR[+b.dataset.k];if(!r)return;const n=(S.hrh&&S.hrh[r.id])|0,ks=Object.keys(r.m),shown=ks.slice(0,Math.min(ks.length-1,Math.max(1,n)));const got=shown.filter(k=>(S.mat[k]||0)>0);if(!got.length){toast('재료가 부족해요 · 아는 재료를 갖고 있지 않아요','#ffb3b3');return}for(const k of got)XP[k]=Math.max(XP[k]||0,1);toast(`아는 재료 ${got.map(k=>MAT[k][0]).join('·')}를 솥에 넣었어요 · 나머지는 찾아보세요`,'#c9b6ff')}
+  try{sfx('click')}catch(_){}renderP()},true)}
+/* 1/1 요청 164: 스킬 포인트 — 레벨이 오를수록 포인트가 더 든다(1~10레벨 1점, 11~20 2점, 21~30 3점). 공격 스킬 최대 30, 패시브 최대 20, 궁극기(100·300·500·800레벨) 최대 5(한 번에 5점). 새 패시브 4개. 바뀐 규칙에 맞춰 예전 포인트는 한 번 모두 돌려준다 */
+Object.assign(PSV,{
+ p_regen:{g:'전투',n:'회복력',mx:10,lv:20,d:l=>`1초마다 최대 체력의 ${(l*.1).toFixed(1)}% 회복`},
+ p_dodge:{g:'전투',n:'날렵한 몸놀림',mx:10,lv:25,d:l=>`공격을 ${(l*.8).toFixed(1)}% 확률로 피해요`},
+ p_boss:{g:'전투',n:'거인 사냥꾼',mx:10,lv:40,d:l=>`보스·중간 보스에게 주는 피해 +${l*4}%`},
+ c_dur:{g:'제작',n:'장비 손질',mx:10,lv:15,d:l=>`장비 내구도가 ${l*4}% 덜 닳아요`}});
+PSK.length=0;PSK.push(...Object.keys(PSV));
+const ULT={u_star:{n:'별빛 대폭발',lv:100,cd:60,d:'둘레의 모든 적에게 엄청난 별빛 폭발 (위력 900%)'},u_time:{n:'시간 멈춤',lv:300,cd:90,d:'둘레 500 안의 적을 4초 동안 멈춰요'},u_forge:{n:'대장장이의 분노',lv:500,cd:120,d:'15초 동안 공격력 +80%, 공격속도 +40%'},u_meteor:{n:'별똥비',lv:800,cd:100,d:'앞쪽 넓은 곳에 별똥별 20개를 떨어뜨려요 (한 개 위력 350%)'}};
+for(const k in ULT){AS[k]={n:ULT[k].n,t:'sword',r:1,cd:ULT[k].cd,d:ULT[k].d,ult:1};if(!ASK.includes(k))ASK.push(k)}
+Object.assign(SKIA,{u_star:'star',u_time:'frostring',u_forge:'whirl',u_meteor:'meteor'});
+const SPMX=k=>AS[k]?(AS[k].ult?5:30):PSV[k]?PSV[k].mx*2:0;
+const spCost=(k,l)=>AS[k]&&AS[k].ult?5:1+Math.floor(l/10);
+const spSpent=(k,l)=>{let n=0;for(let i=AS[k]&&AS[k].b?1:0;i<l;i++)n+=spCost(k,i);return n};
+const spEarned=lv=>lv+Math.floor(lv/10)*2;
+{const _r=asReq;asReq=function(k){return AS[k]&&AS[k].ult?ULT[k].lv:_r(k)}}
+/* 패시브 11레벨부터는 한 레벨이 0.6레벨 만큼 */
+{const _p=psv;psv=function(k){const l=spLv(k);if(!l)return 0;const e=l<=10?l:10+(l-10)*.6,p=PSV[k];return e+(p&&p.tw&&typeof tpk==='function'&&tpk(p.tw)?2:0)}}
+{const _cd2=asCd;asCd=function(k){if(AS[k]&&AS[k].ult)return AS[k].cd*(1-.06*(spLv(k)-1));return AS[k].cd*Math.max(.55,1-.03*(asR(k)-1))*(1-psv('p_cd')*.02)}}
+let SPMG=0;function spMigrate(){if(!S||S.spv===2||SPMG)return;SPMG=1;S.spv=2;const base=Object.fromEntries(Object.entries(S.spl||{}).filter(([x])=>AS[x]&&AS[x].b).map(([x])=>[x,1]));const had=Object.keys(S.spl||{}).some(x=>!(AS[x]&&AS[x].b));S.spl=base;S.sp=spEarned(S.lv);S.slots=S.slots.map(x=>x&&asLearned(x)?x:null);SPMG=0;if(had)setTimeout(()=>toast(`스킬 포인트 규칙이 바뀌어 포인트 ${S.sp}점을 모두 돌려드렸어요 · 스킬 창에서 다시 배워요`,'#9be7ff'),2500);try{recompute()}catch(e){}}
+{const _si=spInit;spInit=function(){_si();if(S&&S.spv!==2&&S.spl)spMigrate()}}
+{const _ex2=extraStats;extraStats=function(st){_ex2(st);if(P&&P.uforge>0){st.atkP+=80;st.aspd+=40}}}
+{const _hp3=hurtPlayer;hurtPlayer=function(a,o){if(P&&!(P.inv>0||P.dead>0)&&Math.random()*100<psv('p_dodge')*.8){texts.push({x:PX(P.x,P.y)+14,y:PY(P.x,P.y)-74,s:'피함!',c:'#bfffe0',t:0,vy:-40});return}return _hp3.call(this,a,o)}}
+{const _hm=hitMob;hitMob=function(o,m,sk){if(o&&(o.boss||o.mid)&&psv('p_boss'))m*=1+psv('p_boss')*.04;return _hm.call(this,o,m,sk)}}
+if(typeof durWear==='function'){const _dw=durWear;durWear=function(sl,amt){return _dw.call(this,sl,(amt||0)*(1-psv('c_dur')*.04))}}
+{const _st=spTick;spTick=function(dt){_st(dt);if(!P||P.dead>0)return;const r=psv('p_regen');if(r&&P.hp<ST.hp)P.hp=Math.min(ST.hp,P.hp+ST.hp*r*.001*dt);if(P.uforge>0){P.uforge-=dt;if(P.uforge<=0){P.uforge=0;recompute()}}}}
+{const _ca3=castAS;castAS=function(k){if(!k||!ULT[k])return _ca3.apply(this,arguments);if(paused||!P||P.dead>0)return;P.cd=P.cd||{};if(!asLearned(k)){toast(`레벨 ${ULT[k].lv}부터 스킬 창에서 배워요`);return}if(P.cd[k]>0)return;P.cd[k]=asCd(k);P.gather=null;P.go=null;const m=1+.2*(spLv(k)-1),sk=WSK[wtype()]||'sword';
+ if(k==='u_star'){shake=.6;flash=.4;flashC='#fff3c0';sfx('boom',{gap:0});for(let i=0;i<3;i++)fx.push({k:'boom',x:P.x,y:P.y,t:-i*.12,d:.6,r:160+i*90,c:['#fff3c0','#ffd34a','#c8a8ff'][i]});for(const o of mobs)if(!o.dead&&Math.hypot(o.x-P.x,o.y-P.y)-o.r<360)hitMob(o,9*m,sk);wtext(P.x,P.y,70,'별빛 대폭발!','#ffd34a',{big:1})}
+ else if(k==='u_time'){sfx('magic',{gap:0});fx.push({k:'boom',x:P.x,y:P.y,t:0,d:1,r:500,c:'rgba(180,210,255,.45)'});for(const o of mobs)if(!o.dead&&Math.hypot(o.x-P.x,o.y-P.y)<500){o.stun=Math.max(o.stun||0,4*(1+.1*(spLv(k)-1)))}wtext(P.x,P.y,70,'시간 멈춤!','#bfe0ff',{big:1})}
+ else if(k==='u_forge'){P.uforge=15;recompute();sfx('rank',{gap:0});shake=.3;fx.push({k:'boom',x:P.x,y:P.y,t:0,d:.6,r:130,c:'#ff8a3a'});wtext(P.x,P.y,70,'대장장이의 분노!','#ff8a3a',{big:1})}
+ else if(k==='u_meteor'){const t=nearestMob(560),cx0=t?t.x:P.x+Math.cos(P.face)*300,cy0=t?t.y:P.y+Math.sin(P.face)*300;for(let i=0;i<20;i++)fx.push({k:'warn',x:cx0+rand(-230,230),y:cy0+rand(-170,170),r:70,t:-i*.11,d:.45,ally:1,sk,mult:3.5*m,c:'#ffb35c'});sfx('charge',{gap:0});wtext(P.x,P.y,70,'별똥비!','#ffb35c',{big:1})}
+ hud()}}
+asPanel=function(){spInit();const wt=wtype();const cst=k=>spCost(k,spLv(k)),nx=k=>spLv(k)>=SPMX(k)?'최고 레벨':`${cst(k)}점`;
+ let h=`<div class="card spbox"><div class="row"><h3 style="margin:0">스킬</h3><span class="sp"></span><b class="spn">남은 포인트 ${S.sp||0}</b></div><p class="muted" style="margin:6px 0">레벨이 오를 때마다 포인트 1점(10레벨마다 2점 더)을 받아요. 스킬 레벨이 오를수록 한 번에 드는 포인트가 늘어요: 1~10레벨 1점, 11~20레벨 2점, 21~30레벨 3점. 궁극기는 100·300·500·800레벨에 열리고 한 번에 5점이에요.</p>
+ <div class="tabs">${[['act','공격 스킬'],['ult','궁극기'],['cb','패시브 · 전투'],['cf','패시브 · 제작·생활']].map(([k,n])=>`<button class="${STAB===k?'on':''}" data-a="stab" data-k="${k}">${n}</button>`).join('')}</div>`;
+ if(STAB==='act'||STAB==='ult'){for(const k of ASK){const a=AS[k];if(!!a.ult!==(STAB==='ult'))continue;const l=spLv(k),req=asReq(k),mx=SPMX(k),c=cst(k),can=!a.b&&l<mx&&(S.sp||0)>=c&&S.lv>=req,at=S.slots.indexOf(k),ok=asLearned(k);const wok=!a.w||a.w===(wt==='staff'?'staff':wt);
+   h+=`<div class="skc ${ok?'':'lock'}"><b>${a.n} <span class="muted">${a.ult?'궁극기 · 모든 무기':a.w?WN[a.w]+' 전용':'모든 무기'}${a.b?' · 기본 공격 스킬':''}</span></b><span class="rk">${ok?(a.b&&!l?'기본':`Lv ${Math.max(1,l)}/${mx}`):'Lv '+req+' 필요'}</span><div class="muted">${a.d} · 재사용 ${asCd(k).toFixed(1)}초${ok?` · 위력 +${Math.round(((a.ult?1+.2*(l-1):asMul(k))-1)*100)}%`:''}${a.w&&!wok?' · 지금 무기로는 못 써요':''}</div>
+   <div class="btns" style="margin:4px 0 0">${!a.b?`<button class="btn ${can?'w':'o'}" data-a="splearn" data-k="${k}" ${l>=mx?'disabled':''}>${l?'레벨 올리기':'배우기'} (${nx(k)})</button>`:''}${ok&&!a.b?[0,1,2,3,4].map(i=>`<button class="btn ${at===i?'w':'o'}" data-a="slot" data-k="${k}" data-i="${i}">칸 ${i+1}</button>`).join(''):''}</div></div>`}}
+ else{const grp=STAB==='cb'?['전투']:['제작','생활'];for(const gname of grp){h+=`<h3 style="margin:10px 0 4px">${gname}</h3>`;for(const k of PSK){const p=PSV[k];if(p.g!==gname)continue;const l=spLv(k),mx=SPMX(k),bon=psv(k)-(l<=10?l:10+(l-10)*.6),c=cst(k),can=l<mx&&(S.sp||0)>=c&&S.lv>=p.lv;
+   h+=`<div class="skc ${l?'':'lock'}"><b>${p.n}</b><span class="rk">${l?`Lv ${l}/${mx}`:`Lv ${p.lv} 필요`}</span><div class="muted">${l?p.d(+psv(k).toFixed(1)):p.d(1)+' (1레벨 기준)'}${bon>0?' · 이 마을 보너스 +2레벨':p.tw?` · ${TPK[p.tw]?TPK[p.tw].n:''} 마을에서 +2레벨`:''}${l>=10&&l<mx?' · 11레벨부터는 효과가 조금씩 덜 올라요':''}</div><div class="btns" style="margin:4px 0 0"><button class="btn ${can?'w':'o'}" data-a="splearn" data-k="${k}" ${l>=mx?'disabled':''}>${l?'레벨 올리기':'배우기'} (${nx(k)})</button></div></div>`}}}
+ h+=`<div class="btns"><button class="btn r" data-a="spreset">포인트 되돌리기 (골드 ${fmt(spResetCost())})</button></div></div>`;
+ h+=`<div class="card"><h3>숨은 칭호</h3>${HT.map(x=>S.hid[x.k]?`<div class="skc"><b>${x.n}</b><div class="muted">${x.d}</div></div>`:`<div class="skc"><b>???</b><div class="muted">${x.h}</div></div>`).join('')}</div>`;return h};
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="splearn"],[data-a="spreset"]');if(!b||b.disabled)return;e.stopPropagation();e.preventDefault();spInit();const a=b.dataset.a,k=b.dataset.k;
+ if(a==='splearn'){const isA=!!AS[k],mx=SPMX(k),req=isA?asReq(k):PSV[k].lv,c=spCost(k,spLv(k));if(S.lv<req){toast(`레벨 ${req}부터 배울 수 있어요`);return}if(spLv(k)>=mx){toast('이미 최고 레벨이에요');return}if((S.sp||0)<c){toast(`포인트가 부족해요 · ${c}점 필요 (남은 ${S.sp||0}점)`,'#ffb3b3');return}
+  S.spl[k]=spLv(k)+1;S.sp-=c;sfx('rank');toast(`${isA?AS[k].n:PSV[k].n} Lv ${S.spl[k]} · ${c}점 사용`,'#ffd34a');if(isA&&S.spl[k]===1&&!S.slots.includes(k)){const i=S.slots.indexOf(null);if(i>=0){S.slots[i]=k;toast(`스킬 링 ${i+1}번에 끼웠어요`)}}recompute()}
+ else{const c=spResetCost();if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return}S.gold-=c;let n=0;for(const x in S.spl)n+=spSpent(x,S.spl[x]);S.spl=Object.fromEntries(Object.entries(S.spl).filter(([x])=>AS[x]&&AS[x].b).map(([x])=>[x,1]));S.sp=(S.sp||0)+n;S.slots=S.slots.map(x=>x&&asLearned(x)?x:null);toast(`포인트 ${n}점을 돌려받았어요`);recompute()}
+ save();hud();openP('skill')},true);
 /* 1/1 요청 158·160: 창·방패·팔찌·양손검 등급별 아이콘 그림(gear_ico). 높은 층 것은 5단계 그림에 그 세트 색을 입힌다 */
 {const GI={lc1:[5,4,118,120],lc2:[133,4,118,120],lc3:[261,4,118,120],lc4:[388,4,119,120],lc5:[517,4,117,120],sh1:[4,132,120,120],sh2:[143,132,98,120],sh3:[271,132,97,120],sh4:[400,132,96,120],sh5:[527,132,97,120],br1:[4,260,120,119],br2:[132,261,120,117],br3:[260,261,120,117],br4:[388,261,120,117],br5:[516,263,120,114],gs1:[6,388,115,120],gs2:[134,388,116,120],gs3:[262,388,115,120],gs4:[390,388,115,120],gs5:[518,388,115,120]},IX=41,SRC='./legacy/art/gear_ico.png';
  for(const k in GI){const r=GI[k];ART.map['i_'+k]=[r[0],r[1],r[2],r[3],IX]}

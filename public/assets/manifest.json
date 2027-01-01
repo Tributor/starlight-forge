@@ -863,6 +863,34 @@
    "file": "sprites/hero_staff_frost_hurt.png",
    "cell": 256,
    "frames": 4
+  },
+  {
+   "key": "hero_gs",
+   "action": "idle",
+   "file": "sprites/hero_gs_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_gs",
+   "action": "walk",
+   "file": "sprites/hero_gs_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs",
+   "action": "attack",
+   "file": "sprites/hero_gs_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs",
+   "action": "hurt",
+   "file": "sprites/hero_gs_hurt.png",
+   "cell": 256,
+   "frames": 4
   }
  ],
  "images": [],
@@ -2463,6 +2491,7 @@
  "anchors": [
   "hero_a",
   "hero_bow",
-  "hero_staff"
+  "hero_staff",
+  "hero_gs"
  ]
 }

@@ -9,10 +9,11 @@ import MANIFEST from '../../public/assets/manifest.json';
 import ANCHORS_HERO_A from '../../public/assets/anchors_hero_a.json';
 import ANCHORS_HERO_BOW from '../../public/assets/anchors_hero_bow.json';
 import ANCHORS_HERO_STAFF from '../../public/assets/anchors_hero_staff.json';
+import ANCHORS_HERO_GS from '../../public/assets/anchors_hero_gs.json';
 import HELMS from '../../public/assets/helms.json';
 // 갑옷별 주인공 시트(hero_a_plate 등)의 머리 위치도 함께 읽는다
 const ANCHORS_MORE = import.meta.glob(['../../public/assets/anchors_hero_a_*.json', '../../public/assets/anchors_hero_bow_*.json', '../../public/assets/anchors_hero_staff_*.json'], { eager: true, import: 'default' });
-const ANCHORS = { hero_a: ANCHORS_HERO_A, hero_bow: ANCHORS_HERO_BOW, hero_staff: ANCHORS_HERO_STAFF };
+const ANCHORS = { hero_a: ANCHORS_HERO_A, hero_bow: ANCHORS_HERO_BOW, hero_staff: ANCHORS_HERO_STAFF, hero_gs: ANCHORS_HERO_GS };
 for (const [p, v] of Object.entries(ANCHORS_MORE)) ANCHORS[p.split('/').pop().replace(/^anchors_|\.json$/g, '')] = v;
 
 // 진짜 그림이 있는 캐릭터의 빠진 동작은 자동 그림 대신 비슷한 동작으로 채운다

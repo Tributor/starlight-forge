@@ -910,3 +910,5 @@ input,button,select,textarea{color-scheme:only light}
 #dunIn.mini .dirib{display:inline-block!important;visibility:visible!important}
 
 /* 1/1 159: 골드 모자라 꺼진 단추 */button.gdis{opacity:.5;filter:saturate(.5);cursor:not-allowed}
+
+/* 1/1 165 비법 재료 누르기 */button.hrk{border:1px solid rgba(160,120,220,.45);background:rgba(255,255,255,.55);border-radius:8px;padding:1px 6px;font:inherit;font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;color:inherit}button.hrk.lack{opacity:.55}button.hrk small{opacity:.7;margin-left:2px}button.hri{border:0;background:none;padding:0;cursor:pointer}.hrmats{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:3px}.hrmats i{font-style:normal;opacity:.6}

@@ -20,6 +20,11 @@ for sh in man['sheets']:
             blue = (px[..., 2] > px[..., 0] + 25) & (px[..., 2] > 140) & (px[..., 1] > px[..., 0])
             ys0 = np.nonzero(a)[0]
             if len(ys0): a = a & ~(blue & (np.arange(cell)[:, None] < ys0.min() + (ys0.max() - ys0.min()) * .4))
+            # 양손검: 머리 위·옆으로 솟은 칼날(회색 쇠)도 머리로 치지 않는다
+            if 'gs' in key:
+                r_, g_, b_ = px[..., 0], px[..., 1], px[..., 2]
+                grey = (np.abs(r_ - g_) < 24) & (np.abs(g_ - b_) < 30) & (np.maximum(np.maximum(r_, g_), b_) > 95)
+                a = a & ~grey
             ys, xs = np.nonzero(a)
             if len(ys) < 50: L.append(L[-1] if L else [cell / 2, cell * .2, 40]); continue
             y0, y1 = ys.min(), ys.max(); H = y1 - y0
