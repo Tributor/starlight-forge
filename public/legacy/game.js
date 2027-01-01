@@ -430,7 +430,7 @@ function cloudCard(){const who=CL.site?(CL.me?`<b>${esc(CL.me.name||'구글 계�
 /* ---------- 아이템 ---------- */
 const enhM=e=>1+e*.1+Math.max(0,e-5)*.06+Math.max(0,e-10)*.12+Math.max(0,e-15)*.25;
 function rollSub(ilv,ex,boost,force){const pool=SUB.filter(s=>!ex.includes(s.k));const s=force?SUB.find(x=>x.k===force):pick(pool);return{k:s.k,v:+(s.v(ilv)*boost).toFixed(1)}}
-function mkItem(bid,g,o={}){const b=B[bid];const ilv=o.ilv||b.t*8;const it={id:S.uid++,b:bid,g,e:0,c:o.c?1:0,by:o.by||'',ilv,v:+(o.v||rand(.92,1.08)).toFixed(3),subs:[],p:0};
+function mkItem(bid,g,o={}){const b=B[bid];const ilv=o.ilv||Math.round(b.t*8*(b.lg?1.35:1));const it={id:S.uid++,b:bid,g,e:0,c:o.c?1:0,by:o.by||'',ilv,v:+(o.v||rand(.92,1.08)).toFixed(3),subs:[],p:0};
  if(b.s!=='tool')for(let i=0;i<g;i++)it.subs.push(rollSub(ilv,it.subs.map(s=>s.k),(1+g*.12)*(o.boost||1)));return it}
 function mainOf(it){const b=B[it.b],o={};const m=(it.dur!=null&&it.dur<=0?.5:1)*GR[it.g].m*(it.c?1.12:.9)*it.v*enhM(it.e)*(1+.03*(it.gl||0))*(it.aw?1.25*(1+.1*(awSt(it)-1)):1);for(const k of['atk','def','hp'])if(b[k])o[k]=b[k]*m;if(b.mspd)o.mspd=b.mspd*(1+it.g*.15);if(b.gt)o.gt=b.gt+Math.floor(it.g/2)+Math.floor((it.e||0)/4);return o}
 const subMul=it=>1+.1*Math.floor(it.e/5);
@@ -2896,7 +2896,7 @@ function itLook(it){if(!it||it.nm||!it.subs)return null;const s=it.g>=2&&it.subs
 const CZ={};function colorize(n,col,amt){const key=n+col+amt;if(key in CZ)return CZ[key];const r=ART.map[n];let c=null;try{c=document.createElement('canvas');c.width=r[2];c.height=r[3];const g=c.getContext('2d');g.drawImage(AI(r),r[0],r[1],r[2],r[3],0,0,r[2],r[3]);
  const id=g.getImageData(0,0,r[2],r[3]),d=id.data,tr=parseInt(col.slice(1,3),16),tg=parseInt(col.slice(3,5),16),tb=parseInt(col.slice(5,7),16);
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const L=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,k=L<.5?2*L:1,hi=L<.5?0:(L-.5)*2;const nr=tr*k+(255-tr)*hi,ng=tg*k+(255-tg)*hi,nb=tb*k+(255-tb)*hi;d[i]=d[i]*(1-amt)+nr*amt;d[i+1]=d[i+1]*(1-amt)+ng*amt;d[i+2]=d[i+2]*(1-amt)+nb*amt}g.putImageData(id,0,0)}catch(e){c=null}CZ[key]=c;return c}
-const CZU={};function icoIt(it,sz){if(!it)return'';if(it.ic&&/^u0_/.test(it.ic)&&B[it.b]&&B[it.b].s==='ring'){let h=0;for(const ch of String(it.nm||it.b))h=(h*31+ch.charCodeAt(0))>>>0;it.ic=UQ0.ring[h%5]}const k=it.ic||it.b,L=it.ic?null:itLook(it);let h=null;
+const CZU={};function icoIt(it,sz){if(!it)return'';if(it.ic&&/^u0_/.test(it.ic)&&B[it.b]&&B[it.b].s==='ring'){let h=0;for(const ch of String(it.nm||it.b))h=(h*31+ch.charCodeAt(0))>>>0;it.ic=UQ0.ring[h%5]}const k=it.ic||it.b,L=it.ic||(B[it.b]&&B[it.b].lg)?null:itLook(it);let h=null;
  if(L&&ART.ok){const al=icoAlias(k),ik='i_'+(al?al.a:k);if(ART.map[ik]){const key=ik+L.c;let u=CZU[key];if(u===undefined){const c=colorize(ik,L.c,L.a);try{u=c?c.toDataURL():null}catch(e){u=null}CZU[key]=u}if(u){const r=ART.map[ik],s=sz/Math.max(r[2],r[3]);h=`<img class="aic" src="${u}" style="width:${(r[2]*s).toFixed(1)}px;height:${(r[3]*s).toFixed(1)}px" alt="">`}}}
  if(!h)h=icoOf(k,sz);if(h&&it.g>=3)h=`<span class="glw g${it.g}">${h}</span>`;return h}
 {const _aw=artWeapon;artWeapon=function(k,p,fl,s,bob){const it=S.eq.weapon,L=itLook(it);if(!L||!ART.ok){_aw(k,p,fl,s,bob);if(it)wepFx(k,p,fl,s,bob,it,null);return}
@@ -4055,9 +4055,9 @@ function slotPhantom(d){return d&&(d.name||'모험가')==='모험가'&&(d.lv|0)<
    그 레벨대 층 보스만 떨구는 전용 재료로 만들고, 같은 레벨대 층 장비보다 35% 강하다. 2·4·6부위 세트 효과 */
 const LGS=[
  {k:'a',lv:200,n:'창공 기사',mk:'lgq_a',mn:'창공 결정',mc:'#8fd8ff',ma:'star',mh:190,hue:195,look:'plate',head:'helm',m:1},
- {k:'b',lv:300,n:'심해 군주',mk:'lgq_b',mn:'심해 진주핵',mc:'#3fd9c0',ma:'scale',mh:160,hue:165,look:'scale',head:'crown',m:1.35},
+ {k:'b',lv:300,n:'심해 군주',mk:'lgq_b',mn:'심해 진주핵',mc:'#3fd9c0',ma:'scale',mh:160,hue:165,look:'scale',head:'helm',m:1.35},
  {k:'c',lv:500,n:'흑요 제왕',mk:'lgq_c',mn:'흑요 왕핵',mc:'#ff5a5a',ma:'star',mh:350,hue:350,look:'plate',head:'helm',m:1.8},
- {k:'d',lv:700,n:'용왕',mk:'lgq_d',mn:'용왕의 심장석',mc:'#ffb43c',ma:'scale',mh:30,hue:35,look:'scale',head:'crown',m:2.4},
+ {k:'d',lv:700,n:'용왕',mk:'lgq_d',mn:'용왕의 심장석',mc:'#ffb43c',ma:'scale',mh:30,hue:35,look:'scale',head:'helm',m:2.4},
  {k:'e',lv:900,n:'별의 명장',mk:'lgq_e',mn:'별핵 결정',mc:'#c79bff',ma:'star',mh:270,hue:275,look:'frost',head:'crown',m:3.1}];
 const LGSL=[['sw','xs','weapon','검','sw5',5],['gs','xd','weapon','대검','gs5',8],['lc','xl','weapon','창','lc5',5],['bw','xw','weapon','장궁','bw5',5],['st','xt','weapon','지팡이','st5',5],
  ['hd','xh','head','','',4],['ar','xa','body','','',6],['gl','xg','hands','건틀릿','gl4',4],['bt','xb','feet','장화','bt4',4],['sh','xsh','off','방패','sh5',5],['br','xbr','wrist','팔찌','br5',4]];
@@ -4081,6 +4081,9 @@ for(const G of LGS){const fl=lgFloor(G.lv),T=tierOfFloor(fl),bi=Math.min(BANDSPE
   if(L.length>1&&Math.random()<.3){const G2=L[Math.floor(Math.random()*(L.length-1))];addMat(G2.mk,1,m.x,m.y)}}catch(e){}}}
 /* 장비 설명: 착용 레벨 */
 {const _sl=statLines;statLines=function(it){const h=_sl(it),r=lgReq(it);if(!r)return h;const ok=S.lv>=r;return`<div class="lgreq ${ok?'ok':'no'}">Lv ${r} 이상 착용${ok?'':` · 지금 Lv ${S.lv}`}</div>`+h}}
+/* 고급 장비 아이콘(lg_ico) */
+{const GI={"lga_sw":[2,2,188,188],"lga_gs":[194,2,188,188],"lga_lc":[386,2,188,188],"lga_bw":[578,2,188,188],"lga_st":[770,2,188,188],"lga_hd":[962,2,188,188],"lga_ar":[1154,2,188,188],"lga_gl":[1346,2,188,188],"lga_bt":[1538,2,188,188],"lga_sh":[1730,2,188,188],"lga_br":[1922,2,188,188],"lgb_sw":[2,194,188,188],"lgb_gs":[194,194,188,188],"lgb_lc":[386,194,188,188],"lgb_bw":[578,194,188,188],"lgb_st":[770,194,188,188],"lgb_hd":[962,194,188,188],"lgb_ar":[1154,194,188,188],"lgb_gl":[1346,194,188,188],"lgb_bt":[1538,194,188,188],"lgb_sh":[1730,194,188,188],"lgb_br":[1922,194,188,188],"lgc_sw":[2,386,188,188],"lgc_gs":[194,386,188,188],"lgc_lc":[386,386,188,188],"lgc_bw":[578,386,188,188],"lgc_st":[770,386,188,188],"lgc_hd":[962,386,188,188],"lgc_ar":[1154,386,188,188],"lgc_gl":[1346,386,188,188],"lgc_bt":[1538,386,188,188],"lgc_sh":[1730,386,188,188],"lgc_br":[1922,386,188,188],"lgd_sw":[2,578,188,188],"lgd_gs":[194,578,188,188],"lgd_lc":[386,578,188,188],"lgd_bw":[578,578,188,188],"lgd_st":[770,578,188,188],"lgd_hd":[962,578,188,188],"lgd_ar":[1154,578,188,188],"lgd_gl":[1346,578,188,188],"lgd_bt":[1538,578,188,188],"lgd_sh":[1730,578,188,188],"lgd_br":[1922,578,188,188],"lge_sw":[2,770,188,188],"lge_gs":[194,770,188,188],"lge_lc":[386,770,188,188],"lge_bw":[578,770,188,188],"lge_st":[770,770,188,188],"lge_hd":[962,770,188,188],"lge_ar":[1154,770,188,188],"lge_gl":[1346,770,188,188],"lge_bt":[1538,770,188,188],"lge_sh":[1730,770,188,188],"lge_br":[1922,770,188,188]},IX=42,SRC='./legacy/art/lg_ico.png';for(const k in GI){const r=GI[k];ART.map['i_'+k]=[r[0],r[1],r[2],r[3],IX]}
+ const im=new Image();im.onload=()=>{ART.imgs[IX]=im;const st=document.createElement('style');st.textContent=`.ai${IX}{background-image:url("${SRC}")}`;document.head.appendChild(st);try{texCache=null;if(PAN)hud()}catch(e){}};im.src=SRC}
 /* 1/1 요청 158·160: 창·방패·팔찌·양손검 등급별 아이콘 그림(gear_ico). 높은 층 것은 5단계 그림에 그 세트 색을 입힌다 */
 {const GI={lc1:[5,4,118,120],lc2:[133,4,118,120],lc3:[261,4,118,120],lc4:[388,4,119,120],lc5:[517,4,117,120],sh1:[4,132,120,120],sh2:[143,132,98,120],sh3:[271,132,97,120],sh4:[400,132,96,120],sh5:[527,132,97,120],br1:[4,260,120,119],br2:[132,261,120,117],br3:[260,261,120,117],br4:[388,261,120,117],br5:[516,263,120,114],gs1:[6,388,115,120],gs2:[134,388,116,120],gs3:[262,388,115,120],gs4:[390,388,115,120],gs5:[518,388,115,120]},IX=41,SRC='./legacy/art/gear_ico.png';
  for(const k in GI){const r=GI[k];ART.map['i_'+k]=[r[0],r[1],r[2],r[3],IX]}
