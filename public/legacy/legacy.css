@@ -884,3 +884,27 @@ input,button,select,textarea{color-scheme:only light}
  body[data-pan="enh"] #pB .btns{margin:4px 0!important;gap:4px!important}
  body[data-pan="enh"] #pB .stb+p.muted{font-size:11px;margin:2px 0}
 }
+.bpsil.sh{filter:brightness(0) opacity(.42)}
+.bpsil{display:inline-block}
+.tabs.sm button{font-size:12px;padding:4px 10px}
+/* 1/1 요청(155): 거래소·상점·가방에서 칸을 눌러도 목록이 가려지지 않게 — 자세히 보기 창은 아래쪽 절반만, 안에서 스크롤, 사기 단추는 늘 보이게 */
+#pB .selsheet{max-height:min(54vh,460px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#pB .selsheet .btns{position:sticky;bottom:0;z-index:2;background:inherit;padding-top:6px}
+#pB .selsheet.shsheet .btns{background:linear-gradient(180deg,rgba(247,236,211,0),#f3e6c8 30%)}
+#pB .selsheet .selx{position:sticky;top:0;float:right;z-index:3}
+/* 156: 던전 안내 — 반투명, 화면 위쪽 가운데, 플레이를 막지 않음 */
+#dunIn.mini{inset:auto 0 auto 0!important;top:calc(var(--hudB,150px) + 8px)!important;display:flex!important;justify-content:center;padding:0 12px!important;background:none!important;pointer-events:none!important;opacity:0;transition:opacity .6s,transform .6s;transform:translateY(-10px)}
+#dunIn.mini.on{opacity:1;transform:none}
+#dunIn.mini .dibox{pointer-events:auto;max-width:340px;width:auto;padding:10px 18px 12px!important;text-align:center;background:rgba(24,14,8,.62)!important;backdrop-filter:blur(3px);border-radius:14px;box-shadow:0 0 0 1.5px rgba(241,210,122,.7),0 8px 24px rgba(0,0,0,.35)!important;transform:none!important;color:#fff4dc}
+#dunIn.mini .dibox h2{font-size:24px;margin:4px 0 2px}
+#dunIn.mini .dirib{display:inline-block;font-size:12px;padding:3px 18px!important;background:var(--tc,#ffd34a);color:#2a1a08}
+#dunIn.mini .diboss{font-size:13px;color:#ffe9b0}
+#dunIn.mini .ditr{font-size:12px;color:#d9c8a8;margin-top:2px}
+#dunIn.mini .dihint{font-size:11px;color:#bfae90;margin-top:4px}
+#dunIn.mini ul,#dunIn.mini .dibtn,#dunIn.mini .dix{display:none}
+.dirows{margin:4px 0 0;padding-left:0;list-style:none;font-size:13px;line-height:1.5}
+#dunIn.mini .dibox{border:1px solid rgba(241,210,122,.55)!important;pointer-events:none!important;background:rgba(20,12,6,.5)!important;max-height:none;overflow:visible}
+#dunIn.mini .dibox::before{display:none}
+#dunIn.mini .dirib{position:static!important;transform:none!important;margin:0 auto 2px;opacity:.95}
+#dunIn.mini .dibox h2{margin:2px 0!important}
+#dunIn.mini .dirib{display:inline-block!important;visibility:visible!important}

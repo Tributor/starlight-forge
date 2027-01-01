@@ -114,6 +114,7 @@ export class LegacyWorld extends Phaser.Scene {
     this.mobSpr = new Map(); this.npcSpr = new Map();
     this.player = this.add.sprite(0, 0, 'hero_a_idle', 's_0').setOrigin(0.5, 0.86);
     this.helm = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 1).setVisible(false);
+    this.shield = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 0.5).setVisible(false);
     this.anchors = {};
     window.__dollDraw = (g, w, h, di, t) => { try { return this.drawDoll(g, w, h, di, t); } catch (e) { return false; } };
     for (const k of (this.registry.get('anchorKeys') || ['hero_a', 'hero_bow', 'hero_staff'])) { const j = this.cache.json.get('anchors_' + k); if (j) this.anchors[k] = j; }
@@ -536,6 +537,7 @@ export class LegacyWorld extends Phaser.Scene {
     if (P.hurt > 0 && P.hurt < 0.12) spr.clearTint();
     this.pShadow.setPosition(x, y + 1).setScale(0.5, 0.46).setDepth(y - 1);
     this.syncHelm(S, spr, sc, flip, al);
+    try { this.syncShield(S, spr, sc, flip); } catch (e) { this.shield.setVisible(false); }
     // 각성한 무기: 몸 주위에 빛의 기운(무기 등급 색)이 맴돈다
     const wi = S.eq && S.eq.weapon;
     if (wi && wi.aw) {
@@ -577,13 +579,13 @@ export class LegacyWorld extends Phaser.Scene {
     const gc = gear('hands', [null, '#c8915a', '#d9a066', '#d4dbe6', '#b99cff', '#bfe6ff']), bc = gear('feet', [null, '#8a5a34', '#a8703e', '#6fb7ff', '#a48fe0', '#9fd3ff']);
     const base = look ? `hero_a_${look}` : 'hero_a', gid = S.eq.hands && S.eq.hands.b, bid = S.eq.feet && S.eq.feet.b;
     // 12/31 요청: 칼마다 생김새가 달라 보이게. 칼날을 재질 색(나무·청동·은·별철·서리)으로 칠하고, 높은 등급은 빛이 난다
-    const wi = S.eq && S.eq.weapon, wb = wi && B && B[wi.b], WT = wb && wb.wt === 'sword' ? SWORD_TINT[Math.min(5, Math.max(1, wb.t || 1))] : null;
+    const wi = S.eq && S.eq.weapon, wb = wi && B && B[wi.b], WT = wb && (wb.wt === 'sword' || wb.wt === 'spear') ? Object.assign({}, SWORD_TINT[Math.min(5, Math.max(1, wb.t || 1))], wb.wt === 'spear' ? { sp: 1 } : null) : null;
     if (!L && !gc && !bc && !hc && !WT) return base;
     return this.tintBody(look, L, gc, bc, gc && gid, bc && bid, hc, null, WT) || base;
   }
   // 갑옷 부분(머리 아래, 갑옷 색 범위)은 접두어 색, 장갑(손)·신발(발) 부분은 그 장비 색으로 물들인 시트를 만든다. 만드는 동안은 원래 색으로 보인다
   tintBody(look, L, gc, bc, gid, bid, hc, baseKey, WT, WX) {
-    const key = `${baseKey || 'hero_a'}_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) + (gid || '') : 'x'}_${bc ? bc.slice(1) + (bid || '') : 'x'}_${hc ? hc.slice(1) : 'x'}${WT ? '_w' + WT.k + 's2' : ''}${WX ? '_' + WX.t + WX.k + 'v2' : ''}`;
+    const key = `${baseKey || 'hero_a'}_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) + (gid || '') : 'x'}_${bc ? bc.slice(1) + (bid || '') : 'x'}_${hc ? hc.slice(1) : 'x'}${WT ? '_w' + WT.k + (WT.sp ? 'p' : '') + 's2' : ''}${WX ? '_' + WX.t + WX.k + 'v2' : ''}`;
     if (WT && !this.swordArt) { this.swordArt = new Image(); this.swordArt.src = 'assets/swords.png'; }
     const SA = WT && SWORD_ART[WT.k] && this.swordArt && this.swordArt.complete && this.swordArt.naturalWidth ? SWORD_ART[WT.k] : null;
     if (WT && !SA && !(this.swordArt && this.swordArt.complete)) return null; // 칼 그림이 오기 전에는 잠깐 기본 그림
@@ -674,6 +676,7 @@ export class LegacyWorld extends Phaser.Scene {
         const hx = d.hilt[0] - ux * bl * 0.05, hy = d.hilt[1] - uy * bl * 0.05, gc = A2.gy + 26, reach = bl * 1.1 * A2.lm, sc2 = reach / gc, ang = Math.atan2(uy, ux) + Math.PI / 2;
         g.save(); g.beginPath(); g.rect(d.e.fi * cell, d.e.r * cell, cell, cell); g.clip(); g.globalCompositeOperation = 'destination-over';
         g.translate(hx, hy); g.rotate(ang); const dw = A2.w * sc2 * A2.wm, dh = 256 * sc2;
+        if (WT.sp) { g.restore(); drawSpear(g, d, cell, WT.k, act); continue; }
         const cut = Math.min(256, gc + 20); g.drawImage(this.swordArt, A2.x, 0, A2.w, cut, -dw / 2, -gc * sc2, dw, cut * sc2); g.restore(); // 손 뒤로 삐져나오는 끝장식은 잘라 낸다
       }
       if (gid || bid) gearDeco(g, M, W, c.height, cell, A[act], dirs, gid, bid);
@@ -687,6 +690,8 @@ export class LegacyWorld extends Phaser.Scene {
   }
   // 투구 그림을 아이콘과 같은 접두어 색으로 물들인다(가방 아이콘과 같은 규칙)
   helmTex(it, look, d) {
+    // 1/1 요청(136): '관' 투구는 월계관 — 등급별로 은빛(일반·고급)·금빛(희귀·걸작)·빛나는 잎(전설)
+    { const Bm = this.get('B'), bb = it && Bm && Bm[it.b]; if (bb && bb.look === 'crown') { const f = this.textures.getFrame('helms', `${look}_${d}`); if (f) { const gg = (it.g | 0) >= 4 ? 4 : (it.g | 0) >= 2 ? 2 : 0, Lk = this.get('itLook') ? this.get('itLook')(it) : null, hue = Math.round(bb.hue || 0), sat = bb.sat || 1, key = `lau2_${d}_${gg}_${hue}_${Lk ? Lk.c.slice(1) : 'x'}`; if (!this.textures.exists(key)) this.textures.addCanvas(key, laurelCanvas(f.cutWidth, f.cutHeight, d, gg, hue, sat, Lk && Lk.c)); return [key, null]; } } }
     const L = this.get('itLook') ? this.get('itLook')(it) : null;
     if (!L) return ['helms', `${look}_${d}`];
     const key = `hc_${look}_${d}_${L.c}_${L.a}`;
@@ -716,13 +721,33 @@ export class LegacyWorld extends Phaser.Scene {
     const B = this.get('B'), it = this.vis(S.eq && S.eq.head), b = it && B[it.b], HL = this.registry.get('helms'), look = it && (HL && HL[it.b] ? it.b : b && b.art);
     const A = this.anchors[hk] || this.anchors.hero_a, L = A && A.idle && A.idle[sd], an = L && (L[fi] || L[0]);
     if (HL && HL[look] && HL[look][sd] && an && this.textures.exists('helms')) {
-      const r = HL[look][sd], [hx, hy, fw, fh, hox, hoy, ww] = r, hw = an[2], w = ww * hw, cxh = an[0] + hox * hw + w / 2, top = an[1] + hoy * hw;
+      const r = HL[look][sd], [hx, hy, fw, fh, hox, hoy, ww] = r, hw = an[2], LZ = b && b.look === 'crown' ? 1.12 : 1, w = ww * hw * LZ, cxh = an[0] + hox * hw + ww * hw / 2, top = an[1] + hoy * hw + (LZ > 1 ? ww * hw * 0.16 : 0);
       const [hk2, hn2] = this.helmTex(it, look, sd), hf = hn2 ? this.textures.getFrame(hk2, hn2) : this.textures.get(hk2).get();
       if (hf) { g.drawImage(hf.source.image, hf.cutX, hf.cutY, hf.cutWidth, hf.cutHeight, (cxh - cell / 2 - w / 2) * sc, (top - cell * 0.86) * sc, w * sc, w * sc * fh / fw); }
     }
+    // 1/1: 방패도 가방 그림에 같이
+    { const si = S.eq && S.eq.off, sb = si && B && B[si.b], w1 = S.eq && S.eq.weapon, wb1 = w1 && B && B[w1.b];
+      if (sb && !(wb1 && (wb1.wt === 'bow' || wb1.wt === 'staff')) && an) { const O = { s: [0.4, 1.78], se: [0.3, 1.78], e: [0.08, 1.72], ne: [-0.3, 1.72], n: [-0.4, 1.76] }[sd] || [0.4, 1.78], view = sd === 'e' ? 'side' : (sd === 'n' || sd === 'ne') ? 'back' : 'front', t = Math.min(5, sb.t || 1), hue = (sb.t || 1) > 5 ? Math.round(sb.hue || 0) : null;
+        const sc2 = shieldCanvas(view, t, hue, si.g | 0), hw = an[2], w = hw * (view === 'side' ? 0.34 : 0.6), h = hw * 0.76, cxs = an[0] + O[0] * hw, cys = an[1] + O[1] * hw;
+        if (view === 'side') g.globalCompositeOperation = 'destination-over'; g.drawImage(sc2, (cxs - cell / 2 - w / 2) * sc, (cys - cell * 0.86 - h / 2) * sc, w * sc, h * sc); g.globalCompositeOperation = 'source-over'; } }
     g.restore(); return true;
   }
   // 투구: 방향마다 캐릭터가 실제로 쓴 모습에서 오려 낸 그림을, 프레임마다 잰 머리 위치(가운데·정수리·폭)에 맞춰 씌운다
+  // 1/1 요청(140): 방패 — 검·창을 들 때 반대 팔에 든다. 방향마다 팔 위치에 맞추고, 옆모습에서는 몸 뒤로
+  syncShield(S, spr, sc, flip) {
+    const B = this.get('B'), it = S.eq && S.eq.off, b = it && B && B[it.b], w0 = S.eq && S.eq.weapon, wb = w0 && B && B[w0.b];
+    if (!b || (wb && (wb.wt === 'bow' || wb.wt === 'staff')) || !spr.visible) { this.shield.setVisible(false); return; }
+    const fr = (spr.anims && spr.anims.currentFrame && spr.anims.currentFrame.textureFrame) || spr.frame.name || 's_0', [d, idx] = fr.split('_'), act = (spr.texture.key.split('_').pop());
+    const A = this.anchors[this.heroKey] || this.anchors.hero_a; const L = A && A[act] && A[act][d]; const an = L && (L[+idx] || L[0]);
+    if (!an) { this.shield.setVisible(false); return; }
+    const O = { s: [0.4, 1.78, 1], se: [0.3, 1.78, 1], e: [0.08, 1.72, 0], ne: [-0.3, 1.72, 1], n: [-0.4, 1.76, 1] }[d] || [0.4, 1.78, 1];
+    const view = d === 'e' ? 'side' : (d === 'n' || d === 'ne') ? 'back' : 'front', t = Math.min(5, b.t || 1), hue = Math.round(b.hue || 0), key = `shd_${view}_${t}_${(b.t || 1) > 5 ? hue : 0}_${Math.min(4, it.g | 0)}`;
+    if (!this.textures.exists(key)) this.textures.addCanvas(key, shieldCanvas(view, t, (b.t || 1) > 5 ? hue : null, it.g | 0));
+    const hw = an[2], cell = 256, cxs = an[0] + O[0] * hw, cys = an[1] + O[1] * hw, ss = Math.abs(spr.scaleX) || sc, sz = hw * (view === 'side' ? 0.34 : 0.6);
+    const rx = (cxs - cell / 2) * ss * (flip ? -1 : 1), ry = (cys - cell * 0.86) * ss, ra = spr.rotation, ca = Math.cos(ra), sa = Math.sin(ra);
+    this.shield.setTexture(key).setDisplaySize(sz * ss, hw * 0.76 * ss).setFlipX(flip).setPosition(spr.x + rx * ca - ry * sa, spr.y + rx * sa + ry * ca).setDepth(spr.depth + (O[2] ? 0.03 : -0.01)).setAlpha(spr.alpha).setAngle(spr.angle).setVisible(true);
+    if (spr.isTinted && spr.tintFill) this.shield.setTintFill(0xff5060); else this.shield.clearTint();
+  }
   syncHelm(S, spr, sc, flip, al) {
     const B = this.get('B'), it = this.vis(S.eq && S.eq.head), b = it && B[it.b];
     const H = this.registry.get('helms'), look = it && (H && H[it.b] ? it.b : b && b.art);
@@ -732,7 +757,7 @@ export class LegacyWorld extends Phaser.Scene {
     const r = H[look][d];
     if (!an || !r) { this.helm.setVisible(false); return; }
     const [, , fw, fh, ox, oy, ww] = r, hw = an[2], cell = 256;
-    const w = ww * hw, cxh = an[0] + ox * hw + w / 2, top = an[1] + oy * hw;
+    const LZ = b && b.look === 'crown' ? 1.12 : 1, w = ww * hw * LZ, cxh = an[0] + ox * hw + ww * hw / 2, top = an[1] + oy * hw + (LZ > 1 ? ww * hw * 0.16 : 0);
     { const [hk2, hn2] = this.helmTex(it, look, d); if (hn2) this.helm.setTexture(hk2, hn2); else this.helm.setTexture(hk2); } this.helm.setOrigin(0.5, 0);
     // 12/31 투구 점검: 몸 그림의 실제 크기·기울기·뒤집기를 그대로 따라가게(때릴 때 몸이 커지거나 기울어도 머리에 붙어 있게)
     const ss = Math.abs(spr.scaleX) || sc, rx = (cxh - cell / 2) * ss * (flip ? -1 : 1), ry = (top - cell * 0.86) * ss, ra = spr.rotation, ca = Math.cos(ra), sa = Math.sin(ra);
@@ -821,3 +846,68 @@ function shade(hex, k) {
   const [r, g, b] = rgb(hex); const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
   return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join('');
 }
+
+// 월계관 그림(투구 칸 크기에 맞춰 캔버스로 그림). d: 바라보는 방향(s, se, e, ne, n), g: 0 은 / 2 금 / 4 빛
+function laurelCanvas(W, H, d, g, hue, sat, tint) {
+  // 1/1 요청: 잎 색은 같은 세트 갑옷 색(서리꽃은 얼음빛 파랑)에 맞추고, 등급은 잎 가장자리 빛으로만(은·금·빛)
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const hh = ((200 + (hue || 0)) % 360 + 360) % 360, sv = Math.max(20, Math.min(80, 48 * (sat || 1)));
+  const light = tint || `hsl(${hh} ${sv}% 86%)`, mid = `hsl(${hh} ${sv + 8}% 72%)`, dark = `hsl(${hh} ${sv + 10}% 42%)`;
+  const edge = g >= 4 ? '#fffbe6' : g >= 2 ? '#f2c94c' : '#e6edf3', glow = g >= 4 ? `hsl(${hh} 90% 80%)` : null;
+  const back = d === 'n' || d === 'ne', side = d === 'e' || d === 'ne' || d === 'se';
+  const cx0 = W / 2, cy0 = H * 0.62, rx = W * (side ? 0.36 : 0.4), ry = H * (side ? 0.2 : 0.24), L = Math.max(4, Math.min(W * 0.13, H * 0.44));
+  const leaf = (px, py, ang, len, dim) => { x.save(); x.translate(px, py); x.rotate(ang); const gr = x.createLinearGradient(0, -len, 0, len); gr.addColorStop(0, light); gr.addColorStop(0.55, mid); gr.addColorStop(1, dark); x.globalAlpha = dim ? 0.82 : 1; x.fillStyle = gr; x.beginPath(); x.moveTo(0, -len); x.quadraticCurveTo(len * 0.7, 0, 0, len); x.quadraticCurveTo(-len * 0.7, 0, 0, -len); x.fill(); x.strokeStyle = edge; x.lineWidth = Math.max(0.7, len * 0.12); x.stroke(); x.globalAlpha = 1; x.strokeStyle = dark; x.lineWidth = Math.max(0.5, len * 0.07); x.beginPath(); x.moveTo(0, -len * 0.8); x.lineTo(0, len * 0.8); x.stroke(); x.restore(); };
+  // 가는 줄기(관의 테)
+  x.strokeStyle = mid; x.lineWidth = Math.max(1, H * 0.035); x.beginPath(); x.ellipse(cx0, cy0, rx, ry, 0, 0, Math.PI * 2); x.stroke();
+  if (glow) { x.shadowColor = glow; x.shadowBlur = Math.max(3, W * 0.06); }
+  const n = 8;
+  for (const pass of [0, 1]) for (const sd of [-1, 1]) for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n, th = u * Math.PI * 0.96, px = cx0 + Math.sin(sd * th) * rx, py = cy0 - Math.cos(th) * ry * (back ? -1 : 1);
+    const front = back ? u < 0.5 : u > 0.5; if ((pass === 0) === front) continue;
+    const tang = Math.atan2(Math.sin(th) * ry * (back ? -1 : 1), sd * Math.cos(th) * rx);
+    leaf(px, py, tang + Math.PI / 2 + (i % 2 ? 0.65 : -0.65), L * (front ? 1 : 0.78), !front);
+  }
+  if (!back) { x.shadowBlur = 0; x.fillStyle = g >= 4 ? '#ffffff' : g >= 2 ? '#f2c94c' : light; x.strokeStyle = dark; x.lineWidth = 0.8; x.beginPath(); x.arc(cx0, cy0 + ry, Math.max(1.6, L * 0.34), 0, Math.PI * 2); x.fill(); x.stroke(); }
+  return c;
+}
+
+// 1/1 요청(140): 창 — 칼날 자리에서 찾은 손 위치·방향을 따라 긴 자루와 창날을 그린다(단계별 색)
+const SPEAR_C = { 1: ['#c9925a', '#8a5a2e', '#d8c6a0'], 2: ['#b77a3e', '#7a4a22', '#e0a050'], 3: ['#a06a3a', '#5e3a1e', '#eef4ff'], 4: ['#8a72b0', '#4e3c70', '#b48cff'], 5: ['#b9cedb', '#6f8798', '#aef0ff'] };
+function drawSpear(g, d, cell, k, act) {
+  const C = SPEAR_C[k] || SPEAR_C[1], bl = Math.hypot(d.tip[0] - d.hilt[0], d.tip[1] - d.hilt[1]), rest = act === 'idle' || act === 'walk' || act === 'hurt';
+  // 서 있거나 걸을 때는 창끝이 위(뒤)로 가게 거꾸로 쥔다. 칼이 아래를 향한 자세 그대로 그리면 창끝이 땅에 닿아 보인다
+  let ux = (d.tip[0] - d.hilt[0]) / bl, uy = (d.tip[1] - d.hilt[1]) / bl; if (rest) { const bx0 = d.e.fi * cell + d.e.an[0], sd = d.hilt[0] >= bx0 ? 1 : -1, l = Math.hypot(0.28, 1); ux = sd * 0.28 / l; uy = -1 / l; }
+  const L = bl * 1.9, back = bl * (rest ? 0.75 : 0.45), x0 = d.hilt[0] - ux * back, y0 = d.hilt[1] - uy * back, x1 = d.hilt[0] + ux * (L - back), y1 = d.hilt[1] + uy * (L - back), nx = -uy, ny = ux, hw = Math.max(1.6, bl * 0.045);
+  g.save(); g.beginPath(); g.rect(d.e.fi * cell, d.e.r * cell, cell, cell); g.clip(); g.globalCompositeOperation = 'destination-over';
+  // 창날(나뭇잎 모양)
+  const hl = bl * 0.42, hx = x1 + ux * hl, hy = y1 + uy * hl, bw = Math.max(3.5, bl * 0.13);
+  g.fillStyle = C[2]; g.strokeStyle = 'rgba(30,20,30,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(x1 + ux * hl * 0.35 + nx * bw, y1 + uy * hl * 0.35 + ny * bw, hx, hy); g.quadraticCurveTo(x1 + ux * hl * 0.35 - nx * bw, y1 + uy * hl * 0.35 - ny * bw, x1, y1); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x1 + ux * 2, y1 + uy * 2); g.lineTo(hx - ux * 3, hy - uy * 3); g.stroke();
+  // 날 밑 장식
+  g.fillStyle = k >= 4 ? C[2] : '#d9b24a'; g.beginPath(); g.moveTo(x1 + nx * bw * 0.8, y1 + ny * bw * 0.8); g.lineTo(x1 - nx * bw * 0.8, y1 - ny * bw * 0.8); g.lineTo(x1 - ux * 4, y1 - uy * 4); g.closePath(); g.fill();
+  // 자루
+  g.strokeStyle = 'rgba(40,24,14,.7)'; g.lineWidth = hw * 2 + 1; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  const gr = g.createLinearGradient(x0 + nx * hw, y0 + ny * hw, x0 - nx * hw, y0 - ny * hw); gr.addColorStop(0, C[0]); gr.addColorStop(1, C[1]);
+  g.strokeStyle = gr; g.lineWidth = hw * 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  g.restore();
+}
+
+// 방패 그림: 단계별 색(나무·청동·은·별철·서리, 높은 층은 그 세트 색), 앞·옆·뒤
+function shieldCanvas(view, t, hue, g) {
+  const W = 64, H = 80, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const P = { 1: ['#c48a52', '#7a4a24', null], 2: ['#e0a45a', '#8a5a22', '#ffe08a'], 3: ['#e6edf4', '#8696a6', '#5a8fd8'], 4: ['#9a82d6', '#4e3c80', '#ffd34a'], 5: ['#c7ecff', '#5fa8d0', '#ffffff'] }[t] || ['#c48a52', '#7a4a24', null];
+  let [face, rim, emb] = P; if (hue != null) { const hh = ((200 + hue) % 360 + 360) % 360; face = `hsl(${hh} 55% 78%)`; rim = `hsl(${hh} 45% 38%)`; emb = '#ffe9a6'; }
+  const shape = () => { x.beginPath(); x.moveTo(W * 0.1, H * 0.08); x.lineTo(W * 0.9, H * 0.08); x.lineTo(W * 0.9, H * 0.45); x.quadraticCurveTo(W * 0.88, H * 0.8, W * 0.5, H * 0.96); x.quadraticCurveTo(W * 0.12, H * 0.8, W * 0.1, H * 0.45); x.closePath(); };
+  if (view === 'side') { x.fillStyle = rim; x.strokeStyle = 'rgba(30,18,10,.85)'; x.lineWidth = 3; x.beginPath(); x.ellipse(W / 2, H / 2, W * 0.2, H * 0.44, 0, 0, Math.PI * 2); x.fill(); x.stroke(); x.fillStyle = face; x.beginPath(); x.ellipse(W / 2 + 4, H / 2, W * 0.1, H * 0.38, 0, 0, Math.PI * 2); x.fill(); return c; }
+  if (g >= 3) { x.shadowColor = g >= 4 ? '#ffd34a' : '#c9a6ff'; x.shadowBlur = 8; }
+  shape(); x.fillStyle = 'rgba(30,18,10,.9)'; x.fill(); x.shadowBlur = 0;
+  x.save(); x.translate(W / 2, H / 2); x.scale(0.86, 0.88); x.translate(-W / 2, -H / 2); shape();
+  if (view === 'back') { x.fillStyle = '#7a5230'; x.fill(); x.clip(); x.strokeStyle = 'rgba(40,24,12,.6)'; x.lineWidth = 1.5; for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(W * i / 5, 0); x.lineTo(W * i / 5, H); x.stroke(); } x.fillStyle = '#4a3020'; x.fillRect(W * 0.2, H * 0.35, W * 0.6, H * 0.1); x.restore(); return c; }
+  const gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, face); gr.addColorStop(1, rim); x.fillStyle = gr; x.fill(); x.restore();
+  x.lineWidth = 3.5; x.strokeStyle = rim; x.save(); x.translate(W / 2, H / 2); x.scale(0.86, 0.88); x.translate(-W / 2, -H / 2); shape(); x.stroke(); x.restore();
+  if (emb) { x.fillStyle = emb; x.strokeStyle = 'rgba(30,18,10,.7)'; x.lineWidth = 1.2; x.beginPath(); const cx0 = W / 2, cy0 = H * 0.44, R = W * 0.17; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * 0.45 : R; x.lineTo(cx0 + Math.cos(a) * r, cy0 + Math.sin(a) * r); } x.closePath(); x.fill(); x.stroke(); }
+  else { x.fillStyle = rim; x.beginPath(); x.arc(W / 2, H * 0.44, W * 0.1, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(W * 0.34, H * 0.26, W * 0.08, H * 0.12, -0.4, 0, Math.PI * 2); x.fill();
+  return c;
+}
+window.__shieldIco = (t, hue, g) => { try { return shieldCanvas('front', Math.min(5, t || 1), hue, g | 0).toDataURL(); } catch (e) { return null; } };
