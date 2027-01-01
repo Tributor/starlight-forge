@@ -362,6 +362,8 @@ function boot(){const g=G();if(!g||!g.S){setTimeout(boot,400);return}ui();hookEv
   const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z0-9]{5}$/.test(q)){const c=q.toUpperCase();api('room?code='+c).then(r=>{if(!r.ok||!r.exists){toast('초대받은 방이 없어졌어요');return}if(r.locked){const pw=prompt(`「${r.name}」 방의 비밀번호를 넣어 주세요`);if(pw==null)return;join(c,pw)}else join(c,'')})}
   setInterval(()=>{if(ON.login)loadMail()},90000)}
  else{const b=$('onBtn');if(b)b.hidden=true}
- requestAnimationFrame(tick);setInterval(dock,1000);hookPhaser()}
+ requestAnimationFrame(tick);setInterval(dock,1000);hookPhaser();
+ /* 캐릭터를 바꾸면(구글 계정 안 캐릭터 칸) 방·거래에서 나가고, 새 캐릭터로 다시 들어오게 */
+ window.addEventListener('sf:charchange',()=>{if(ON.room||ON.ws){leave(true);toast('캐릭터를 바꿔서 방에서 나왔어요')}ON.rp.clear();ON.lookK='';paintBtn()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
