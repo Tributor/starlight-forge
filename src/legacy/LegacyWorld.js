@@ -606,7 +606,7 @@ export class LegacyWorld extends Phaser.Scene {
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
       const id = g.getImageData(0, 0, c.width, c.height), q = id.data, W = c.width, cell = 256, dirs = ['s', 'se', 'e', 'ne', 'n'], M = new Uint8Array(W * c.height);
       const SHd = WX && WX.t === 'staff' && WX.k > 0 && this.staffArt && this.staffArt.naturalWidth ? new Map() : null, BWc = WX && WX.t === 'bow' ? BOW_TINT[WX.k] : null;
-      const SAc = blade && act !== 'hurt' ? (WT && SWORD_ART[WT.k] && this.swordArt && this.swordArt.naturalWidth ? SWORD_ART[WT.k] : null) : null, BL = SAc ? new Map() : null;
+      const SAc = blade ? (WT && SWORD_ART[WT.k] && this.swordArt && this.swordArt.naturalWidth ? SWORD_ART[WT.k] : null) : null, BL = SAc ? new Map() : null;
       for (let y = 0; y < c.height; y++) {
         const r = Math.floor(y / cell), cy = y - r * cell, AL = A[act] && A[act][dirs[r]];
         for (let x = 0; x < W; x++) {
@@ -615,6 +615,8 @@ export class LegacyWorld extends Phaser.Scene {
           const yy = (cy - an[1]) / an[2], dx = Math.abs(x - fi * cell - an[0]) / an[2];
           const R = q[o], G = q[o + 1], Bv = q[o + 2], mx = Math.max(R, G, Bv), mn = Math.min(R, G, Bv), v = mx / 255, sv = mx ? (mx - mn) / mx : 0;
           let h = 0; if (mx !== mn) { const d = mx - mn; h = mx === R ? 60 * (((G - Bv) / d) % 6) : mx === G ? 60 * ((Bv - R) / d + 2) : 60 * ((R - G) / d + 4); if (h < 0) h += 360; }
+          /* 1/1: 판금·서리 갑옷 가슴 앞을 지나는 칼날도 후보에 넣는다(색은 갑옷대로 칠하고, 칼날로 찾아지면 지운 뒤 칼 그림을 그린다) */
+          if (BL && blade && sv < 0.16 && v > 0.3 && (sv < 0.06 || (h > 175 && h < 250)) && (look === 'plate' || look === 'frost') && yy > 0.95 && yy < 1.95 && dx < 0.62) { const ck = r * 64 + fi; let e = BL.get(ck); if (!e) BL.set(ck, e = { p: [], an, r, fi }); e.p.push(x, y); (e.z || (e.z = new Set())).add(y * W + x); }
           // 칼날: 회색빛 금속(눈 흰자·판금·서리 갑옷 몸통은 빼고)
           if (blade && sv < 0.16 && v > 0.3 && (sv < 0.06 || (h > 175 && h < 250)) && !(yy > 0.3 && yy < 0.95 && dx < 0.42) && !((look === 'plate' || look === 'frost') && yy > 0.95 && yy < 1.95 && dx < 0.62)) { if (BL) { const ck = r * 64 + fi; let e = BL.get(ck); if (!e) BL.set(ck, e = { p: [], an, r, fi }); e.p.push(x, y); } { const Lm = (q[o] * .3 + q[o + 1] * .59 + q[o + 2] * .11) / 255, f = Math.min(WT.k === 1 ? 1.05 : 1.25, Lm * 1.45), hl = Math.max(0, Lm - 0.82) * 3 * 255, m = TW[3]; for (let c = 0; c < 3; c++) q[o + c] = q[o + c] * (1 - m) + Math.min(255, TW[c] * f + hl) * m; } if (WT.g) { q[o] = Math.min(255, q[o] + WT.g[0]); q[o + 1] = Math.min(255, q[o + 1] + WT.g[1]); q[o + 2] = Math.min(255, q[o + 2] + WT.g[2]); } continue; }
           // 휘두를 때 남는 하얀 궤적도 칼 색으로(몸통은 빼고)
@@ -634,6 +636,13 @@ export class LegacyWorld extends Phaser.Scene {
       }
       const SWD = [];
       if (BL) for (const e of BL.values()) {
+        /* 1/1 버그 "칼이 다른 칼 됐다가 말았다가": 칼날 후보에 옷·눈 같은 회색 점이 섞이면 칼날을 못 찾아 그 프레임만 원래 칼이 보였다.
+           가장 많은 점이 지나는 곧은 선(칼날)만 골라내서 찾는다 */
+        { const P0 = e.p, N0 = P0.length >> 1; e.all = P0; if (N0 >= 18) { let sd = (e.r * 64 + e.fi) * 2654435761 >>> 0; const rnd = () => (sd = (sd * 1103515245 + 12345) >>> 0) / 4294967296; let best = null, bc = 0;
+            for (let tr = 0; tr < 160; tr++) { const i = Math.floor(rnd() * N0) * 2, j = Math.floor(rnd() * N0) * 2, ddx = P0[j] - P0[i], ddy = P0[j + 1] - P0[i + 1], dl = Math.hypot(ddx, ddy); if (dl < 18) continue; const nx = -ddy / dl, ny = ddx / dl; let c2 = 0; for (let k = 0; k < P0.length; k += 2) if (Math.abs((P0[k] - P0[i]) * nx + (P0[k + 1] - P0[i + 1]) * ny) < 3.5) c2 += e.z && e.z.has(P0[k + 1] * W + P0[k]) ? 0.25 : 1; if (c2 > bc) { bc = c2; best = { x: P0[i], y: P0[i + 1], ux: ddx / dl, uy: ddy / dl, nx, ny } } }
+            if (best && bc >= 12) { const pts = []; for (let k = 0; k < P0.length; k += 2) { const d = (P0[k] - best.x) * best.nx + (P0[k + 1] - best.y) * best.ny; if (Math.abs(d) < 5) pts.push([(P0[k] - best.x) * best.ux + (P0[k + 1] - best.y) * best.uy, P0[k], P0[k + 1]]) } pts.sort((a, b) => a[0] - b[0]);
+              /* 선을 따라 끊김 없이 가장 길게 이어진 구간만 */ let bs = 0, be = 0, cs = 0; for (let k = 1; k <= pts.length; k++) { if (k === pts.length || pts[k][0] - pts[k - 1][0] > 9) { if (k - cs > be - bs) { bs = cs; be = k } cs = k } }
+              const sel = pts.slice(bs, be); const outZ = e.z ? sel.filter(q2 => !e.z.has(q2[2] * W + q2[1])).length : sel.length; if ((sel.length >= 18 && outZ >= 5) || sel.length >= 30) { const f = []; for (const q2 of sel) f.push(q2[1], q2[2]); e.p = f } else e.p = [] } else e.p = [] } }
         const p = e.p, n = p.length / 2; if (n < 18) continue;
         let mx = 0, my = 0; for (let k = 0; k < p.length; k += 2) { mx += p[k]; my += p[k + 1]; } mx /= n; my /= n;
         let sxx = 0, syy = 0, sxy = 0; for (let k = 0; k < p.length; k += 2) { const dx = p[k] - mx, dy = p[k + 1] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
@@ -646,6 +655,7 @@ export class LegacyWorld extends Phaser.Scene {
         const hilt = aNear ? [ax, ay] : [bx, by], tip = aNear ? [bx, by] : [ax, ay];
         // 원래 칼날과 그 테두리(어두운 선)를 지운다
         for (let k = 0; k < p.length; k += 2) { const x0 = p[k], y0 = p[k + 1]; for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) { const xx = x0 + ox, yy = y0 + oy; if (xx < e.fi * cell || xx >= (e.fi + 1) * cell || yy < e.r * cell || yy >= (e.r + 1) * cell) continue; const o = (yy * W + xx) * 4; if (ox === 0 && oy === 0) { q[o + 3] = 0; continue; } if (q[o + 3] > 0 && (q[o] * .3 + q[o + 1] * .59 + q[o + 2] * .11) < 95 && M[yy * W + xx] === 0) q[o + 3] = 0; } }
+        /* 칼날 선 가까이에 남은 후보 점(갑옷 색으로 칠해진 칼날 가장자리)도 지운다 */if (e.all) { const sx = tip[0] - hilt[0], sy = tip[1] - hilt[1], sl = sx * sx + sy * sy || 1; for (let k = 0; k < e.all.length; k += 2) { const px = e.all[k], py = e.all[k + 1], tt = Math.max(0, Math.min(1, ((px - hilt[0]) * sx + (py - hilt[1]) * sy) / sl)); if (Math.hypot(px - hilt[0] - sx * tt, py - hilt[1] - sy * tt) < 4.5) q[(py * W + px) * 4 + 3] = 0; } }
         SWD.push({ e, hilt, tip });
       }
       g.putImageData(id, 0, 0);
@@ -656,6 +666,7 @@ export class LegacyWorld extends Phaser.Scene {
         e.d = [cxp, cyp, sz];
       }
       if (SHd) { g.putImageData(id, 0, 0); for (const e of SHd.values()) { if (!e.d) continue; const A3 = STAFF_ART[WX.k], [cxp, cyp, sz] = e.d; g.save(); g.beginPath(); g.rect(e.fi * cell, e.r * cell, cell, cell); g.clip(); g.drawImage(this.staffArt, A3.x, 0, A3.w, A3.h, cxp - sz / 2, cyp - sz * A3.h / A3.w * 0.62, sz, sz * A3.h / A3.w); g.restore(); } }
+      if (SAc) { window.__swd = window.__swd || {}; window.__swd[key + '|' + act] = { ok: SWD.map(d => d.e.r + ':' + d.e.fi), cand: [...BL.values()].map(e => e.r + ':' + e.fi + ':' + (e.p.length >> 1)), W, H: c.height }; }
       for (const d of SWD) {
         // 1/1 요청 "진짜 칼 들고 있는 모습으로": 칼 그림의 손잡이 한가운데를 손 위치에 맞춰 손이 손잡이를 쥐게 한다
         // (전에는 코등이를 칼날 시작점에 두어 손잡이·끝장식이 손 뒤로 길게 삐져나와 몸 옆에 떠 보였다)
