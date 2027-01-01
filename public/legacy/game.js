@@ -3810,7 +3810,7 @@ function goldMsg(need){const d=need!=null?Math.ceil(need-S.gold):0;return d>0?`�
  const conv=root=>{for(const b of root.querySelectorAll('button[disabled]')){const v=gNeed(b);if(v>0&&S&&S.gold<v){b.removeAttribute('disabled');b.classList.add('gdis');b.dataset.gneed=v}}};
  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('button[disabled]'))conv(n.parentNode||n);else conv(n)}}).observe(document.body,{childList:true,subtree:true});
  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.gdis');if(!b)return;const v=+b.dataset.gneed;if(S&&S.gold>=v){b.classList.remove('gdis');return}e.stopPropagation();e.preventDefault();toast(goldMsg(v),'#ffb3b3');try{sfx('err')}catch(_){}},true)}
-LGR.startCraft=()=>startCraft;LGR.MG=()=>MG;LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
+LGR.startCraft=()=>startCraft;LGR.dexHits=()=>dexHits;LGR.MG=()=>MG;LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dxt"],[data-a="bplearn"]');if(!b)return;e.stopPropagation();if(b.dataset.a==='dxt'){window.DXT=b.dataset.k;const r=document.getElementById('dexR');if(r)r.innerHTML=dexRes()}else{bpLearn(+b.dataset.k);renderP()}},true);
 /* ================= 1/1 요청: 상점 '특산품' 코너 — 상점에서만 살 수 있는 물건으로 골드를 쓸 곳을 늘린다 =================
    값은 그 마을 지역의 '1분 사냥 수입'(incMin)을 기준으로 잡는다. 마을에서 쓴 골드만큼 그 구역 명성이 오르고, 명성이 오르면 고급 상품이 열린다. */
@@ -3985,10 +3985,10 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
  save();hud();openP('skill')},true);
 /* 1/1 요청 166: 마법 부여 제작은 막대 대신 빙글빙글 도는 마력 원판에 다트를 던지는 확률 놀이. 좋은 칸일수록 좁고, 높은 등급·높은 층일수록 더 좁고 빨라진다. 칸 배치·속도·방향은 던질 때마다 바뀐다 */
 function dartWheel(){const b=B[MG.o],tier=b?b.t:1,fl0=MG.r.fl||1,hard=tier+Math.min(3,(fl0-1)*.15),rk=craftRk(CAT[MG.r.c].sk),wide=(MG.cats.jelly?1.3:1)*(MG.cats.flux?1.2:1);
- const pf=Math.max(.025,Math.min(.12,(.05+rk*.0015-hard*.006)*wide)),gf=pf*2.2,of=pf*4.2;const parts=[[3,pf]],sp=(s,f,n)=>{for(let i=0;i<n;i++)parts.push([s,f/n*rand(.75,1.25)])};sp(2,gf,2);sp(1,of,3);const used=parts.reduce((a,p)=>a+p[1],0);sp(0,Math.max(.1,1-used),4);
+ const pf=Math.max(.025,Math.min(.12,(.05+rk*.0015-hard*.006)*wide)),gf=pf*2.5,of=pf*6;const parts=[[3,pf]],sp=(s,f,n)=>{for(let i=0;i<n;i++)parts.push([s,f/n*rand(.75,1.25)])};sp(2,gf,2);sp(1,of,3);const used=parts.reduce((a,p)=>a+p[1],0);sp(0,Math.max(.1,1-used),4);
  for(let i=parts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[parts[i],parts[j]]=[parts[j],parts[i]]}const tot=parts.reduce((a,p)=>a+p[1],0);let a=0;MG.wh=parts.map(([s,f])=>{const a0=a;a+=f/tot*Math.PI*2;return{s,a0,a1:a}});
  MG.wa=Math.random()*Math.PI*2;MG.wv=(1.4+hard*.28)*rand(.8,1.3)*(Math.random()<.5?-1:1)*(1-(MG.charm||0)*.6);MG.dart=null;MG.wp={pf,gf,of}}
-{const _mb=mgBegin;mgBegin=function(){_mb.apply(this,arguments);if(!MG||MG.r.c!=='e')return;const b=B[MG.o],tier=b?b.t:1;MG.steps=Array(3+(tier>=4?1:0)).fill('dart');MG.mx=MG.steps.length-1;MG.si=0;MG.stage='dart';MG.t=0;dartWheel()}}
+{const _mb=mgBegin;mgBegin=function(){_mb.apply(this,arguments);if(!MG||MG.r.c!=='e')return;const b=B[MG.o],tier=b?b.t:1;MG.steps=Array(4+(tier>=4?1:0)).fill('dart');MG.mx=MG.steps.length-1;MG.si=0;MG.stage='dart';MG.t=0;dartWheel()}}
 {const _sk=strike;strike=function(){if(MG&&MG.stage==='dart'){if(MG.done||MG.dart)return;MG.dart={t:0};sfx('swing',{gap:0});const bt=$('mgDart');if(bt)bt.disabled=true;return}return _sk.apply(this,arguments)}}
 const WCOL=['#5a4a6a','#6fb0ff','#b48cff','#ffd34a'],WNM=['빗나감','좋음','훌륭함','퍼펙트!'];
 function drawWheel(){const c=$('mgW');if(!c||!MG||!MG.wh)return;const g=c.getContext('2d'),W=c.width,R=W*.44,cx0=W/2,cy0=W/2;g.clearRect(0,0,W,W);
