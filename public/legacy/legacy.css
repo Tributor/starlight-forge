@@ -789,3 +789,35 @@ body.pbusy #combo{opacity:0!important}
 #bPt{right:76px!important;bottom:236px!important;width:58px!important;height:58px!important}
 .durl{font-size:12.5px;color:#5a4a30;margin:4px 0}.durl b{color:#2f7a4a}.durl.lo b{color:#d0453a}.durl.lo{color:#b03a2a;font-weight:700}
 .durg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.durg span{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:10px;background:#f3ecd8;font:700 12px 'Gothic A1',sans-serif;color:#2f7a4a}.durg span.lo{background:#ffe2dc;color:#c03a2a}
+/* 1/1 장소 배너 */
+#pban{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 150px);width:min(90vw,470px);z-index:62;pointer-events:none;opacity:0;transform:translate(-50%,-16px) scale(.94);--tc:#ffd34a}
+#pban.on{animation:pbIn .7s cubic-bezier(.2,.9,.25,1.15) forwards;pointer-events:auto}
+#pban.on.out{animation:pbOut .5s ease-in forwards}
+@keyframes pbIn{0%{opacity:0;transform:translate(-50%,-22px) scale(.9);filter:blur(4px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes pbOut{to{opacity:0;transform:translate(-50%,-18px) scale(.97);filter:blur(3px)}}
+#pban .pbf{position:relative;padding:30px 22px 16px;border-radius:16px;text-align:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--tc) 34%,transparent),transparent 62%),linear-gradient(180deg,#2e1f12 0%,#1a120b 100%);
+ box-shadow:0 0 0 2px #f1d27a,0 0 0 5px #3b2612,0 0 0 6.5px #b98a3a,0 14px 40px rgba(0,0,0,.6),0 0 38px color-mix(in srgb,var(--tc) 45%,transparent),inset 0 0 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,200,.25)}
+#pban .pbf:before{content:'';position:absolute;inset:7px;border:1px solid rgba(241,210,122,.45);border-radius:11px;pointer-events:none}
+#pban .pc{position:absolute;width:14px;height:14px;background:linear-gradient(135deg,#fff3c4,#d9a64a 55%,#8a5a1c);transform:rotate(45deg);box-shadow:0 0 8px rgba(255,210,120,.6)}
+#pban .pc.tl{left:3px;top:3px}#pban .pc.tr{right:3px;top:3px}#pban .pc.bl{left:3px;bottom:3px}#pban .pc.br{right:3px;bottom:3px}
+#pban .prb{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:5px 26px 6px;background:linear-gradient(180deg,#ffe9a8,#d9a13c 60%,#a46d20);color:#3a2206;font:700 13px 'Gothic A1',sans-serif;letter-spacing:.5px;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#pban .pnm{margin-top:6px;font:400 34px/1.1 'Do Hyeon',sans-serif;letter-spacing:1px;background:linear-gradient(180deg,#fffaf0 10%,#ffe08a 55%,#d99a35);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a2a0a) drop-shadow(0 0 12px color-mix(in srgb,var(--tc) 70%,transparent))}
+#pban .psub{margin-top:5px;color:color-mix(in srgb,var(--tc) 55%,#fff);font:600 13px 'Gothic A1',sans-serif;opacity:.95}
+#pban .pdv{display:flex;align-items:center;gap:8px;margin:10px 6px 6px;color:#e9c46a;font-size:10px}#pban .pdv i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#e9c46a,transparent)}
+#pban .pst{margin:6px 4px 8px;color:#efe2c4;font:400 13.5px/1.6 'Gothic A1',sans-serif;white-space:pre-line}
+#pban .pch{display:grid;gap:6px;margin-top:6px}#pban .pch span{display:block;padding:6px 10px;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid color-mix(in srgb,var(--tc) 50%,transparent);color:#fbecc9;font:500 12.5px/1.45 'Gothic A1',sans-serif;text-align:left}
+#pban em{display:block;margin-top:10px;font:400 11px 'Gothic A1',sans-serif;color:#c9b48a;opacity:.7;font-style:normal}
+#pban .psh{position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,245,210,.22),transparent);transform:skewX(-18deg);animation:pbSh 1.6s .35s ease-out forwards;pointer-events:none}
+@keyframes pbSh{to{left:130%}}
+#pban:not(.big) .pbf{padding:26px 18px 12px}#pban:not(.big) .pnm{font-size:30px}
+/* 던전 입장 창도 같은 장식으로 */
+#dunIn .dibox{box-shadow:0 0 0 2px #f1d27a,0 0 0 5px #3b2612,0 0 0 6.5px #b98a3a,0 18px 50px rgba(0,0,0,.7),0 0 46px color-mix(in srgb,var(--tc,#ffd34a) 40%,transparent)!important}
+#dunIn .dibox h2{font-family:'Do Hyeon',sans-serif;font-weight:400;background:linear-gradient(180deg,#fffaf0 10%,#ffe08a 55%,#d99a35);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a2a0a)}
+#dunIn .dirib{clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%);border-radius:0!important;padding-left:22px!important;padding-right:22px!important}
+.selsheet.shsheet{background:linear-gradient(180deg,#fffaf0,#f3e6c8);border:2px solid #d8b064;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);margin:10px 0 0;box-shadow:0 -8px 26px rgba(0,0,0,.4);color:#3b2a16}
+.selsheet.shsheet p{margin:8px 0 2px;line-height:1.5}.selsheet.shsheet .selx{position:absolute;right:10px;top:10px}.selsheet.shsheet .row{padding-right:40px}
+body.pbusy #pban{display:none}
+.sprep .rpb{height:10px;border-radius:6px;background:#e9dcc0;overflow:hidden;margin:10px 0 4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}.sprep .rpb i{display:block;height:100%;background:linear-gradient(90deg,#f7c948,#e08a1e)}
+.spdeal{background:linear-gradient(90deg,#fff2d2,#ffe3b0)!important;border-color:#e0a030!important}.spdeal .dtag{background:#d9412b;color:#fff;font:700 12px 'Gothic A1',sans-serif;padding:3px 8px;border-radius:8px;margin-right:8px}
+.it.shi .lk{position:absolute;left:6px;top:6px;font-size:14px;z-index:2}
