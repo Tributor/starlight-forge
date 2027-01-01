@@ -534,12 +534,12 @@ function hitMob(m,mult,sk){if(m.dead)return;const cr=Math.random()*100<ST.crit;l
  if(cr)P.critT=.35;if(!hitSnd(m,cr,sk)){if(cr)sfx('crit');else sfx('hit')}
  durWear(['weapon'],.02);if(ST.ls>0)P.hp=Math.min(ST.hp,P.hp+Math.min(dmg*ST.ls/100,ST.hp*ST.ls*.004));if(sk)skXp(sk,1);if(m.hp<=0)killMob(m,sk)}
 function addMat(k,n,x,y){S.mat[k]=(S.mat[k]||0)+n;wtext(x,y,30,`+${MAT[k][0]}${n>1?' ×'+n:''}`,MAT[k][1],{sm:1,t:-.12})}
-function killMob(m,sk){m.dead=true;m.dt=.6;m.fa=Math.atan2(m.y-P.y,m.x-P.x);m.fly=!m.boss&&!m.mid;onKill(m);awKill();multiKill(m);if(!S.noShake){hitstop=Math.max(hitstop,m.boss?.22:.06);shake=Math.max(shake,m.boss?.5:.14)}const lm=P.lbuf>0?2:1;const zf=ZONES[S.zone].fl||1;const ex=Math.round(m.d.exp*(1+.25*(m.lv-1))*(m.boss?20:1)*(1+ST.expP/100)*(1+Math.max(0,zf-10)*.03)*(m.elite?2:1)*(tpk('hunt')?1.25:1)*(m.dm||1)*gapMul());const gd=Math.round(m.d.gold*(1+.2*(m.lv-1))*(m.boss?25:1)*rand(.8,1.2)*trGold(ZONES[S.zone])*(m.dm||1)*gapMul());
+function killMob(m,sk){m.dead=true;m.dt=.6;m.fa=Math.atan2(m.y-P.y,m.x-P.x);m.fly=!m.boss&&!m.mid;onKill(m);awKill();multiKill(m);if(!S.noShake){hitstop=Math.max(hitstop,m.boss?.22:.06);shake=Math.max(shake,m.boss?.5:.14)}const lm=P.lbuf>0?2:1;const zf=ZONES[S.zone].fl||1;const ex=Math.round(m.d.exp*(1+.25*(m.lv-1))*(m.boss?20:1)*(1+ST.expP/100)*(1+Math.max(0,zf-10)*.03)*(m.elite?2:1)*(tpk('hunt')?1.25:1)*(m.dm||1)*gapMul());const gd=Math.round(m.d.gold*(1+.2*(m.lv-1))*(m.boss?25:1)*rand(.8,1.2)*trGold(ZONES[S.zone])*(m.dm||1)*gapMul()*(typeof boostOn==='function'&&boostOn('dr')?1.3:1));
  S.gold+=gd;S.total++;qKill(m.t);if(sk)skXp(sk,2);gainExp(ex);wtext(m.x,m.y,m.r*2.7,`+${ex} EXP`,'#7fd8ff',{sm:1,t:-.08});if(!killSnd(m))sfx('kill');
  burst(m.x,m.y,m.r*.8,26,[m.d.col,shadeC(m.d.col),'#fff6c9','#ffffff'],300);
  /* 12/30 요청: 일반 몬스터는 제작 재료를 넉넉히, 좋은 장비는 보스가 */
  for(const [k,p] of m.d.drop)if(Math.random()<Math.min(1,p*(m.boss||m.mid?3:1.6)*lm))addMat(k,m.boss?ri(4,8):m.mid?ri(3,5):(m.elite?ri(2,3):1+(Math.random()<.4?1:0)),m.x,m.y);
- const gch=(m.boss?1:m.mid?.7:m.elite?.05:.012)*(1+(typeof cbBonus==='function'?cbBonus():0))*gapMul();if(Math.random()<gch*(m.boss||m.mid?1:lm*(tpk('hunt')?1.4:1)))loot.push({x:m.x+rand(-18,18),y:m.y+rand(-12,12),it:genDrop(m.lv+(m.boss?3:m.mid?2:0),!!(m.boss||m.mid)),t:0});
+ const gch=(m.boss?1:m.mid?.7:m.elite?.05:.012)*(1+(typeof cbBonus==='function'?cbBonus():0))*gapMul()*(typeof boostOn==='function'&&boostOn('dr')?1.3:1);if(Math.random()<gch*(m.boss||m.mid?1:lm*(tpk('hunt')?1.4:1)))loot.push({x:m.x+rand(-18,18),y:m.y+rand(-12,12),it:genDrop(m.lv+(m.boss?3:m.mid?2:0),!!(m.boss||m.mid)),t:0});
  if(m.boss&&Math.random()<.6)loot.push({x:m.x+rand(-30,30),y:m.y+rand(-20,20),it:genDrop(m.lv+5,true),t:0});
  if(m.boss){const z=ZONES[S.zone];bossAlive=false;S.kills=0;S.bosses++;S.bk[S.zone]=(S.bk[S.zone]||0)+1;floorBossKill(m,z);bossChest(m,z);themeBossReward(m,z);addMat('dust',8+z.it*4,m.x,m.y);if(z.it>=3)addMat('star',ri(1,z.it),m.x,m.y);if(z.it>=5)addMat('mithril',ri(2,4),m.x,m.y);
   toast(`${m.name} 처치!`,'#ffb02e');shake=.5;victoryJingle();flash=.6;flashC='#fff3c4';sfx('big');burst(m.x,m.y,m.r,40,['#ffd34a','#fff','#ff9f7a'],320);for(const o of mobs)if(o.minion&&!o.dead){o.hp=0;killMob(o)}}
@@ -1074,10 +1074,9 @@ const CASH_ITEMS=[
  {k:'dye',n:'염색약 묶음',d:'장비 색을 원하는 색으로 바꾸기 5회',p:120,ic:'elix'},
  {k:'hair',n:'머리 모양 바꾸기',d:'머리 모양·색을 다시 고르기',p:100,ic:'luck'},
  {k:'title',n:'반짝이 칭호',d:'이름 위에 빛나는 칭호 테두리',p:200,ic:'rune3'},
- {k:'autotime',n:'자동 사냥 시간 +8시간',d:'꺼져 있어도 8시간 동안 자동 사냥',p:150,ic:'pot2'},
  {k:'stash',n:'창고 칸 +50',d:'마을 창고 칸 늘리기',p:180,ic:'whet3'},
  {k:'rename',n:'이름 바꾸기',d:'모험가 이름 한 번 바꾸기',p:80,ic:'rune'},
- {k:'pass',n:'별빛 시즌 패스',d:'시즌 동안 겉모습·재료 보상 칸 추가',p:900,ic:'rune2'}];
+ {k:'skinm',n:'이달의 한정 무기 스킨',d:'한 달에 한 종만 파는 무기 겉모습 (2,200~4,400원 예정)',p:0,ic:'sw5'}];
 function shTier(){return tierOfFloor(maxFloor())}
 function shGuide(k,steps){S.shgd=S.shgd||{};if(S.shgd[k])return`<button class="chip shgq" data-a="shgd" data-k="${k}">쓰는 법 보기</button>`;return`<div class="shg"><div class="row"><b class="sp">이렇게 써요</b><button class="chip" data-a="shgd" data-k="${k}">알겠어요</button></div><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`}
 function shTile(o){return`<button class="it shi${o.sel?' sel':''}${o.sold?' sold':''}" data-a="${o.a}" data-k="${o.k}"${o.t?` data-t="${o.t}"`:''} style="--g:${o.c||'#b08a4a'}" aria-label="${esc(o.n)}">${o.ico}${o.badge?`<i class="shb ${o.bc||''}">${o.badge}</i>`:''}${o.up?'<i class="up">▲</i>':''}<span class="cnm">${esc(o.n)}</span><em class="pr">${o.sold?'팔림':o.pr}</em></button>`}
@@ -3085,7 +3084,7 @@ function pBag(){let h=tabs('bag',[['eq','장비'],['mat','재료'],['con','소�
   /* 고른 장비 설명은 맨 아래 고정 칸에 띄운다: 위쪽 칸들이 밀리지 않게 */
   if(s)h+=`<div class="selsheet"><button class="selx" data-a="sel" data-id="${s.it.id}" aria-label="닫기">✕</button>${itCard(s.it,s.eq)}</div>`}
  else if(TAB.bag==='mat'){const ks=Object.keys(MAT).filter(k=>S.mat[k]>0);h+=`<div class="card">${ks.length?`<div class="mats">${ks.map(k=>`<span class="mat" style="--c:${MAT[k][1]}">${(typeof artIco==='function'&&artIco(k,22))||'<i></i>'}${MAT[k][0]} ${S.mat[k]}</span>`).join('')}</div>`:'<div class="empty-n">재료가 없어요.</div>'}<p class="muted">재료는 몬스터 처치와 채집으로 모여요. 별가루는 장비를 분해하면 나와요.</p></div>`;h+=`<div class="card"><h3>채집 숙련도</h3>${Object.keys(PROFN).map(k=>{const p=profOf(k);return `<div class="prof"><div class="row"><b class="sp">${PROFN[k]} Lv ${p.lv}</b><span class="muted">${p.lv>=PROFMAX?'최고':`${p.x}/${profNeed(p.lv)}`}</span></div><div class="bar x"><i style="width:${p.lv>=PROFMAX?100:Math.round(p.x/profNeed(p.lv)*100)}%"></i></div><div class="muted" style="font-size:12px">${profTxt(k)}</div></div>`}).join('')}<p class="muted">숙련도가 오를수록 한 번에 더 많이 캐고, 은·별철 같은 좋은 광석과 달빛 약초가 더 자주 나와요.</p></div>`}
- else{/* 1/1 요청: 소모품도 장비 칸처럼 그림 칸으로 보여 준다 */const ks=Object.keys(CON).filter(k=>S.con[k]>0);const USE=['elix','frostpot','luck','home','tp'];
+ else{/* 1/1 요청: 소모품도 장비 칸처럼 그림 칸으로 보여 준다 */const ks=Object.keys(CON).filter(k=>S.con[k]>0);const USE=['elix','frostpot','luck','home','tp','mealA','mealD','mealE','luck2'];
   const grp=k=>/^pot/.test(k)?0:USE.includes(k)?1:/^whet|ward|fcore|^ori\d|^er\d/.test(k)?2:/^rune/.test(k)?3:4;const GN=[['물약','#e0475a','사냥 중 체력이 줄면 저절로 마셔요'],['영약·향','#a35cf0','눌러서 쓰면 잠깐 동안 힘이 세져요'],['강화 재료','#2f8fe0','강화 화면에서 골라 넣어요'],['각인석','#e0a020','강화 화면의 각인 칸에서 써요'],['캐쉬템·기타','#4fb8ff','부적은 무기 제작 창에서 써요']];
   if(!ks.length)h+='<div class="card empty-n">소모품이 없어요. 제작 › 연금술·도구·마법 부여에서 만들 수 있어요.</div>';
   else{if(!ks.includes(CSEL))CSEL=null;for(let gi=0;gi<5;gi++){const g=ks.filter(k=>grp(k)===gi);if(!g.length)continue;h+=`<div class="card"><div class="row"><h3 class="sp">${GN[gi][0]}</h3><span class="muted" style="font-size:12px">${GN[gi][2]}</span></div><div class="grid cgrid">${g.map(k=>`<button class="it cit${CSEL===k?' sel':''}" data-a="csel" data-k="${k}" style="--g:${GN[gi][1]}" aria-label="${esc(CON[k][0])}">${icoOf(k,46)}<em class="cn">×${fmt(S.con[k])}</em><span class="cnm">${esc(CON[k][0])}</span></button>`).join('')}</div></div>`}
@@ -3694,6 +3693,51 @@ function dposRestore(){try{if(!DRES)return;if(!S||!S.dpos||!P){DRES=0;return}con
 $('iGo').addEventListener('click',()=>{const iv=setInterval(()=>{if(!$('intro').hidden||(typeof paused!=='undefined'&&paused))return;clearInterval(iv);setTimeout(dposRestore,900)},250);setTimeout(()=>clearInterval(iv),60000)});
 setInterval(()=>{if((typeof paused!=='undefined'&&paused)||DRES)return;const o=S&&S.dpos;dposSnap();if(S&&S.dpos&&(!o||o.x!==S.dpos.x||o.y!==S.dpos.y))save()},4000);
 addEventListener('pagehide',()=>{if(!DRES)dposSnap();save()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!DRES)dposSnap();save()}});
+/* 1/1 요청(126): 제작 랭크 구간별 새 제작법 — 연금술은 8랭크 뒤로 비어 있어서 10·12·14·16·18랭크에, 도구는 16랭크에 하나 */
+Object.assign(CON,{mealA:['휴대용 장인 스튜','먹으면 30분 동안 공격력 +15% (상점 스튜와 같은 효과)'],mealD:['휴대용 호밀빵','먹으면 30분 동안 방어력 +15%'],mealE:['별빛 경험 수프','먹으면 30분 동안 경험치 +20%'],luck2:['행운의 큰 향','10분 동안 재료·장비 드랍 2배']});
+Object.assign(CONV,{mealA:60,mealD:60,mealE:120,luck2:150});
+if(typeof ICA!=='undefined')Object.assign(ICA,{mealA:{a:'elix',h:-20,s:1.2},mealD:{a:'pot1',h:150,s:.8},mealE:{a:'pot2',h:40,s:1.4,b:1.15},luck2:{a:'luck',h:30,s:1.3,b:1.1}});
+B.tl5={n:'명장의 만능도구',s:'tool',t:6,gt:5};
+RC.push({o:'pot3',c:'p',r:10,m:{glowherb:3,essence:2,star:1}},{o:'mealA',c:'p',r:12,m:{leather:3,herb:3,essence:1}},{o:'mealD',c:'p',r:14,m:{fiber:4,herb:3,spore:2}},{o:'mealE',c:'p',r:16,m:{glowherb:3,star:2,spore:2}},{o:'luck2',c:'p',r:18,m:{spore:4,glowherb:3,star:2}},{o:'tl5',c:'t',r:16,m:{mithril:4,star:3,wood:4}});
+const MEALF={mealA:'fa',mealD:'fd',mealE:'fe'};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="usecon"]');if(!b)return;const k=b.dataset.k;if(!(k in MEALF)&&k!=='luck2')return;e.stopPropagation();e.preventDefault();if(!(S.con[k]>0))return;S.con[k]--;
+ if(k==='luck2'){P.lbuf=Math.max(P.lbuf||0,600);toast('10분 동안 드랍 2배','#ffe27a')}else{const id=MEALF[k],f=FOODS[id];if(f){const key=f.g||id;S.fb=S.fb||{};S.fbv=S.fbv||{};const base=Math.max(Date.now(),S.fb[key]||0);S.fb[key]=base+30*60000;S.fbv[key]=Math.max(fbOn(key)?S.fbv[key]||0:0,f.v);toast(`${CON[k][0]} 먹었어요 · ${f.d}`,'#ffb36b')}}
+ recompute();sfx('potion',{gap:0});save();renderP()},true);
+/* 1/1 요청(136): '관' 투구를 월계관처럼 — 아이콘과 머리에 쓴 모습 모두 잎사귀 관. 등급별 잎 색: 일반·고급 은빛, 희귀·걸작 금빛, 전설 빛나는 잎 */
+function lauPal(g){return g>=4?['#fffdf2','#ffe9a6','#9fe8ff']:g>=2?['#ffe27a','#c9921e',null]:['#eef3f7','#93a2b1',null]}
+function laurelSvg(sz,g){const[a,b,gl]=lauPal(g);let L='';for(const sd of[-1,1])for(let i=0;i<7;i++){const t=(200+i*19)*Math.PI/180,x=32+sd*Math.cos(t)*-20,y=34-Math.sin(t)*-20*.95,ang=(sd>0?180-(200+i*19):200+i*19)+90;L+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="7.5" transform="rotate(${(sd>0?-1:1)*(i*19-70)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#lg${g})" stroke="${b}" stroke-width=".8"/>`}
+ return`<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" style="${gl?`filter:drop-shadow(0 0 4px ${gl})`:''}"><defs><linearGradient id="lg${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M14 38 Q32 64 50 38" fill="none" stroke="${b}" stroke-width="2"/>${L}<path d="M27 52 L32 57 L37 52 L34 60 L30 60 Z" fill="#c0392b"/>${gl?'<circle cx="32" cy="18" r="3" fill="#fff" opacity=".9"/>':''}</svg>`}
+{const _io=icoOf;icoOf=function(bid,sz){const b=B[bid];if(b&&b.look==='crown')return laurelSvg(sz||26,2);return _io.apply(this,arguments)}}
+{const _ii=icoIt;icoIt=function(it,sz){if(it&&!it.ic&&B[it.b]&&B[it.b].look==='crown')return laurelSvg(sz||26,it.g|0);return _ii.apply(this,arguments)}}
+{const _ah=artHead;artHead=function(k,p,fl,s,bob){const it=S.eq.head,hd=it?B[it.b]:null;if(!hd||hd.look!=='crown')return _ah.apply(this,arguments);const G=headGeo(k,p);if(!G)return;const back=[3,4,7,8].includes(+p),side=[1,2,5,6].includes(+p);
+ const[a,b,gl]=lauPal(it.g|0),rim=G.top+(G.skin-G.top)*.5,rx=G.fw*.62,ry=G.fw*.2;let cxh=G.cx*s;if(fl)cxh=-cxh;cx.save();cx.translate(cxh,rim*s+bob);if(fl)cx.scale(-1,1);cx.scale(s,s);
+ if(gl){cx.shadowColor=gl;cx.shadowBlur=6}const leaf=(x,y,ang,len)=>{cx.save();cx.translate(x,y);cx.rotate(ang);const gr=cx.createLinearGradient(0,-len,0,len);gr.addColorStop(0,a);gr.addColorStop(1,b);cx.fillStyle=gr;cx.beginPath();cx.ellipse(0,0,len*.36,len,0,0,Math.PI*2);cx.fill();cx.lineWidth=.5;cx.strokeStyle=b;cx.stroke();cx.restore()};
+ const n=9,L=Math.max(2.2,G.fw*.13);for(const sd of[-1,1])for(let i=0;i<n;i++){const t=(back?-1:1)*(i/(n-1))*Math.PI*.92;const x=sd*Math.cos(t*.5+Math.PI/2*0)*rx*(side?.75:1)*Math.sin(Math.PI/2+t*.5)*0+sd*rx*Math.cos(i/(n-1)*Math.PI*.5),y=ry*Math.sin(i/(n-1)*Math.PI*.5)*(back?-1:1);leaf(x,y-L*.2,sd*(Math.PI*.5-i/(n-1)*Math.PI*.55)+(back?Math.PI:0),L)}
+ if(!back&&(it.g|0)>=4){cx.fillStyle='#fff';cx.beginPath();cx.arc(0,ry+L*.2,L*.35,0,Math.PI*2);cx.fill()}cx.restore()}}
+/* 1/1 요청(138, 최종): 캐쉬템은 전부 단품(월정액·시즌 패스 없음). 시험용 — 누르면 돈이 나가지 않고 바로 받는다. 가격은 연구 문서 추천가(임시) */
+const CASH2=[
+ {k:'ward3',n:'강화 보호권 3장',won:1990,ic:'ward',d:'강화에 실패해도 단계가 내려가지 않아요(성공 확률은 그대로). 수호의 기름과 같은 효과',give:{ward:3}},
+ {k:'ward10',n:'강화 보호권 10장',won:5500,ic:'ward',d:'3장짜리보다 한 장에 약 17% 싸요',give:{ward:10}},
+ {k:'xpb1',n:'경험치 부스터 1시간',won:990,ic:'pot2',d:'1시간 동안 경험치 +50% (사냥·퀘스트 모두)',bo:{xp:1}},
+ {k:'xpb5',n:'경험치 부스터 5시간',won:3990,ic:'pot2',d:'5시간 동안 경험치 +50%',bo:{xp:5}},
+ {k:'drb1',n:'드롭 부스터 1시간',won:990,ic:'luck',d:'1시간 동안 골드·재료 +30%, 장비가 나올 확률 ×1.3 (일반 몬스터 1.2% → 1.56%). 장비 등급 확률은 그대로',bo:{dr:1}},
+ {k:'drb5',n:'드롭 부스터 5시간',won:3990,ic:'luck',d:'5시간 동안 드롭 부스터 효과',bo:{dr:5}},
+ {k:'first',n:'첫 구매 꾸러미 (한 번만)',won:1100,ic:'rune3',d:'축복 부적 +20% 10회 + 경험치 부스터 1시간 + 드롭 부스터 1시간',give:{charm20:10},bo:{xp:1,dr:1},once:1},
+ {k:'weekly',n:'주간 장인 꾸러미 (주 1회)',won:3300,ic:'whet3',d:'강화 보호권 3장 + 축복 부적 +20% 10회',give:{ward:3,charm20:10},week:1}];
+function boostOn(k){return !!(S&&S.boost&&S.boost[k]>Date.now())}
+function boostLeft(k){return S&&S.boost&&S.boost[k]?Math.max(0,S.boost[k]-Date.now()):0}
+function wkKey(){const d=new Date(),day=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d.toISOString().slice(0,10)}
+function cash2Buy(k){const c=CASH2.find(x=>x.k===k);if(!c)return false;S.cashOnce=S.cashOnce||{};if(c.once&&S.cashOnce[k]){toast('한 번만 살 수 있어요');return false}if(c.week&&S.cashOnce[k]===wkKey()){toast('이번 주에는 이미 샀어요 · 월요일에 다시 열려요');return false}
+ /* TODO 결제 연결: 지금은 시험용이라 돈이 나가지 않는다 */
+ for(const[g,n]of Object.entries(c.give||{}))S.con[g]=(S.con[g]||0)+n;S.boost=S.boost||{};for(const[b,h]of Object.entries(c.bo||{}))S.boost[b]=Math.max(Date.now(),S.boost[b]||0)+h*3600e3;
+ if(c.once)S.cashOnce[k]=1;if(c.week)S.cashOnce[k]=wkKey();S.cashLog=S.cashLog||[];S.cashLog.unshift({k,won:c.won,t:Date.now(),test:1});if(S.cashLog.length>50)S.cashLog.length=50;recompute();toast(`${c.n} 받았어요 (시험용 · 결제 없음)`,'#7cc9ff');sfx('succ');save();return true}
+{const _ge3=gainExp;gainExp=function(x){return _ge3(boostOn('xp')?Math.round(x*1.5):x)}}
+{const _am=addMat;addMat=function(k,n,...r){if(boostOn('dr')&&n>0){const f=n*1.3;n=Math.floor(f)+(Math.random()<f-Math.floor(f)?1:0)}return _am.call(this,k,n,...r)}}
+function cash2Html(){const now=Date.now();S.cashOnce=S.cashOnce||{};const bl=['xp','dr'].filter(boostOn).map(b=>`${b==='xp'?'경험치':'드롭'} 부스터 ${mmss(boostLeft(b))} 남음`).join(' · ');
+ return`<div class="card"><h3>성장·편의 캐쉬템</h3><p class="muted" style="margin:2px 0 8px">모두 한 번씩 사는 단품이에요(월정액·시즌 패스 없음). 확률이 바뀌는 상품은 바뀌기 전과 후 숫자를 적어 뒀어요. 가격은 임시예요.${bl?`<br><b style="color:#2563eb">지금 켜진 것: ${bl}</b>`:''}</p><div class="grid shg2">${CASH2.map(c=>{const sold=(c.once&&S.cashOnce[c.k])||(c.week&&S.cashOnce[c.k]===wkKey());return`<div class="it shi cash${sold?' off':''}" style="--g:#4fb8ff">${icoOf(c.ic,42)}<span class="cnm">${esc(c.n)}</span><span class="smr">${esc(c.d)}</span><em class="pr">${c.won.toLocaleString('ko-KR')}원</em><button class="btn w cashb${sold?' dis':''}" data-a="cash2" data-k="${c.k}">${sold?(c.once?'샀어요':'이번 주 샀어요'):'사기 (시험용)'}</button></div>`}).join('')}</div></div>`}
+{const _ps=pShop;pShop=function(){let h=_ps.apply(this,arguments);if(SHT==='cash'){const k=h.indexOf('<div class="card"><h3>준비 중인 상품</h3>');h=k>=0?h.slice(0,k)+cash2Html()+h.slice(k):h+cash2Html()}return h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="cash2"]');if(!b)return;e.stopPropagation();e.preventDefault();cash2Buy(b.dataset.k);renderP()},true);
+{const _hd=hud;hud=function(){_hd.apply(this,arguments);try{if(!S)return;const bs=['xp','dr'].filter(boostOn);if(!bs.length)return;const g=$('hGoal');if(g&&!g.querySelector('.bst'))g.insertAdjacentHTML('beforeend',`<span class="bst"> · ${bs.map(b=>(b==='xp'?'경험치↑ ':'드롭↑ ')+Math.ceil(boostLeft(b)/60000)+'분').join(' · ')}</span>`)}catch(e){}}}
 LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dxt"],[data-a="bplearn"]');if(!b)return;e.stopPropagation();if(b.dataset.a==='dxt'){window.DXT=b.dataset.k;const r=document.getElementById('dexR');if(r)r.innerHTML=dexRes()}else{bpLearn(+b.dataset.k);renderP()}},true);
 /* ================= 1/1 요청: 상점 '특산품' 코너 — 상점에서만 살 수 있는 물건으로 골드를 쓸 곳을 늘린다 =================
