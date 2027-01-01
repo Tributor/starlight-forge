@@ -47,3 +47,4 @@ body.pbusy #onC,body.sbusy #onC,body.onlopen #onC,body.pbusy #onCB,body.onlopen 
 .ofoot{position:sticky;bottom:-14px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(243,234,212,.9),#f3ead4);padding:8px 0 4px;margin-top:6px}.ofoot .muted{flex:1;font-size:12px}.ofoot .btn{flex:none;min-width:96px}
 /* 휴대폰 가로: 채팅 줄은 왼쪽 단추들과 조이스틱 사이를 피해 위쪽 가운데 왼편에 */
 @media (orientation:landscape) and (max-height:560px){#onC{top:calc(max(8px,env(safe-area-inset-top)) + 112px);left:calc(max(8px,env(safe-area-inset-left)) + 200px);width:min(300px,34vw)}#onC .ocl{max-height:64px}#onC .oci{top:calc(max(8px,env(safe-area-inset-top)) + 96px);left:25%;right:25%}#onl .ob,#onTr .ob,#onPk .ob{width:min(720px,100%)}}
+body.pbusy #onBtn{display:none}
