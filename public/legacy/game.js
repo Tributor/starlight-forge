@@ -4058,7 +4058,7 @@ const LGS=[
  {k:'b',lv:300,n:'심해 군주',mk:'lgq_b',mn:'심해 진주핵',mc:'#3fd9c0',ma:'scale',mh:160,hue:165,look:'scale',head:'helm',m:1.35},
  {k:'c',lv:500,n:'흑요 제왕',mk:'lgq_c',mn:'흑요 왕핵',mc:'#ff5a5a',ma:'star',mh:350,hue:350,look:'plate',head:'helm',m:1.8},
  {k:'d',lv:700,n:'용왕',mk:'lgq_d',mn:'용왕의 심장석',mc:'#ffb43c',ma:'scale',mh:30,hue:35,look:'scale',head:'helm',m:2.4},
- {k:'e',lv:900,n:'별의 명장',mk:'lgq_e',mn:'별핵 결정',mc:'#c79bff',ma:'star',mh:270,hue:275,look:'frost',head:'crown',m:3.1}];
+ {k:'e',lv:900,n:'별의 명장',mk:'lgq_e',mn:'별핵 결정',mc:'#c79bff',ma:'star',mh:270,hue:275,look:'frost',head:'helm',m:3.1}];
 const LGSL=[['sw','xs','weapon','검','sw5',5],['gs','xd','weapon','대검','gs5',8],['lc','xl','weapon','창','lc5',5],['bw','xw','weapon','장궁','bw5',5],['st','xt','weapon','지팡이','st5',5],
  ['hd','xh','head','','',4],['ar','xa','body','','',6],['gl','xg','hands','건틀릿','gl4',4],['bt','xb','feet','장화','bt4',4],['sh','xsh','off','방패','sh5',5],['br','xbr','wrist','팔찌','br5',4]];
 function lgFloor(lv){for(let f=11;f<=101;f++)if(lvOfFloor(f)>=lv-6)return f;return 101}
