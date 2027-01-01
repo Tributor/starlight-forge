@@ -652,3 +652,29 @@ body.plive #toasts{z-index:30;top:calc(min(56vh,560px) + 52px)}
 #ldv u{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd24a,#ff9a2a);transition:width .15s}
 @media (orientation:landscape){body.plive .two .stage{display:flex;justify-content:center;background:#2a1a10}body.plive .two .stage canvas{width:auto;max-width:100%;height:min(44vh,360px);aspect-ratio:1.45/1}}
 @media (orientation:landscape) and (max-height:560px){body.plive .two .stage{background:none}body.plive .two .stage canvas{width:100%;height:auto;aspect-ratio:2.6/1}body.plive .mg .big{min-height:48px}}
+/* 1/1 요청: 가로 화면에서 재련 창이 스크롤 없이 한 화면에 — 작업대 그림 높이를 남는 높이에 맞추고 칸 사이를 촘촘하게 */
+@media (orientation:landscape){
+ body.plive .two .stage{display:block;background:none}
+ body.plive .two .stage canvas,body.plive .stage canvas{width:100%!important;height:clamp(140px,calc(100vh - 470px),330px)!important;aspect-ratio:auto!important}
+ body.plive .mg{padding-top:2px}
+ body.plive .mg .mgbar,body.plive .mg .heatbar{margin:6px 0 4px!important;height:44px}
+ body.plive .mg .mgf{min-height:22px;margin:0}
+ body.plive .mg .hits.big{margin:4px 0!important;padding:5px 6px!important}
+ body.plive .mg .big{min-height:54px!important;margin-top:6px!important;font-size:24px}
+ body.plive .mg>.muted,body.plive .mg p.muted{margin:4px 0 0;font-size:12px}
+}
+/* 1/1 요청: 폰·태블릿 브라우저의 「다크 모드」가 밝은 색을 어둡게 칠하던 것 — 이 게임이 어두운 화면용 색도 직접 정해 둔다고 알리면(같은 밝은 색) 브라우저가 칠하지 않는다 */
+@media (prefers-color-scheme:dark){
+ :root{color-scheme:light dark}
+ .mg .mgbar{background:linear-gradient(180deg,#fffaf0,#f1ddb2)!important}
+ .mgbar .z3{background:linear-gradient(#fbefce,#f2d9a0)}.mgbar .z2{background:linear-gradient(#ffe99a,#f6c94c)}.mgbar .z1{background:linear-gradient(#fffbc2,#ffd21f 55%,#ffb300)}
+ .mg .hits.big{background:linear-gradient(#fff6dc,#f6dfa6)!important}
+ .mg button.big[data-p=strike],.mg button.big[data-p=heat]{background:linear-gradient(180deg,#fff0a0,#ffc93c 45%,#f08a1c)!important;color:#4a1e00!important}
+ .mgtime{background:#f3e3bd!important}
+ .card{background-color:#fffaf0}
+}
+/* 1/1 요청: 시작(로그인) 화면 메뉴판을 가로·세로 모두 화면 가운데에 */
+#intro{place-items:center!important;justify-items:center!important;padding:12px!important}
+@media (min-aspect-ratio:1/1){#intro{background-position:center center!important}}
+@media (min-aspect-ratio:1/1){#intro .ibox{max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain}}
+@media (min-aspect-ratio:1/1) and (max-height:820px){#intro .logo{font-size:36px!important}#intro .crest{display:none}#intro #iTx{font-size:12.5px!important;margin:4px 0!important}#intro #ipv{width:96px!important;height:82px!important}#intro .big{height:54px!important;min-height:54px!important}#intro .im{height:42px!important}#intro .ibox{padding:12px 16px!important}}

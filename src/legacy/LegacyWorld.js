@@ -657,10 +657,13 @@ export class LegacyWorld extends Phaser.Scene {
       }
       if (SHd) { g.putImageData(id, 0, 0); for (const e of SHd.values()) { if (!e.d) continue; const A3 = STAFF_ART[WX.k], [cxp, cyp, sz] = e.d; g.save(); g.beginPath(); g.rect(e.fi * cell, e.r * cell, cell, cell); g.clip(); g.drawImage(this.staffArt, A3.x, 0, A3.w, A3.h, cxp - sz / 2, cyp - sz * A3.h / A3.w * 0.62, sz, sz * A3.h / A3.w); g.restore(); } }
       for (const d of SWD) {
-        const A2 = SAc, L = Math.hypot(d.tip[0] - d.hilt[0], d.tip[1] - d.hilt[1]) * A2.lm, sc2 = L / A2.gy, ang = Math.atan2(d.tip[1] - d.hilt[1], d.tip[0] - d.hilt[0]) + Math.PI / 2;
+        // 1/1 요청 "진짜 칼 들고 있는 모습으로": 칼 그림의 손잡이 한가운데를 손 위치에 맞춰 손이 손잡이를 쥐게 한다
+        // (전에는 코등이를 칼날 시작점에 두어 손잡이·끝장식이 손 뒤로 길게 삐져나와 몸 옆에 떠 보였다)
+        const A2 = SAc, bl = Math.hypot(d.tip[0] - d.hilt[0], d.tip[1] - d.hilt[1]), ux = (d.tip[0] - d.hilt[0]) / bl, uy = (d.tip[1] - d.hilt[1]) / bl;
+        const hx = d.hilt[0] - ux * bl * 0.05, hy = d.hilt[1] - uy * bl * 0.05, gc = A2.gy + 26, reach = bl * 1.1 * A2.lm, sc2 = reach / gc, ang = Math.atan2(uy, ux) + Math.PI / 2;
         g.save(); g.beginPath(); g.rect(d.e.fi * cell, d.e.r * cell, cell, cell); g.clip(); g.globalCompositeOperation = 'destination-over';
-        g.translate(d.hilt[0], d.hilt[1]); g.rotate(ang); const dw = A2.w * sc2 * A2.wm, dh = 256 * sc2;
-        g.drawImage(this.swordArt, A2.x, 0, A2.w, 256, -dw / 2, -A2.gy * sc2, dw, dh); g.restore();
+        g.translate(hx, hy); g.rotate(ang); const dw = A2.w * sc2 * A2.wm, dh = 256 * sc2;
+        const cut = Math.min(256, gc + 20); g.drawImage(this.swordArt, A2.x, 0, A2.w, cut, -dw / 2, -gc * sc2, dw, cut * sc2); g.restore(); // 손 뒤로 삐져나오는 끝장식은 잘라 낸다
       }
       if (gid || bid) gearDeco(g, M, W, c.height, cell, A[act], dirs, gid, bid);
       const t = this.textures.addCanvas(`${key}_${act}`, c);
