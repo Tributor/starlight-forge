@@ -99,7 +99,7 @@ export class LegacyWorld extends Phaser.Scene {
     const lg = window.LG; this.lg = lg; this.get = lg.get;
     this.PX = this.get('PX'); this.PY = this.get('PY');
     this.FLAT = this.get('FLAT');
-    for (const k of ['hero_a', 'hero_bow', 'hero_staff', 'hero_gs', 'npc_dorna', 'npc_runa', 'npc_miru', ...['robe', 'leather', 'plate', 'scale', 'silk', 'frost'].flatMap(l => ['hero_a_' + l, 'hero_bow_' + l, 'hero_staff_' + l])]) registerAnims(this, k);
+    for (const k of ['hero_a', 'hero_bow', 'hero_staff', 'hero_gs', 'npc_dorna', 'npc_runa', 'npc_miru', ...['robe', 'leather', 'plate', 'scale', 'silk', 'frost'].flatMap(l => ['hero_a_' + l, 'hero_bow_' + l, 'hero_staff_' + l, 'hero_gs_' + l])]) registerAnims(this, k);
     this.mobKeys = new Set();
     // 11층 위 새 몬스터 그림은 처음 만날 때 불러 온다 (첫 화면을 빨리 띄우려고)
     this.lazyMob = new Map(); this.lazyBusy = new Set();

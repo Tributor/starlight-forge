@@ -891,6 +891,174 @@
    "file": "sprites/hero_gs_hurt.png",
    "cell": 256,
    "frames": 4
+  },
+  {
+   "key": "hero_gs_robe",
+   "action": "idle",
+   "file": "sprites/hero_gs_robe_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_gs_robe",
+   "action": "walk",
+   "file": "sprites/hero_gs_robe_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_robe",
+   "action": "attack",
+   "file": "sprites/hero_gs_robe_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_robe",
+   "action": "hurt",
+   "file": "sprites/hero_gs_robe_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_gs_leather",
+   "action": "idle",
+   "file": "sprites/hero_gs_leather_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_gs_leather",
+   "action": "walk",
+   "file": "sprites/hero_gs_leather_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_leather",
+   "action": "attack",
+   "file": "sprites/hero_gs_leather_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_leather",
+   "action": "hurt",
+   "file": "sprites/hero_gs_leather_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_gs_plate",
+   "action": "idle",
+   "file": "sprites/hero_gs_plate_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_gs_plate",
+   "action": "walk",
+   "file": "sprites/hero_gs_plate_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_plate",
+   "action": "attack",
+   "file": "sprites/hero_gs_plate_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_plate",
+   "action": "hurt",
+   "file": "sprites/hero_gs_plate_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_gs_scale",
+   "action": "idle",
+   "file": "sprites/hero_gs_scale_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_gs_scale",
+   "action": "walk",
+   "file": "sprites/hero_gs_scale_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_scale",
+   "action": "attack",
+   "file": "sprites/hero_gs_scale_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_scale",
+   "action": "hurt",
+   "file": "sprites/hero_gs_scale_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_gs_silk",
+   "action": "idle",
+   "file": "sprites/hero_gs_silk_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_gs_silk",
+   "action": "walk",
+   "file": "sprites/hero_gs_silk_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_silk",
+   "action": "attack",
+   "file": "sprites/hero_gs_silk_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_silk",
+   "action": "hurt",
+   "file": "sprites/hero_gs_silk_hurt.png",
+   "cell": 256,
+   "frames": 4
+  },
+  {
+   "key": "hero_gs_frost",
+   "action": "idle",
+   "file": "sprites/hero_gs_frost_idle.png",
+   "cell": 256,
+   "frames": 8
+  },
+  {
+   "key": "hero_gs_frost",
+   "action": "walk",
+   "file": "sprites/hero_gs_frost_walk.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_frost",
+   "action": "attack",
+   "file": "sprites/hero_gs_frost_attack.png",
+   "cell": 256,
+   "frames": 10
+  },
+  {
+   "key": "hero_gs_frost",
+   "action": "hurt",
+   "file": "sprites/hero_gs_frost_hurt.png",
+   "cell": 256,
+   "frames": 4
   }
  ],
  "images": [],

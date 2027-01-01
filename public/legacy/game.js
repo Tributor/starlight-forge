@@ -3810,7 +3810,7 @@ function goldMsg(need){const d=need!=null?Math.ceil(need-S.gold):0;return d>0?`�
  const conv=root=>{for(const b of root.querySelectorAll('button[disabled]')){const v=gNeed(b);if(v>0&&S&&S.gold<v){b.removeAttribute('disabled');b.classList.add('gdis');b.dataset.gneed=v}}};
  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('button[disabled]'))conv(n.parentNode||n);else conv(n)}}).observe(document.body,{childList:true,subtree:true});
  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.gdis');if(!b)return;const v=+b.dataset.gneed;if(S&&S.gold>=v){b.classList.remove('gdis');return}e.stopPropagation();e.preventDefault();toast(goldMsg(v),'#ffb3b3');try{sfx('err')}catch(_){}},true)}
-LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
+LGR.startCraft=()=>startCraft;LGR.MG=()=>MG;LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dxt"],[data-a="bplearn"]');if(!b)return;e.stopPropagation();if(b.dataset.a==='dxt'){window.DXT=b.dataset.k;const r=document.getElementById('dexR');if(r)r.innerHTML=dexRes()}else{bpLearn(+b.dataset.k);renderP()}},true);
 /* ================= 1/1 요청: 상점 '특산품' 코너 — 상점에서만 살 수 있는 물건으로 골드를 쓸 곳을 늘린다 =================
    값은 그 마을 지역의 '1분 사냥 수입'(incMin)을 기준으로 잡는다. 마을에서 쓴 골드만큼 그 구역 명성이 오르고, 명성이 오르면 고급 상품이 열린다. */
@@ -3983,6 +3983,27 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
   S.spl[k]=spLv(k)+1;S.sp-=c;sfx('rank');toast(`${isA?AS[k].n:PSV[k].n} Lv ${S.spl[k]} · ${c}점 사용`,'#ffd34a');if(isA&&S.spl[k]===1&&!S.slots.includes(k)){const i=S.slots.indexOf(null);if(i>=0){S.slots[i]=k;toast(`스킬 링 ${i+1}번에 끼웠어요`)}}recompute()}
  else{const c=spResetCost();if(S.gold<c){toast(goldMsg(c),'#ffb3b3');return}S.gold-=c;let n=0;for(const x in S.spl)n+=spSpent(x,S.spl[x]);S.spl=Object.fromEntries(Object.entries(S.spl).filter(([x])=>AS[x]&&AS[x].b).map(([x])=>[x,1]));S.sp=(S.sp||0)+n;S.slots=S.slots.map(x=>x&&asLearned(x)?x:null);toast(`포인트 ${n}점을 돌려받았어요`);recompute()}
  save();hud();openP('skill')},true);
+/* 1/1 요청 166: 마법 부여 제작은 막대 대신 빙글빙글 도는 마력 원판에 다트를 던지는 확률 놀이. 좋은 칸일수록 좁고, 높은 등급·높은 층일수록 더 좁고 빨라진다. 칸 배치·속도·방향은 던질 때마다 바뀐다 */
+function dartWheel(){const b=B[MG.o],tier=b?b.t:1,fl0=MG.r.fl||1,hard=tier+Math.min(3,(fl0-1)*.15),rk=craftRk(CAT[MG.r.c].sk),wide=(MG.cats.jelly?1.3:1)*(MG.cats.flux?1.2:1);
+ const pf=Math.max(.025,Math.min(.12,(.05+rk*.0015-hard*.006)*wide)),gf=pf*2.2,of=pf*4.2;const parts=[[3,pf]],sp=(s,f,n)=>{for(let i=0;i<n;i++)parts.push([s,f/n*rand(.75,1.25)])};sp(2,gf,2);sp(1,of,3);const used=parts.reduce((a,p)=>a+p[1],0);sp(0,Math.max(.1,1-used),4);
+ for(let i=parts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[parts[i],parts[j]]=[parts[j],parts[i]]}const tot=parts.reduce((a,p)=>a+p[1],0);let a=0;MG.wh=parts.map(([s,f])=>{const a0=a;a+=f/tot*Math.PI*2;return{s,a0,a1:a}});
+ MG.wa=Math.random()*Math.PI*2;MG.wv=(1.4+hard*.28)*rand(.8,1.3)*(Math.random()<.5?-1:1)*(1-(MG.charm||0)*.6);MG.dart=null;MG.wp={pf,gf,of}}
+{const _mb=mgBegin;mgBegin=function(){_mb.apply(this,arguments);if(!MG||MG.r.c!=='e')return;const b=B[MG.o],tier=b?b.t:1;MG.steps=Array(3+(tier>=4?1:0)).fill('dart');MG.mx=MG.steps.length-1;MG.si=0;MG.stage='dart';MG.t=0;dartWheel()}}
+{const _sk=strike;strike=function(){if(MG&&MG.stage==='dart'){if(MG.done||MG.dart)return;MG.dart={t:0};sfx('swing',{gap:0});const bt=$('mgDart');if(bt)bt.disabled=true;return}return _sk.apply(this,arguments)}}
+const WCOL=['#5a4a6a','#6fb0ff','#b48cff','#ffd34a'],WNM=['빗나감','좋음','훌륭함','퍼펙트!'];
+function drawWheel(){const c=$('mgW');if(!c||!MG||!MG.wh)return;const g=c.getContext('2d'),W=c.width,R=W*.44,cx0=W/2,cy0=W/2;g.clearRect(0,0,W,W);
+ g.save();g.translate(cx0,cy0);g.rotate(MG.wa);for(const w of MG.wh){g.beginPath();g.moveTo(0,0);g.arc(0,0,R,w.a0,w.a1);g.closePath();g.fillStyle=WCOL[w.s];g.fill();g.strokeStyle='rgba(20,10,30,.55)';g.lineWidth=2;g.stroke();if(w.s===3){g.save();g.rotate((w.a0+w.a1)/2);g.fillStyle='#fff';g.font=`${Math.round(W*.06)}px sans-serif`;g.textAlign='center';g.fillText('★',R*.72,W*.02);g.restore()}}
+ g.beginPath();g.arc(0,0,R*.16,0,7);g.fillStyle='#2a1a3a';g.fill();g.strokeStyle='#ffd34a';g.lineWidth=3;g.stroke();g.restore();
+ g.strokeStyle='#ffe9a6';g.lineWidth=4;g.beginPath();g.arc(cx0,cy0,R+3,0,7);g.stroke();
+ const fy=cy0-R-2;g.fillStyle='#ff5a6a';g.beginPath();g.moveTo(cx0,fy+14);g.lineTo(cx0-9,fy-6);g.lineTo(cx0+9,fy-6);g.closePath();g.fill();
+ if(MG.dart){const k=Math.min(1,MG.dart.t/.35),y=W-10-(W-10-(cy0-R*.82))*k;g.save();g.translate(cx0,y);g.fillStyle='#e8eef6';g.fillRect(-2,0,4,26);g.fillStyle='#ff8a5a';g.beginPath();g.moveTo(0,-10);g.lineTo(-5,2);g.lineTo(5,2);g.closePath();g.fill();g.fillStyle='#7ad0ff';g.fillRect(-6,22,12,6);g.restore()}
+ if(MG.hitS!=null&&MG.hitT>0){g.fillStyle=WCOL[MG.hitS];g.font=`bold ${Math.round(W*.08)}px "Do Hyeon",sans-serif`;g.textAlign='center';g.fillText(WNM[MG.hitS],cx0,cy0+W*.03)}}
+{const _tk=stgTick;stgTick=function(dt){_tk(dt);if(!MG||MG.stage!=='dart'||MG.done)return;MG.wa+=MG.wv*dt;if(MG.hitT>0)MG.hitT-=dt;
+ if(MG.dart){MG.dart.t+=dt;if(MG.dart.t>=.35){const rel=((-Math.PI/2-MG.wa)%(Math.PI*2)+Math.PI*4)%(Math.PI*2),w=MG.wh.find(x=>rel>=x.a0&&rel<x.a1)||MG.wh[0];let s=w.s;if(!s&&MG.charm&&Math.random()<MG.charm)s=1;MG.hitS=s;MG.hitT=.6;MG.dart=null;sfx(s?'clang':'miss',{gap:0,p:s});const si0=MG.si;mgNext(s,WNM[s]);if(MG&&MG.stage==='dart'&&MG.si>si0)dartWheel();renderP();return}}
+ drawWheel()}}
+{const _pm=pMG;pMG=function(){if(!MG||MG.stage!=='dart'||MG.done)return _pm.apply(this,arguments);const{o}=MG;const prog=`<div class="hits big">${MG.steps.map((s,i)=>i<MG.sc.length?JS(MG.sc[i]):i===MG.si?'<b class="jm jc">◆</b>':'<b class="jm jn">·</b>').join('')}</div><div class="mgtime"><i id="mgT" style="width:${Math.max(0,5-(MG.jt||0))/5*100}%"></i><span id="mgTn">${Math.max(0,5-(MG.jt||0)).toFixed(1)}초</span></div><div class="mgmiss">다트가 모두 빗나가면 실패해요 (빗나감 ${MG.ms||0}번)</div>`;
+ const P2=MG.wp||{pf:0,gf:0,of:0},pc=x=>Math.round(x*100);
+ return `<div class="mg dartmg"><b>${outName(o)}</b> · 마력 다트 ${MG.si+1}/${MG.steps.length}${MG.charm?`<div class="blessed">✦ 축복 적용 중 · 원판 ${Math.round(MG.charm*60)}% 느리게</div>`:''}<div class="dartw"><canvas id="mgW" width="260" height="260"></canvas></div>${prog}<button class="big" id="mgDart" data-p="strike">다트 던지기!</button><p class="muted">돌고 있는 원판 위쪽 빨간 표시에 다트가 꽂혀요. 칸 넓이(대략): ★ 퍼펙트 ${pc(P2.pf)}% · 훌륭함 ${pc(P2.gf)}% · 좋음 ${pc(P2.of)}% · 나머지는 빗나감. ★가 많을수록 높은 등급이 나와요.</p></div>`}}
 /* 1/1 요청 158·160: 창·방패·팔찌·양손검 등급별 아이콘 그림(gear_ico). 높은 층 것은 5단계 그림에 그 세트 색을 입힌다 */
 {const GI={lc1:[5,4,118,120],lc2:[133,4,118,120],lc3:[261,4,118,120],lc4:[388,4,119,120],lc5:[517,4,117,120],sh1:[4,132,120,120],sh2:[143,132,98,120],sh3:[271,132,97,120],sh4:[400,132,96,120],sh5:[527,132,97,120],br1:[4,260,120,119],br2:[132,261,120,117],br3:[260,261,120,117],br4:[388,261,120,117],br5:[516,263,120,114],gs1:[6,388,115,120],gs2:[134,388,116,120],gs3:[262,388,115,120],gs4:[390,388,115,120],gs5:[518,388,115,120]},IX=41,SRC='./legacy/art/gear_ico.png';
  for(const k in GI){const r=GI[k];ART.map['i_'+k]=[r[0],r[1],r[2],r[3],IX]}
