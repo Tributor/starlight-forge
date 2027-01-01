@@ -600,12 +600,13 @@ export class LegacyWorld extends Phaser.Scene {
     const base = look ? `hero_a_${look}` : 'hero_a', gid = S.eq.hands && S.eq.hands.b, bid = S.eq.feet && S.eq.feet.b;
     // 12/31 요청: 칼마다 생김새가 달라 보이게. 칼날을 재질 색(나무·청동·은·별철·서리)으로 칠하고, 높은 등급은 빛이 난다
     const wi = S.eq && S.eq.weapon, wb = wi && B && B[wi.b], WT = wb && (wb.wt === 'sword' || wb.wt === 'spear') ? Object.assign({}, SWORD_TINT[Math.min(5, Math.max(1, wb.t || 1))], wb.wt === 'spear' ? { sp: 1 } : wb.g2 ? { gs: 1 } : null) : null;
-    if (!L && !gc && !bc && !hc && !WT && !RB) return base;
-    return this.tintBody(look, L, gc, bc, gc && gid, bc && bid, hc, null, WT, null, RB) || base;
+    const RS = S.eq && S.eq.off && B && B[S.eq.off.b] && !(wb && (wb.g2 || wb.wt === 'bow' || wb.wt === 'staff')) ? 1 : 0;
+    if (!L && !gc && !bc && !hc && !WT && !RB && !RS) return base;
+    return this.tintBody(look, L, gc, bc, gc && gid, bc && bid, hc, null, WT, null, RB, RS) || base;
   }
   // 갑옷 부분(머리 아래, 갑옷 색 범위)은 접두어 색, 장갑(손)·신발(발) 부분은 그 장비 색으로 물들인 시트를 만든다. 만드는 동안은 원래 색으로 보인다
-  tintBody(look, L, gc, bc, gid, bid, hc, baseKey, WT, WX, RB) {
-    const key = `${baseKey || 'hero_a'}_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) + (gid || '') : 'x'}_${bc ? bc.slice(1) + (bid || '') : 'x'}_${hc ? hc.slice(1) : 'x'}${WT ? '_w' + WT.k + (WT.sp ? 'p3' : '') + (WT.gs ? 'g1' : '') + 's2' : ''}${WX ? '_' + WX.t + WX.k + 'v2' : ''}` + (RB ? '_r' + RB : '');
+  tintBody(look, L, gc, bc, gid, bid, hc, baseKey, WT, WX, RB, RS) {
+    const key = `${baseKey || 'hero_a'}_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) + (gid || '') : 'x'}_${bc ? bc.slice(1) + (bid || '') : 'x'}_${hc ? hc.slice(1) : 'x'}${WT ? '_w' + WT.k + (WT.sp ? 'p3' : '') + (WT.gs ? 'g1' : '') + 's2' : ''}${WX ? '_' + WX.t + WX.k + 'v2' : ''}` + (RB ? '_r' + RB : '') + (RS ? '_o1' : '');
     if (WT && !this.swordArt) { this.swordArt = new Image(); this.swordArt.src = 'assets/swords.png'; }
     const SA = WT && SWORD_ART[WT.k] && this.swordArt && this.swordArt.complete && this.swordArt.naturalWidth ? SWORD_ART[WT.k] : null;
     if (WT && !SA && !(this.swordArt && this.swordArt.complete)) return null; // 칼 그림이 오기 전에는 잠깐 기본 그림
@@ -655,7 +656,7 @@ export class LegacyWorld extends Phaser.Scene {
           // 신발: 발 쪽 갈색
           if (TB && yy > 2.22 && brown(h, sv, v) && v > 0.24) { paint(q, o, TB); M[y * W + x] = 2; continue; }
           // 장갑: 팔 끝 높이의 갈색(몸통 가운데 앞치마·허리띠는 빼고)
-          if ((TG || RB) && yy > 1.25 && yy < 2.0 && dx > (brownBody ? 0.31 : 0.28) && brown(h, sv, v)) { if (TG) paint(q, o, TG); M[y * W + x] = 1; continue; }
+          if ((TG || RB || RS) && yy > 1.25 && yy < 2.0 && dx > (brownBody ? 0.31 : 0.28) && brown(h, sv, v)) { if (TG) paint(q, o, TG); M[y * W + x] = 1; continue; }
           if (TA && look && yy <= (look === 'leather' ? 2.1 : 2.35) && !((look === 'plate' || look === 'frost') && dx > 0.62) && inArmor(h, sv, v)) paint(q, o, TA);
         }
       }
@@ -704,6 +705,19 @@ export class LegacyWorld extends Phaser.Scene {
         const cut = Math.min(256, gc + 20); g.drawImage(this.swordArt, A2.x, 0, A2.w, cut, -dw / 2, -gc * sc2, dw, cut * sc2); g.restore(); // 손 뒤로 삐져나오는 끝장식은 잘라 낸다
       }
       if (gid || bid || RB) gearDeco(g, M, W, c.height, cell, A[act], dirs, gid, bid, RB);
+      // 1/1 요청 "방패 든 모습 자연스럽게": 프레임마다 방패를 쥘 손(칼을 안 든 손) 자리를 재 둔다
+      if (RS) {
+        const OH = this.offHand || (this.offHand = {}), mm = OH[`${key}_${act}`] = {}, LA = A[act];
+        for (let r = 0; r * cell < c.height; r++) for (let fi = 0; fi * cell < W; fi++) {
+          const Ld = LA && LA[dirs[r]], an = Ld && (Ld[fi] || Ld[0]); if (!an) continue;
+          const mid = fi * cell + an[0], hw = an[2], bl = gearBlobs(M, W, c.height, cell, 1, fi * cell, r * cell, mid); if (!bl.length) continue;
+          const sw = SWD.find(d => d.e.r === r && d.e.fi === fi), far = b => sw ? Math.hypot((b.x0 + b.x1) / 2 - sw.hilt[0], b.y0 - sw.hilt[1]) : 0;
+          let pick = null;
+          if (sw) { const sorted = [...bl].sort((a, b) => far(b) - far(a)); if (far(sorted[0]) > hw * 0.45) pick = sorted[0]; }
+          else if (bl.length >= 2) pick = bl.find(b => (b.x0 + b.x1) / 2 < mid) || bl[0];
+          if (pick) mm[`${dirs[r]}_${fi}`] = [(pick.x0 + pick.x1) / 2 - fi * cell, pick.y0 - r * cell, pick.x1 - pick.x0 + 1];
+        }
+      }
       const t = this.textures.addCanvas(`${key}_${act}`, c);
       for (const n of src.getFrameNames()) { const f = src.get(n); t.add(n, 0, f.cutX, f.cutY, f.cutWidth, f.cutHeight); }
       t.customData = { ...(src.customData || {}) };
@@ -770,9 +784,18 @@ export class LegacyWorld extends Phaser.Scene {
     const O = { s: [0.4, 1.78, 1], se: [0.3, 1.78, 1], e: [0.08, 1.72, 0], ne: [-0.3, 1.72, 1], n: [-0.4, 1.76, 1] }[d] || [0.4, 1.78, 1];
     const view = d === 'e' ? 'side' : (d === 'n' || d === 'ne') ? 'back' : 'front', t = Math.min(5, b.t || 1), hue = Math.round(b.hue || 0), key = `shd${gearIco() ? 'a' : ''}_${view}_${t}_${(b.t || 1) > 5 ? hue : 0}_${Math.min(4, it.g | 0)}`;
     if (!this.textures.exists(key)) this.textures.addCanvas(key, shieldCanvas(view, t, (b.t || 1) > 5 ? hue : null, it.g | 0));
-    const hw = an[2], cell = 256, cxs = an[0] + O[0] * hw, cys = an[1] + O[1] * hw, ss = Math.abs(spr.scaleX) || sc, sz = hw * (view === 'side' ? 0.34 : 0.6);
+    const OHm = this.offHand && this.offHand[spr.texture.key], hand = OHm && OHm[`${d}_${idx}`];
+    let hw = an[2], cell = 256, cxs = an[0] + O[0] * hw, cys = an[1] + O[1] * hw, ss = Math.abs(spr.scaleX) || sc, sz = hw * (view === 'side' ? 0.34 : 0.6), shH = hw * 0.76, front = !!O[2];
+    if (hand) {
+      // 방패는 칼을 안 든 손에 쥐고 팔 바깥쪽으로 살짝 내민다. 손목 바로 아래가 방패 가운데
+      const out = hand[0] < an[0] ? -1 : 1; cxs = hand[0] + out * hw * (view === 'side' ? 0.02 : 0.08); cys = hand[1] + hw * 0.2;
+      sz = hw * (view === 'side' ? 0.26 : view === 'back' ? 0.46 : 0.5); shH = hw * (view === 'side' ? 0.6 : 0.62); front = view !== 'back' || d === 'ne';
+    }
+    if (view === 'side') { // 옆모습: 칼 안 든 팔은 몸 뒤쪽이라, 방패는 몸 앞쪽(바라보는 쪽)으로 테두리만 살짝 보이게 몸 뒤에 둔다
+      cxs = an[0] + hw * 0.36; cys = an[1] + hw * 1.62; sz = hw * 0.3; shH = hw * 0.6; front = false;
+    } else if (!hand && view === 'back') { sz = hw * 0.46; shH = hw * 0.6; }
     const rx = (cxs - cell / 2) * ss * (flip ? -1 : 1), ry = (cys - cell * 0.86) * ss, ra = spr.rotation, ca = Math.cos(ra), sa = Math.sin(ra);
-    this.shield.setTexture(key).setDisplaySize(sz * ss, hw * 0.76 * ss).setFlipX(flip).setPosition(spr.x + rx * ca - ry * sa, spr.y + rx * sa + ry * ca).setDepth(spr.depth + (O[2] ? 0.03 : -0.01)).setAlpha(spr.alpha).setAngle(spr.angle).setVisible(true);
+    this.shield.setTexture(key).setDisplaySize(sz * ss, shH * ss).setFlipX(flip).setPosition(spr.x + rx * ca - ry * sa, spr.y + rx * sa + ry * ca).setDepth(spr.depth + (front ? 0.03 : -0.01)).setAlpha(spr.alpha).setAngle(spr.angle).setVisible(true);
     if (spr.isTinted && spr.tintFill) this.shield.setTintFill(0xff5060); else this.shield.clearTint();
   }
   crownTex(it, b, d) {
