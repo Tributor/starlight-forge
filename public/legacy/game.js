@@ -3918,4 +3918,10 @@ setTimeout(()=>dkTip(false),2500);
  window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
  LGR.setZ=()=>setZ;}
 window.__introReady=1;if(typeof S!=='undefined'&&S)try{introPanes()}catch(e){diagErr('시작 화면 오류: '+e.message)}
+/* ================= 온라인(online.js)과 잇는 창구: 방·채팅·거래·같이 하기 (1월 1일) =================
+   online.js 는 이 창구로만 게임 값을 읽고 바꾼다. 말풍선·이름표는 renderLabels 뒤(월드 좌표)에 그린다. */
+{const _rl=renderLabels;renderLabels=function(){_rl.apply(this,arguments);const N_=window.SFNET;if(N_&&N_.draw)try{N_.draw(cx,now)}catch(e){}}}
+{const _fc3=finishCraft;finishCraft=function(){_fc3.apply(this,arguments);const R=MG&&MG.res;if(R&&R.it)NET.emit('craft:done',{it:R.it})}}
+{const _rd=reqDone;reqDone=function(i){const q=S.req&&S.req[i];_rd.apply(this,arguments);if(q&&!(S.req||[]).includes(q))NET.emit('req:done',{})}}
+window.SFNET=Object.defineProperties(window.SFNET||{},Object.getOwnPropertyDescriptors({NET,get S(){return S},get P(){return P},get ST(){return ST},get mobs(){return mobs},get PAN(){return PAN},ZONES,FLOORS,GR,B,MAT,PX,PY,save,toast,iname,esc,fmt,sfx,hud,maxFloor,floorOpen,enterZone,closeP,openP,titleOf,HCOL}));
 }

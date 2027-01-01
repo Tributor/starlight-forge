@@ -1,0 +1,50 @@
+/* 별빛 공방 온라인: 방·채팅·거래 창 (online.js) */
+#onl,#onTr,#onPk{position:fixed;inset:0;z-index:60;background:rgba(18,20,36,.55);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+#onTr{z-index:62}#onPk{z-index:64}
+#onl[hidden],#onTr[hidden],#onC[hidden],#onBtn[hidden]{display:none!important}
+#onl .ob,#onTr .ob,#onPk .ob{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:linear-gradient(#fbf6ea,#f3ead4);border:2px solid #c9a767;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.55);overflow:hidden}
+#onl .oh,#onTr .oh,#onPk .oh{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(#5a3e22,#3f2a16);color:#ffe9b8;font:20px 'Do Hyeon',sans-serif}
+.oh b{flex:1}.oh .btn{height:36px}
+.osc{font:700 13px 'Gothic A1',sans-serif;color:#e6d0ff;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:10px}
+#onl .tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:8px 10px;flex:none;touch-action:pan-x}
+#onl .tabs button{height:36px;padding:0 12px;font-size:13.5px}
+.obody{overflow-y:auto;padding:8px 12px 14px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.obody label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:#5b4a2e;margin:6px 0;flex:1;min-width:120px}
+.obody input,.obody select,.oci input{height:40px;border-radius:10px;border:1px solid #d8c6a0;background:#fff;padding:0 10px;font:15px 'Gothic A1',sans-serif;color:#2b2d42;min-width:0;user-select:text;-webkit-user-select:text}
+.orow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}.orow.sp{justify-content:space-between;align-items:center}
+.orow input{flex:1}
+.orm{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.om{display:flex;align-items:center;justify-content:space-between;gap:8px}.om.me{border-color:#e2b85c;box-shadow:inset 3px 0 0 #e2b85c}
+.om .ob2{display:flex;gap:6px}.om .btn{height:34px;padding:0 10px;font-size:13px}
+.ok{color:#2da44e;font-weight:800;font-size:13px}
+.ocode{font:22px 'Do Hyeon',sans-serif;letter-spacing:2px;color:#7a4d12}.ocode.obig{font-size:30px;background:none;box-shadow:none;height:auto;padding:0}
+.oi{display:inline-flex;flex-direction:column;border:2px solid var(--g,#bbb);border-radius:10px;padding:4px 8px;margin:3px;background:#fff;box-shadow:inset 0 -8px 14px -10px var(--g,#bbb);line-height:1.2;max-width:100%}
+.oi b{color:var(--g,#2b2d42);font-size:13.5px}.oi small{color:#6b7089;font-size:11px}
+.oi.m{--g:#b08a4a}.oi.gd{--g:#d4a017}.oi.scc{--g:#8a5cf0}
+.obun{display:flex;flex-wrap:wrap;margin:4px 0}
+.ochat{padding:8px}.ocl2{max-height:180px;overflow-y:auto;font-size:13.5px;margin-bottom:6px;touch-action:pan-y}
+.oln{padding:2px 0}.oln b{color:#7a4d12}.oln.pt b{color:#1f7a6a}.osys{color:#8a7b5c;font-size:12.5px;padding:2px 0;text-align:center}
+.oci{display:flex;gap:6px}.oci input{flex:1}
+.otr{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (max-width:520px){.otr{grid-template-columns:1fr}}
+.opk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:8px}
+.opi{text-align:left;background:none;border:2px solid transparent;border-radius:12px;padding:0}.opi.on{border-color:#2b2d42;background:#fff8e0}.opi .oi{margin:0;width:100%}
+.opm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}.opq{margin:0!important}.opq span{font-weight:600}
+/* 게임 중 채팅: 왼쪽 가운데에 최근 줄만, 입력은 💬 단추를 누르면 위쪽에 */
+#onC{position:fixed;left:max(8px,env(safe-area-inset-left));top:38%;z-index:22;width:min(300px,58vw);pointer-events:none}
+#onC .ocl{max-height:92px;overflow:hidden;font-size:12.5px;line-height:1.35;color:#fff;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8);pointer-events:auto;opacity:.5;transition:opacity .3s}
+#onC .ocl.fresh,#onC.big .ocl,#onC.typing .ocl{opacity:1}#onC.big .ocl{max-height:36vh;overflow-y:auto;background:rgba(20,22,40,.6);border-radius:10px;padding:4px 8px}
+#onC .oln b{color:#ffe08a}#onC .oln.pt b{color:#8ff0d8}#onC .osys{color:#d8d0ff;text-align:left}
+#onC .oci{display:none;pointer-events:auto;position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 140px);z-index:30;background:rgba(20,22,40,.82);padding:6px;border-radius:12px}
+#onC.typing .oci{display:flex}
+#onC .oci input{height:38px;font-size:14.5px;background:#fff}
+#onC .oci button{height:38px;padding:0 12px;border-radius:10px;background:#3f8ef0;color:#fff;font-weight:700;font-size:13.5px}#onC .och{background:#5a3e22!important}
+body.pbusy #onC,body.sbusy #onC,body.onlopen #onC,body.pbusy #onCB,body.onlopen #onCB{display:none}
+#onCB{position:fixed;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 138px);z-index:21;height:36px;width:44px;font-size:17px;display:flex;align-items:center;justify-content:center}
+#onCB[hidden]{display:none!important}
+#onBtn{position:fixed;right:max(8px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 96px);z-index:21;height:36px;padding:0 10px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:2px}
+#onBtn span{font-size:12px}
+#intro:not([hidden])~#onBtn{display:none}
+.ofoot{position:sticky;bottom:-14px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(243,234,212,.9),#f3ead4);padding:8px 0 4px;margin-top:6px}.ofoot .muted{flex:1;font-size:12px}.ofoot .btn{flex:none;min-width:96px}
+/* 휴대폰 가로: 채팅 줄은 왼쪽 단추들과 조이스틱 사이를 피해 위쪽 가운데 왼편에 */
+@media (orientation:landscape) and (max-height:560px){#onC{top:calc(max(8px,env(safe-area-inset-top)) + 112px);left:calc(max(8px,env(safe-area-inset-left)) + 200px);width:min(300px,34vw)}#onC .ocl{max-height:64px}#onC .oci{top:calc(max(8px,env(safe-area-inset-top)) + 96px);left:25%;right:25%}#onl .ob,#onTr .ob,#onPk .ob{width:min(720px,100%)}}
+body.pbusy #onBtn{display:none}
