@@ -586,10 +586,13 @@ export class LegacyWorld extends Phaser.Scene {
   }
   // 갑옷 부분(머리 아래, 갑옷 색 범위)은 접두어 색, 장갑(손)·신발(발) 부분은 그 장비 색으로 물들인 시트를 만든다. 만드는 동안은 원래 색으로 보인다
   tintBody(look, L, gc, bc, gid, bid, hc, baseKey, WT, WX) {
-    const key = `${baseKey || 'hero_a'}_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) + (gid || '') : 'x'}_${bc ? bc.slice(1) + (bid || '') : 'x'}_${hc ? hc.slice(1) : 'x'}${WT ? '_w' + WT.k + (WT.sp ? 'p' : '') + 's2' : ''}${WX ? '_' + WX.t + WX.k + 'v2' : ''}`;
+    const key = `${baseKey || 'hero_a'}_${look || 'base'}_t${L ? L.c.slice(1) + Math.round(L.a * 100) : 'x'}_${gc ? gc.slice(1) + (gid || '') : 'x'}_${bc ? bc.slice(1) + (bid || '') : 'x'}_${hc ? hc.slice(1) : 'x'}${WT ? '_w' + WT.k + (WT.sp ? 'p3' : '') + 's2' : ''}${WX ? '_' + WX.t + WX.k + 'v2' : ''}`;
     if (WT && !this.swordArt) { this.swordArt = new Image(); this.swordArt.src = 'assets/swords.png'; }
     const SA = WT && SWORD_ART[WT.k] && this.swordArt && this.swordArt.complete && this.swordArt.naturalWidth ? SWORD_ART[WT.k] : null;
     if (WT && !SA && !(this.swordArt && this.swordArt.complete)) return null; // 칼 그림이 오기 전에는 잠깐 기본 그림
+    // 1/1 요청 158: 창은 등급별 창 그림(gear_hand)으로 손에 쥔다
+    if (WT && WT.sp && !this.gearHand) { this.gearHand = new Image(); this.gearHand.src = 'legacy/art/gear_hand.png'; }
+    if (WT && WT.sp && !(this.gearHand.complete && this.gearHand.naturalWidth)) return null;
     if (WX && WX.t === 'staff' && !this.staffArt) { this.staffArt = new Image(); this.staffArt.src = 'assets/staffheads.png'; }
     if (WX && WX.t === 'staff' && !(this.staffArt.complete)) return null;
     this.tintSt = this.tintSt || {};
@@ -677,7 +680,7 @@ export class LegacyWorld extends Phaser.Scene {
         const hx = d.hilt[0] - ux * bl * 0.05, hy = d.hilt[1] - uy * bl * 0.05, gc = A2.gy + 26, reach = bl * 1.1 * A2.lm, sc2 = reach / gc, ang = Math.atan2(uy, ux) + Math.PI / 2;
         g.save(); g.beginPath(); g.rect(d.e.fi * cell, d.e.r * cell, cell, cell); g.clip(); g.globalCompositeOperation = 'destination-over';
         g.translate(hx, hy); g.rotate(ang); const dw = A2.w * sc2 * A2.wm, dh = 256 * sc2;
-        if (WT.sp) { g.restore(); drawSpear(g, d, cell, WT.k, act); continue; }
+        if (WT.sp) { g.restore(); drawSpear(g, d, cell, WT.k, act, this.gearHand); continue; }
         const cut = Math.min(256, gc + 20); g.drawImage(this.swordArt, A2.x, 0, A2.w, cut, -dw / 2, -gc * sc2, dw, cut * sc2); g.restore(); // 손 뒤로 삐져나오는 끝장식은 잘라 낸다
       }
       if (gid || bid) gearDeco(g, M, W, c.height, cell, A[act], dirs, gid, bid);
@@ -745,7 +748,7 @@ export class LegacyWorld extends Phaser.Scene {
     const A = this.anchors[this.heroKey] || this.anchors.hero_a; const L = A && A[act] && A[act][d]; const an = L && (L[+idx] || L[0]);
     if (!an) { this.shield.setVisible(false); return; }
     const O = { s: [0.4, 1.78, 1], se: [0.3, 1.78, 1], e: [0.08, 1.72, 0], ne: [-0.3, 1.72, 1], n: [-0.4, 1.76, 1] }[d] || [0.4, 1.78, 1];
-    const view = d === 'e' ? 'side' : (d === 'n' || d === 'ne') ? 'back' : 'front', t = Math.min(5, b.t || 1), hue = Math.round(b.hue || 0), key = `shd_${view}_${t}_${(b.t || 1) > 5 ? hue : 0}_${Math.min(4, it.g | 0)}`;
+    const view = d === 'e' ? 'side' : (d === 'n' || d === 'ne') ? 'back' : 'front', t = Math.min(5, b.t || 1), hue = Math.round(b.hue || 0), key = `shd${gearIco() ? 'a' : ''}_${view}_${t}_${(b.t || 1) > 5 ? hue : 0}_${Math.min(4, it.g | 0)}`;
     if (!this.textures.exists(key)) this.textures.addCanvas(key, shieldCanvas(view, t, (b.t || 1) > 5 ? hue : null, it.g | 0));
     const hw = an[2], cell = 256, cxs = an[0] + O[0] * hw, cys = an[1] + O[1] * hw, ss = Math.abs(spr.scaleX) || sc, sz = hw * (view === 'side' ? 0.34 : 0.6);
     const rx = (cxs - cell / 2) * ss * (flip ? -1 : 1), ry = (cys - cell * 0.86) * ss, ra = spr.rotation, ca = Math.cos(ra), sa = Math.sin(ra);
@@ -925,12 +928,20 @@ function laurelCanvas(W, H, d, g, hue, sat, tint) {
 
 // 1/1 요청(140): 창 — 칼날 자리에서 찾은 손 위치·방향을 따라 긴 자루와 창날을 그린다(단계별 색)
 const SPEAR_C = { 1: ['#c9925a', '#8a5a2e', '#d8c6a0'], 2: ['#b77a3e', '#7a4a22', '#e0a050'], 3: ['#a06a3a', '#5e3a1e', '#eef4ff'], 4: ['#8a72b0', '#4e3c70', '#b48cff'], 5: ['#b9cedb', '#6f8798', '#aef0ff'] };
-function drawSpear(g, d, cell, k, act) {
+const GEAR_HAND = { lc1: [5, 3, 246, 250], lc2: [260, 3, 247, 250], lc3: [517, 3, 246, 250], lc4: [772, 3, 247, 250], lc5: [1029, 3, 245, 250], gs1: [8, 259, 240, 250], gs2: [263, 259, 241, 250], gs3: [519, 259, 241, 250], gs4: [775, 259, 241, 250], gs5: [1032, 259, 239, 250] };
+// 그림 속 무기는 왼쪽 아래(손잡이 끝)에서 오른쪽 위(끝)로 놓여 있다. 그 대각선을 (x0,y0)→(x1,y1)에 맞춰 그린다
+function drawGearDiag(g, img, r, x0, y0, x1, y1) {
+  const [ox, oy, w, h] = r, bx = 0.03, by = 0.97, tx = 0.97, ty = 0.03, D = Math.hypot((tx - bx) * w, (ty - by) * h), T = Math.hypot(x1 - x0, y1 - y0), s = T / D;
+  const a = Math.atan2(y1 - y0, x1 - x0), b = Math.atan2((ty - by) * h, (tx - bx) * w);
+  g.save(); g.translate(x0, y0); g.rotate(a - b); g.scale(s, s); g.drawImage(img, ox, oy, w, h, -bx * w, -by * h, w, h); g.restore();
+}
+function drawSpear(g, d, cell, k, act, img) {
   const C = SPEAR_C[k] || SPEAR_C[1], bl = Math.hypot(d.tip[0] - d.hilt[0], d.tip[1] - d.hilt[1]), rest = act === 'idle' || act === 'walk' || act === 'hurt';
   // 서 있거나 걸을 때는 창끝이 위(뒤)로 가게 거꾸로 쥔다. 칼이 아래를 향한 자세 그대로 그리면 창끝이 땅에 닿아 보인다
   let ux = (d.tip[0] - d.hilt[0]) / bl, uy = (d.tip[1] - d.hilt[1]) / bl; if (rest) { const bx0 = d.e.fi * cell + d.e.an[0], sd = d.hilt[0] >= bx0 ? 1 : -1, l = Math.hypot(0.28, 1); ux = sd * 0.28 / l; uy = -1 / l; }
   const L = bl * 1.9, back = bl * (rest ? 0.75 : 0.45), x0 = d.hilt[0] - ux * back, y0 = d.hilt[1] - uy * back, x1 = d.hilt[0] + ux * (L - back), y1 = d.hilt[1] + uy * (L - back), nx = -uy, ny = ux, hw = Math.max(1.6, bl * 0.045);
   g.save(); g.beginPath(); g.rect(d.e.fi * cell, d.e.r * cell, cell, cell); g.clip(); g.globalCompositeOperation = 'destination-over';
+  if (img && img.naturalWidth) { const hl0 = bl * 0.42; drawGearDiag(g, img, GEAR_HAND['lc' + Math.max(1, Math.min(5, k | 0))], x0, y0, x1 + ux * hl0, y1 + uy * hl0); g.restore(); return; }
   // 창날(나뭇잎 모양)
   const hl = bl * 0.42, hx = x1 + ux * hl, hy = y1 + uy * hl, bw = Math.max(3.5, bl * 0.13);
   g.fillStyle = C[2]; g.strokeStyle = 'rgba(30,20,30,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(x1 + ux * hl * 0.35 + nx * bw, y1 + uy * hl * 0.35 + ny * bw, hx, hy); g.quadraticCurveTo(x1 + ux * hl * 0.35 - nx * bw, y1 + uy * hl * 0.35 - ny * bw, x1, y1); g.fill(); g.stroke();
@@ -945,7 +956,22 @@ function drawSpear(g, d, cell, k, act) {
 }
 
 // 방패 그림: 단계별 색(나무·청동·은·별철·서리, 높은 층은 그 세트 색), 앞·옆·뒤
+// 1/1 요청 160: 방패는 등급별 방패 그림(gear_ico)으로. 옆모습은 얇게, 뒷모습은 뒤판(어둡게)
+const GEAR_SH = { 1: [4, 132, 120, 120], 2: [143, 132, 98, 120], 3: [271, 132, 97, 120], 4: [400, 132, 96, 120], 5: [527, 132, 97, 120] };
+let GEAR_ICO = null;
+function gearIco() { if (!GEAR_ICO) { GEAR_ICO = new Image(); GEAR_ICO.src = 'legacy/art/gear_ico.png'; } return GEAR_ICO.complete && GEAR_ICO.naturalWidth ? GEAR_ICO : null; }
 function shieldCanvas(view, t, hue, g) {
+  const im = gearIco();
+  if (im) { const r = GEAR_SH[Math.max(1, Math.min(5, t | 0))], W = 64, H = 80, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    if (hue != null) x.filter = `hue-rotate(${hue}deg) saturate(1.15)`;
+    const s = Math.min(W / r[2], H / r[3]), w = r[2] * s, h = r[3] * s;
+    if (view === 'back') { x.filter = (hue != null ? `hue-rotate(${hue}deg) ` : '') + 'brightness(.55) saturate(.7)'; x.translate(W, 0); x.scale(-1, 1); }
+    x.drawImage(im, r[0], r[1], r[2], r[3], (W - w) / 2, (H - h) / 2, w, h);
+    if (view === 'back') { x.setTransform(1, 0, 0, 1, 0, 0); x.filter = 'none'; x.fillStyle = 'rgba(90,60,35,.9)'; x.fillRect(W * .44, H * .3, W * .12, H * .4); }
+    return c; }
+  return shieldCanvasP(view, t, hue, g);
+}
+function shieldCanvasP(view, t, hue, g) {
   const W = 64, H = 80, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const P = { 1: ['#c48a52', '#7a4a24', null], 2: ['#e0a45a', '#8a5a22', '#ffe08a'], 3: ['#e6edf4', '#8696a6', '#5a8fd8'], 4: ['#9a82d6', '#4e3c80', '#ffd34a'], 5: ['#c7ecff', '#5fa8d0', '#ffffff'] }[t] || ['#c48a52', '#7a4a24', null];
   let [face, rim, emb] = P; if (hue != null) { const hh = ((200 + hue) % 360 + 360) % 360; face = `hsl(${hh} 55% 78%)`; rim = `hsl(${hh} 45% 38%)`; emb = '#ffe9a6'; }

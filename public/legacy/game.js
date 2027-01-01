@@ -3787,7 +3787,7 @@ function blkCh(){const it=S.eq.off;if(!it||twoHand())return 0;const b=B[it.b];re
 {const _cs=calcStats;calcStats=function(){if(S&&S.eq.off&&twoHand()){const o=S.eq.off;S.eq.off=null;try{return _cs.apply(this,arguments)}finally{S.eq.off=o}}return _cs.apply(this,arguments)}}
 {const _hp2=hurtPlayer;hurtPlayer=function(a,o){if(P&&!(P.inv>0||P.dead>0||P.dash>0)&&Math.random()*100<blkCh()){a*=.35;texts.push({x:PX(P.x,P.y)+14,y:PY(P.x,P.y)-74,s:'막음!',c:'#9fd8ff',t:0,vy:-40});try{sfx('clang',{gap:80})}catch(e){}if(S.eq.off)durWear(['off'],.05)}return _hp2.call(this,a,o)}}
 {const _sl=statLines;statLines=function(it){let h=_sl.apply(this,arguments);if(it&&B[it.b]&&B[it.b].s==='off'){const b=B[it.b],ch=Math.min(30,6+(b.t||1)*1.6+(it.g||0)+(it.e||0)*.3);h=h.replace('</dl>',`<dt>막기 확률</dt><dd>${ch.toFixed(1)}% · 막으면 피해 65% 줄임</dd><dt class="sub">같이 쓰는 무기</dt><dd class="sub">검·창 (활·지팡이는 두 손이라 못 써요)</dd></dl>`)}return h}}
-{const SHI={};const shIco=(b,g,sz)=>{if(!window.__shieldIco)return null;const k2=(b.t||1)+'_'+(b.hue||0)+'_'+(g|0);if(!(k2 in SHI))SHI[k2]=window.__shieldIco(b.t||1,(b.t||1)>5?(b.hue||0):null,g|0);return SHI[k2]?`<img src="${SHI[k2]}" width="${Math.round(sz*.8)}" height="${sz}" style="object-fit:contain" alt="">`:null};
+{const SHI={};const shIco=(b,g,sz)=>{if(!window.__shieldIco||ART.imgs[41])return null;const k2=(b.t||1)+'_'+(b.hue||0)+'_'+(g|0);if(!(k2 in SHI))SHI[k2]=window.__shieldIco(b.t||1,(b.t||1)>5?(b.hue||0):null,g|0);return SHI[k2]?`<img src="${SHI[k2]}" width="${Math.round(sz*.8)}" height="${sz}" style="object-fit:contain" alt="">`:null};
  const _io2=icoOf;icoOf=function(bid,sz){const b=B[bid];if(b&&b.s==='off'){const h=shIco(b,2,sz||26);if(h)return h}return _io2.apply(this,arguments)};
  const _ii2=icoIt;icoIt=function(it,sz){const b=it&&B[it.b];if(b&&b.s==='off'){const h=shIco(b,it.g,sz||26);if(h)return h}return _ii2.apply(this,arguments)}}
 /* 1/1 요청 142: 마을 소품(모루·화덕·가마솥·통·상자 등 16종)을 손그림 소품 그림으로 */
@@ -3923,5 +3923,12 @@ window.__introReady=1;if(typeof S!=='undefined'&&S)try{introPanes()}catch(e){dia
 {const _rl=renderLabels;renderLabels=function(){_rl.apply(this,arguments);const N_=window.SFNET;if(N_&&N_.draw)try{N_.draw(cx,now)}catch(e){}}}
 {const _fc3=finishCraft;finishCraft=function(){_fc3.apply(this,arguments);const R=MG&&MG.res;if(R&&R.it)NET.emit('craft:done',{it:R.it})}}
 {const _rd=reqDone;reqDone=function(i){const q=S.req&&S.req[i];_rd.apply(this,arguments);if(q&&!(S.req||[]).includes(q))NET.emit('req:done',{})}}
+/* 1/1 요청 158·160: 창·방패·팔찌·양손검 등급별 아이콘 그림(gear_ico). 높은 층 것은 5단계 그림에 그 세트 색을 입힌다 */
+{const GI={lc1:[5,4,118,120],lc2:[133,4,118,120],lc3:[261,4,118,120],lc4:[388,4,119,120],lc5:[517,4,117,120],sh1:[4,132,120,120],sh2:[143,132,98,120],sh3:[271,132,97,120],sh4:[400,132,96,120],sh5:[527,132,97,120],br1:[4,260,120,119],br2:[132,261,120,117],br3:[260,261,120,117],br4:[388,261,120,117],br5:[516,263,120,114],gs1:[6,388,115,120],gs2:[134,388,116,120],gs3:[262,388,115,120],gs4:[390,388,115,120],gs5:[518,388,115,120]},IX=41,SRC='./legacy/art/gear_ico.png';
+ for(const k in GI){const r=GI[k];ART.map['i_'+k]=[r[0],r[1],r[2],r[3],IX]}
+ const im=new Image();im.onload=()=>{ART.imgs[IX]=im;const st=document.createElement('style');st.textContent=`.ai${IX}{background-image:url("${SRC}")}`;document.head.appendChild(st);try{texCache=null;if(PAN)hud()}catch(e){}};im.src=SRC;
+ for(let t=6;t<=20;t++){if(B['xl'+t])B['xl'+t].art='lc5';if(B['xsh'+t])B['xsh'+t].art='sh5';if(B['xbr'+t])B['xbr'+t].art='br5'}}
+/* 1/1 요청 158: 제작법은 레벨(층·랭크) 순서대로 — 나중에 붙인 창·방패·팔찌 제작법이 맨 뒤에 몰리지 않게 */
+{const o=new Map(RC.map((r,i)=>[r,i]));RC.sort((a,b)=>(a.fl||0)-(b.fl||0)||(a.r||0)-(b.r||0)||o.get(a)-o.get(b))}
 window.SFNET=Object.defineProperties(window.SFNET||{},Object.getOwnPropertyDescriptors({NET,get S(){return S},get P(){return P},get ST(){return ST},get mobs(){return mobs},get PAN(){return PAN},ZONES,FLOORS,GR,B,MAT,PX,PY,save,toast,iname,esc,fmt,sfx,hud,maxFloor,floorOpen,enterZone,closeP,openP,titleOf,HCOL}));
 }
