@@ -838,3 +838,32 @@ input,button,select,textarea{color-scheme:only light}
 #dkTip .dkb>b{display:block;font:400 22px 'Do Hyeon',sans-serif;color:#7a3e0a;margin-bottom:6px}
 #dkTip ol{margin:8px 0;padding-left:20px}#dkTip li{margin:4px 0}
 #dkTip button{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;font:800 16px 'Gothic A1',sans-serif;background:linear-gradient(#ffe08a,#e8a83a);color:#3a2206}
+/* 1/1 요청(153): 세로 화면에서 강화·상점·성장·수첩·탑 지도·가방 창은 화면 전체를 덮게 (아래 메뉴만 남김) */
+@media (orientation:portrait){
+ body.plive:is([data-pan="enh"],[data-pan="shop"],[data-pan="skill"],[data-pan="book"],[data-pan="zone"],[data-pan="bag"]) #panel .sheet{height:calc(100% - var(--menuH,86px))!important;border-radius:0 0 18px 18px!important}
+ body.plive:is([data-pan="enh"],[data-pan="shop"],[data-pan="skill"],[data-pan="book"],[data-pan="zone"],[data-pan="bag"]) #autoW{display:none!important}
+ body.plive[data-pan="enh"] .stage canvas{aspect-ratio:2.5/1}
+ body.plive[data-pan="enh"] .stage{margin-bottom:8px}
+}
+@media (orientation:portrait){
+ body[data-pan="enh"] .stage canvas{aspect-ratio:3.1/1!important}
+ body[data-pan="enh"] #pB .card{padding:10px 12px;margin-bottom:8px}
+ body[data-pan="enh"] #pB .grid{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))!important;gap:5px!important}
+ body[data-pan="enh"] #pB .grid .it{width:auto;height:auto;aspect-ratio:1;min-height:0}
+ body[data-pan="enh"] #pB .grid .it .aic,body[data-pan="enh"] #pB .grid .it svg{transform:scale(.78)}
+ body[data-pan="enh"] #pB h3{margin:2px 0 6px!important;font-size:15px}
+ body[data-pan="enh"] #pB .stl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px;line-height:1.3;margin:4px 0}
+ body[data-pan="enh"] #pB .stl dd{margin:0;text-align:right}
+ body[data-pan="enh"] #pB .sbk{font-size:10.5px}
+ body[data-pan="enh"] #pB .btns .tog{padding:4px 7px;font-size:11.5px;min-height:0}
+ body[data-pan="enh"] #pB button.big[data-a="enh"]{position:sticky;bottom:6px;z-index:5;box-shadow:0 -6px 16px rgba(60,30,0,.25),0 4px 10px rgba(0,0,0,.35)}
+}
+@media (orientation:portrait){body[data-pan="enh"] .stage .sico{transform:scale(.72)}}
+@media (orientation:landscape){
+ body[data-pan="enh"] .stage canvas{aspect-ratio:3.2/1!important}
+ body[data-pan="enh"] .stage .sico{transform:scale(.62)}
+ body[data-pan="enh"] #pB .card{padding:8px 12px;margin-bottom:6px}
+ body[data-pan="enh"] #pB .stl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:12px;line-height:1.25;margin:2px 0}
+ body[data-pan="enh"] #pB .stl dd{margin:0;text-align:right}
+ body[data-pan="enh"] #pB button.big[data-a="enh"]{position:sticky;bottom:6px;z-index:5;box-shadow:0 -6px 16px rgba(60,30,0,.25),0 4px 10px rgba(0,0,0,.35)}
+}
