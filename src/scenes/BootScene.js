@@ -56,7 +56,8 @@ export class BootScene extends Phaser.Scene {
   create() {
     const man = this.cache.json.get('manifest') || { sheets: [], images: [] };
     this.manifest = man;
-    (man.sheets || []).forEach(s => this.load.image(`${s.key}_${s.action}`, 'assets/' + s.file));
+    // 1/1: 고급 세트 갑옷 그림(lazy)은 그 갑옷을 처음 입을 때 불러 온다
+    (man.sheets || []).forEach(s => { if (!s.lazy) this.load.image(`${s.key}_${s.action}`, 'assets/' + s.file); });
     this.load.image('helms', 'assets/sprites/helms.png');
     (man.images || []).forEach(s => this.load.image(s.key, 'assets/' + s.file));
     (man.atlases || []).forEach((a, i) => { if (!a.lazy) this.load.image(`${a.key}__atlas${i}`, 'assets/' + a.file); });

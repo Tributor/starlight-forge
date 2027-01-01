@@ -1255,6 +1255,206 @@
    "file": "sprites/hero_sp_frost_hurt.png",
    "cell": 256,
    "frames": 4
+  },
+  {
+   "key": "hero_a_lga",
+   "action": "idle",
+   "file": "sprites/hero_a_lga_idle.png",
+   "cell": 256,
+   "frames": 8,
+   "lazy": true
+  },
+  {
+   "key": "hero_a_lga",
+   "action": "walk",
+   "file": "sprites/hero_a_lga_walk.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_a_lga",
+   "action": "attack",
+   "file": "sprites/hero_a_lga_attack.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_a_lga",
+   "action": "atk2",
+   "file": "sprites/hero_a_lga_atk2.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_a_lga",
+   "action": "atk3",
+   "file": "sprites/hero_a_lga_atk3.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_a_lga",
+   "action": "hurt",
+   "file": "sprites/hero_a_lga_hurt.png",
+   "cell": 256,
+   "frames": 4,
+   "lazy": true
+  },
+  {
+   "key": "hero_a_lga",
+   "action": "chop",
+   "file": "sprites/hero_a_lga_chop.png",
+   "cell": 256,
+   "frames": 8,
+   "lazy": true
+  },
+  {
+   "key": "hero_a_lga",
+   "action": "mine",
+   "file": "sprites/hero_a_lga_mine.png",
+   "cell": 256,
+   "frames": 8,
+   "lazy": true
+  },
+  {
+   "key": "hero_a_lga",
+   "action": "pick",
+   "file": "sprites/hero_a_lga_pick.png",
+   "cell": 256,
+   "frames": 8,
+   "lazy": true
+  },
+  {
+   "key": "hero_bow_lga",
+   "action": "idle",
+   "file": "sprites/hero_bow_lga_idle.png",
+   "cell": 256,
+   "frames": 8,
+   "lazy": true
+  },
+  {
+   "key": "hero_bow_lga",
+   "action": "walk",
+   "file": "sprites/hero_bow_lga_walk.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_bow_lga",
+   "action": "attack",
+   "file": "sprites/hero_bow_lga_attack.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_bow_lga",
+   "action": "hurt",
+   "file": "sprites/hero_bow_lga_hurt.png",
+   "cell": 256,
+   "frames": 4,
+   "lazy": true
+  },
+  {
+   "key": "hero_staff_lga",
+   "action": "idle",
+   "file": "sprites/hero_staff_lga_idle.png",
+   "cell": 256,
+   "frames": 8,
+   "lazy": true
+  },
+  {
+   "key": "hero_staff_lga",
+   "action": "walk",
+   "file": "sprites/hero_staff_lga_walk.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_staff_lga",
+   "action": "attack",
+   "file": "sprites/hero_staff_lga_attack.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_staff_lga",
+   "action": "hurt",
+   "file": "sprites/hero_staff_lga_hurt.png",
+   "cell": 256,
+   "frames": 4,
+   "lazy": true
+  },
+  {
+   "key": "hero_gs_lga",
+   "action": "idle",
+   "file": "sprites/hero_gs_lga_idle.png",
+   "cell": 256,
+   "frames": 8,
+   "lazy": true
+  },
+  {
+   "key": "hero_gs_lga",
+   "action": "walk",
+   "file": "sprites/hero_gs_lga_walk.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_gs_lga",
+   "action": "attack",
+   "file": "sprites/hero_gs_lga_attack.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_gs_lga",
+   "action": "hurt",
+   "file": "sprites/hero_gs_lga_hurt.png",
+   "cell": 256,
+   "frames": 4,
+   "lazy": true
+  },
+  {
+   "key": "hero_sp_lga",
+   "action": "idle",
+   "file": "sprites/hero_sp_lga_idle.png",
+   "cell": 256,
+   "frames": 8,
+   "lazy": true
+  },
+  {
+   "key": "hero_sp_lga",
+   "action": "walk",
+   "file": "sprites/hero_sp_lga_walk.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_sp_lga",
+   "action": "attack",
+   "file": "sprites/hero_sp_lga_attack.png",
+   "cell": 256,
+   "frames": 10,
+   "lazy": true
+  },
+  {
+   "key": "hero_sp_lga",
+   "action": "hurt",
+   "file": "sprites/hero_sp_lga_hurt.png",
+   "cell": 256,
+   "frames": 4,
+   "lazy": true
   }
  ],
  "images": [],

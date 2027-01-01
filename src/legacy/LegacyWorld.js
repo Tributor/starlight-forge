@@ -3,7 +3,7 @@
 // 새 그림이 없는 소품(집, 성벽, 문, 상자, 채집물, 떨어진 아이템 등)은 기존판의 그림 함수를
 // 한 번 캔버스에 구워 Phaser 그림으로 올린다. 깊이(앞뒤)는 화면 y로 정렬한다.
 import Phaser from 'phaser';
-import { registerAnims } from '../systems/anims.js';
+import { registerAnims, sliceSheet } from '../systems/anims.js';
 import { sliceAtlas, aliasMissing } from '../scenes/BootScene.js';
 
 const CELL = 100;                 // 기존판 한 칸(월드 단위)
@@ -515,6 +515,25 @@ export class LegacyWorld extends Phaser.Scene {
   }
 
   // ---------- 주인공 ----------
+  // 1/1 요청: 고급 세트(Lv 200~900) 갑옷은 새로 그린 그림. 처음 입을 때 그 세트 시트만 불러 온다
+  needLook(look) {
+    this.lookBusy = this.lookBusy || new Set(); if (this.lookBusy.has(look)) return;
+    const list = (this.cache.json.get('manifest')?.sheets || []).filter(s => s.lazy && s.key.endsWith('_' + look)); if (!list.length) return;
+    this.lookBusy.add(look);
+    for (const s of list) if (!this.textures.exists(`${s.key}_${s.action}`)) this.load.image(`${s.key}_${s.action}`, 'assets/' + s.file);
+    this.load.once('complete', () => {
+      for (const s of list) if (this.textures.exists(`${s.key}_${s.action}`) && !this.textures.get(`${s.key}_${s.action}`).has('s_0')) sliceSheet(this, `${s.key}_${s.action}`, s.cell, s.frames, s.dirs);
+      const keys = [...new Set(list.map(s => s.key))]; aliasMissing(this, keys.map(key => ({ key }))); keys.forEach(k => registerAnims(this, k));
+      (this.lookReady = this.lookReady || new Set()).add(look); // 파일이 하나씩 도착하므로 전부 온 뒤에만 입힌다
+    });
+    if (!this.load.isLoading()) this.load.start();
+  }
+  // 입은 몸통 장비가 고급 세트면 새로 그린 세트 갑옷 모습, 아직 안 불러왔으면 불러 오는 동안 원래 모습
+  lgBodyLook(b, fam) {
+    if (!b || !b.lg) return b && b.look;
+    const l = 'lg' + b.lg; if (this.lookReady && this.lookReady.has(l) && this.textures.exists(`${fam}_${l}_idle`)) return l;
+    this.needLook(l); return b.look;
+  }
   needMob(key) {
     const list = this.lazyMob && this.lazyMob.get(key); if (!list || this.lazyBusy.has(key)) return;
     this.lazyBusy.add(key);
@@ -612,7 +631,7 @@ export class LegacyWorld extends Phaser.Scene {
     const wr = S && S.eq && S.eq.wrist, wrb = wr && B && B[wr.b], RB = wrb ? Math.max(1, Math.min(5, wrb.t || 1)) : 0;
     if (hk !== 'hero_a') {
       // 12/31 요청: 활·지팡이를 들어도 입은 갑옷 모습 그대로(갑옷별 활·지팡이 그림)
-      const lb0 = b && b.look && this.textures.exists(`${hk}_${b.look}_idle`) ? b.look : null, lb = lb0 ? `${hk}_${lb0}` : hk, L0 = lb0 && lk ? lk(it) : null;
+      const bl = this.lgBodyLook(b, hk), lb0 = bl && this.textures.exists(`${hk}_${bl}_idle`) ? bl : null, lb = lb0 ? `${hk}_${lb0}` : hk, L0 = lb0 && lk && !lb0.startsWith('lg') ? lk(it) : null;
       const wi2 = S && S.eq && S.eq.weapon, wb2 = wi2 && B && B[wi2.b], WX = wb2 && (wb2.wt === 'bow' || wb2.wt === 'staff') ? Object.assign({ t: wb2.wt, k: Math.min(5, Math.max(1, wb2.t || 1)) }, wb2.lg ? { lg: wb2.lg } : null) : null;
       // 1/1 요청 163: 양손검 그림도 칼날을 등급별 양손검 그림으로 바꾼다
       const WG = hk === 'hero_gs' && wb2 && wb2.g2 ? Object.assign({}, SWORD_TINT[Math.min(5, Math.max(1, wb2.t || 1))], { gs: 1 }, wb2.lg && LGH[wi2.b] ? { lg: wi2.b } : null) : null;
@@ -623,11 +642,11 @@ export class LegacyWorld extends Phaser.Scene {
       if (!this.textures.exists(`${lb}_idle`) || (!hc && !L0 && !WX && !RB)) return lb;
       return this.tintBody(lb0, L0, null, null, null, null, hc, lb, null, WX, RB) || lb;
     }
-    let look = b && b.look; if (look && !this.textures.exists(`hero_a_${look}_idle`)) look = null;
-    const L = look && lk ? lk(it) : null;
+    let look = this.lgBodyLook(b, 'hero_a'); if (look && !this.textures.exists(`hero_a_${look}_idle`)) look = null;
+    const LG = !!(look && look.startsWith('lg')), L = look && lk && !LG ? lk(it) : null;
     // 장갑·신발도 등급 색(접두어가 있으면 그 색)으로 그림에 보이게 한다
     const gear = (slot, tc) => { const g = S && S.eq && S.eq[slot], gb = g && B && B[g.b]; if (!gb) return null; const gl = lk ? lk(g) : null; return gl ? gl.c : tc[Math.min(tc.length - 1, gb.t || 1)]; };
-    const gc = gear('hands', [null, '#c8915a', '#d9a066', '#d4dbe6', '#b99cff', '#bfe6ff']), bc = gear('feet', [null, '#8a5a34', '#a8703e', '#6fb7ff', '#a48fe0', '#9fd3ff']);
+    const gc = LG ? null : gear('hands', [null, '#c8915a', '#d9a066', '#d4dbe6', '#b99cff', '#bfe6ff']), bc = LG ? null : gear('feet', [null, '#8a5a34', '#a8703e', '#6fb7ff', '#a48fe0', '#9fd3ff']); // 고급 세트 그림은 장갑·신발까지 그려져 있다
     const base = look ? `hero_a_${look}` : 'hero_a', gid = S.eq.hands && S.eq.hands.b, bid = S.eq.feet && S.eq.feet.b;
     // 12/31 요청: 칼마다 생김새가 달라 보이게. 칼날을 재질 색(나무·청동·은·별철·서리)으로 칠하고, 높은 등급은 빛이 난다
     const wi = S.eq && S.eq.weapon, wb = wi && B && B[wi.b], WT = wb && (wb.wt === 'sword' || wb.wt === 'spear') ? Object.assign({}, SWORD_TINT[Math.min(5, Math.max(1, wb.t || 1))], wb.wt === 'spear' ? { sp: 1 } : wb.g2 ? { gs: 1 } : null, wb.lg && LGH[wi.b] ? { lg: wi.b } : null) : null;
@@ -675,11 +694,11 @@ export class LegacyWorld extends Phaser.Scene {
           const R = q[o], G = q[o + 1], Bv = q[o + 2], mx = Math.max(R, G, Bv), mn = Math.min(R, G, Bv), v = mx / 255, sv = mx ? (mx - mn) / mx : 0;
           let h = 0; if (mx !== mn) { const d = mx - mn; h = mx === R ? 60 * (((G - Bv) / d) % 6) : mx === G ? 60 * ((Bv - R) / d + 2) : 60 * ((R - G) / d + 4); if (h < 0) h += 360; }
           /* 1/1: 판금·서리 갑옷 가슴 앞을 지나는 칼날도 후보에 넣는다(색은 갑옷대로 칠하고, 칼날로 찾아지면 지운 뒤 칼 그림을 그린다) */
-          if (BL && blade && sv < 0.16 && v > 0.3 && (sv < 0.06 || (h > 175 && h < 250)) && (look === 'plate' || look === 'frost') && yy > 0.95 && yy < 1.95 && dx < 0.62) { const ck = r * 64 + fi; let e = BL.get(ck); if (!e) BL.set(ck, e = { p: [], an, r, fi }); e.p.push(x, y); (e.z || (e.z = new Set())).add(y * W + x); }
+          if (BL && blade && sv < 0.16 && v > 0.3 && (sv < 0.06 || (h > 175 && h < 250)) && (look === 'plate' || look === 'frost' || /^lg/.test(look || '')) && yy > 0.95 && yy < 1.95 && dx < 0.62) { const ck = r * 64 + fi; let e = BL.get(ck); if (!e) BL.set(ck, e = { p: [], an, r, fi }); e.p.push(x, y); (e.z || (e.z = new Set())).add(y * W + x); }
           // 칼날: 회색빛 금속(눈 흰자·판금·서리 갑옷 몸통은 빼고)
           /* 1/1: 창(hero_sp)은 창끝만 등급 색 — 몸통 둘레(판금 어깨·팔, 허리 망치)는 칠하지 않는다 */
-          const spSkip = WT && WT.ns && yy > 0.2 && !(dx > ((look === 'plate' || look === 'frost') ? 1.05 : 0.62));
-          if (blade && !spSkip && sv < 0.16 && v > 0.3 && (sv < 0.06 || (h > 175 && h < 250)) && !(yy > 0.3 && yy < 0.95 && dx < 0.42) && !((look === 'plate' || look === 'frost') && yy > 0.95 && yy < 1.95 && dx < 0.62)) { if (BL) { const ck = r * 64 + fi; let e = BL.get(ck); if (!e) BL.set(ck, e = { p: [], an, r, fi }); e.p.push(x, y); } { const Lm = (q[o] * .3 + q[o + 1] * .59 + q[o + 2] * .11) / 255, f = Math.min(WT.k === 1 ? 1.05 : 1.25, Lm * 1.45), hl = Math.max(0, Lm - 0.82) * 3 * 255, m = TW[3]; for (let c = 0; c < 3; c++) q[o + c] = q[o + c] * (1 - m) + Math.min(255, TW[c] * f + hl) * m; } if (WT.g) { q[o] = Math.min(255, q[o] + WT.g[0]); q[o + 1] = Math.min(255, q[o + 1] + WT.g[1]); q[o + 2] = Math.min(255, q[o + 2] + WT.g[2]); } continue; }
+          const spSkip = WT && WT.ns && yy > 0.2 && !(dx > ((look === 'plate' || look === 'frost' || /^lg/.test(look || '')) ? 1.05 : 0.62));
+          if (blade && !spSkip && sv < 0.16 && v > 0.3 && (sv < 0.06 || (h > 175 && h < 250)) && !(yy > 0.3 && yy < 0.95 && dx < 0.42) && !((look === 'plate' || look === 'frost' || /^lg/.test(look || '')) && yy > 0.95 && yy < 1.95 && dx < 0.62)) { if (BL) { const ck = r * 64 + fi; let e = BL.get(ck); if (!e) BL.set(ck, e = { p: [], an, r, fi }); e.p.push(x, y); } { const Lm = (q[o] * .3 + q[o + 1] * .59 + q[o + 2] * .11) / 255, f = Math.min(WT.k === 1 ? 1.05 : 1.25, Lm * 1.45), hl = Math.max(0, Lm - 0.82) * 3 * 255, m = TW[3]; for (let c = 0; c < 3; c++) q[o + c] = q[o + c] * (1 - m) + Math.min(255, TW[c] * f + hl) * m; } if (WT.g) { q[o] = Math.min(255, q[o] + WT.g[0]); q[o + 1] = Math.min(255, q[o + 1] + WT.g[1]); q[o + 2] = Math.min(255, q[o + 2] + WT.g[2]); } continue; }
           // 휘두를 때 남는 하얀 궤적도 칼 색으로(몸통은 빼고)
           if (blade && !WT.ns && WT.k !== 3 && (act === 'attack' || act === 'atk2' || act === 'atk3') && h > 160 && h < 235 && v > 0.72 && sv < 0.6 && (dx > 0.5 || yy < 0.3 || yy > 2.4)) { const m = WT.k <= 2 ? 0.55 : 0.7; q[o] = q[o] * (1 - m) + TW[0] * m; q[o + 1] = q[o + 1] * (1 - m) + TW[1] * m; q[o + 2] = q[o + 2] * (1 - m) + TW[2] * m; continue; }
           // 12/31 35·48번: 지팡이 머리(파란 수정)는 지팡이마다 다른 그림으로, 활은 활마다 다른 색으로
@@ -692,7 +711,7 @@ export class LegacyWorld extends Phaser.Scene {
           if (TB && yy > 2.22 && brown(h, sv, v) && v > 0.24) { paint(q, o, TB); M[y * W + x] = 2; continue; }
           // 장갑: 팔 끝 높이의 갈색(몸통 가운데 앞치마·허리띠는 빼고)
           if ((TG || RB || RS) && yy > 1.25 && yy < 2.0 && dx > (brownBody ? 0.31 : 0.28) && brown(h, sv, v)) { if (TG) paint(q, o, TG); M[y * W + x] = 1; continue; }
-          if (TA && look && yy <= (look === 'leather' ? 2.1 : 2.35) && !((look === 'plate' || look === 'frost') && dx > 0.62) && inArmor(h, sv, v)) paint(q, o, TA);
+          if (TA && look && yy <= (look === 'leather' ? 2.1 : 2.35) && !((look === 'plate' || look === 'frost' || /^lg/.test(look || '')) && dx > 0.62) && inArmor(h, sv, v)) paint(q, o, TA);
         }
       }
       const SWD = [];
@@ -770,6 +789,8 @@ export class LegacyWorld extends Phaser.Scene {
   helmTex(it, look, d) {
     // 1/1 요청(136): '관' 투구는 월계관 — 등급별로 은빛(일반·고급)·금빛(희귀·걸작)·빛나는 잎(전설)
     { const Bm = this.get('B'), bb = it && Bm && Bm[it.b]; if (bb && bb.look === 'crown') { const f = this.textures.getFrame('helms', `${look}_${d}`); if (f) { const gg = (it.g | 0) >= 4 ? 4 : (it.g | 0) >= 2 ? 2 : 0, Lk = this.lgLook(it), hue = Math.round(bb.hue || 0), sat = bb.sat || 1, key = `lau2_${d}_${gg}_${hue}_${Lk ? Lk.c.slice(1) : 'x'}`; if (!this.textures.exists(key)) this.textures.addCanvas(key, laurelCanvas(f.cutWidth, f.cutHeight, d, gg, hue, sat, Lk && Lk.c)); return [key, null]; } } }
+    // 1/1 요청: 고급 세트 투구는 세트마다 새로 그린 투구 그림을 그대로 쓴다(색 입히지 않음)
+    if (/^lg[a-e]_hd$/.test(look || '')) return ['helms', `${look}_${d}`];
     const L = this.lgLook(it);
     if (!L) return ['helms', `${look}_${d}`];
     const key = `hc_${look}_${d}_${L.c}_${L.a}`;
