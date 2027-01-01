@@ -3810,7 +3810,7 @@ function goldMsg(need){const d=need!=null?Math.ceil(need-S.gold):0;return d>0?`�
  const conv=root=>{for(const b of root.querySelectorAll('button[disabled]')){const v=gNeed(b);if(v>0&&S&&S.gold<v){b.removeAttribute('disabled');b.classList.add('gdis');b.dataset.gneed=v}}};
  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('button[disabled]'))conv(n.parentNode||n);else conv(n)}}).observe(document.body,{childList:true,subtree:true});
  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.gdis');if(!b)return;const v=+b.dataset.gneed;if(S&&S.gold>=v){b.classList.remove('gdis');return}e.stopPropagation();e.preventDefault();toast(goldMsg(v),'#ffb3b3');try{sfx('err')}catch(_){}},true)}
-LGR.startCraft=()=>startCraft;LGR.save=()=>save;LGR.dexHits=()=>dexHits;LGR.MG=()=>MG;LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
+LGR.startCraft=()=>startCraft;LGR.PETS=()=>PETS;LGR.save=()=>save;LGR.dexHits=()=>dexHits;LGR.MG=()=>MG;LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dxt"],[data-a="bplearn"]');if(!b)return;e.stopPropagation();if(b.dataset.a==='dxt'){window.DXT=b.dataset.k;const r=document.getElementById('dexR');if(r)r.innerHTML=dexRes()}else{bpLearn(+b.dataset.k);renderP()}},true);
 /* ================= 1/1 요청: 상점 '특산품' 코너 — 상점에서만 살 수 있는 물건으로 골드를 쓸 곳을 늘린다 =================
    값은 그 마을 지역의 '1분 사냥 수입'(incMin)을 기준으로 잡는다. 마을에서 쓴 골드만큼 그 구역 명성이 오르고, 명성이 오르면 고급 상품이 열린다. */
@@ -4035,6 +4035,19 @@ function newcPending(){try{return typeof hasSave!=='undefined'&&!hasSave&&!NEWC.
 function slotPhantom(d){return d&&(d.name||'모험가')==='모험가'&&(d.lv|0)<=1&&!(d.exp>0)&&!(d.kills>0)&&!(d.total>0)&&!(d.gat>0)}
 {const _sl=slotLocal;slotLocal=function(n){try{const j=localStorage.getItem(slotKey(n));if(j&&n!==SLOT){const d=JSON.parse(j);if(slotPhantom(d)){localStorage.removeItem(slotKey(n));return null}}}catch(e){}return _sl(n)}}
 {const _si=slotInfo;slotInfo=function(n){const c=SLT.cl[n];if(c&&n!==SLOT&&(c.nm||'모험가')==='모험가'&&(c.lv|0)<=1){let l=null;try{l=localStorage.getItem(slotKey(n))}catch(e){}if(!l){delete SLT.cl[n];slotDelCloud(n)}}return _si(n)}}
+/* 1/1 요청 148: 펫이 캐릭터 옆에 딱 붙어 통통 튀기만 하던 것 — 캐릭터 뒤쪽을 따라 걷고(가속·감속), 멈추면 주변을 어슬렁거리다 쉬고, 멀어지면 뛰어온다 */
+{const _pt=petTick;petTick=function(dt){if(!S.pet||!P)return;const pd=PETS.find(p=>p.k===S.pet);if(!pd)return;
+ if(!PET.x||Math.hypot(PET.x-P.x,PET.y-P.y)>420){PET.x=P.x-40;PET.y=P.y+20;PET.vx=PET.vy=0}
+ PET.vx=PET.vx||0;PET.vy=PET.vy||0;PET.t+=dt;const pm=Math.hypot(P.x-(PET.px||P.x),P.y-(PET.py||P.y))/Math.max(dt,1e-3);PET.px=P.x;PET.py=P.y;
+ if(pm>8){PET.still=0;PET.wt=null}else PET.still=(PET.still||0)+dt;
+ const fa=typeof P.face==='number'?P.face:Math.PI/2;let tx,ty,fast=0;
+ if(PET.still>2.2){if(!PET.wt||(PET.wtT=(PET.wtT||0)-dt)<=0){const a=Math.random()*Math.PI*2,r=38+Math.random()*34;PET.wt=[P.x+Math.cos(a)*r,P.y+Math.sin(a)*r];PET.wtT=2.5+Math.random()*3}tx=PET.wt[0];ty=PET.wt[1]}
+ else{tx=P.x-Math.cos(fa)*44+Math.sin(fa)*16;ty=P.y-Math.sin(fa)*44-Math.cos(fa)*16}
+ const dx=tx-PET.x,dy=ty-PET.y,d=Math.hypot(dx,dy);if(d>130)fast=1;
+ const maxSp=PET.still>2.2?55:fast?330:Math.max(90,Math.min(230,pm*1.05+40));let wx=0,wy=0;if(d>6){const sp=Math.min(maxSp,d*3.2);wx=dx/d*sp;wy=dy/d*sp}
+ const k=Math.min(1,dt*(d>6?7:10));PET.vx+=(wx-PET.vx)*k;PET.vy+=(wy-PET.vy)*k;PET.x+=PET.vx*dt;PET.y+=PET.vy*dt;
+ const spd=Math.hypot(PET.vx,PET.vy);PET.mv=spd>14?1:0;PET.run=spd>200?1:0;if(spd>14)PET.fa=Math.atan2(PET.vy,PET.vx);else if(PET.still<=2.2)PET.fa=Math.atan2(P.y-PET.y,P.x-PET.x);
+ if((PET.pk=(PET.pk||0)-dt)<=0){PET.pk=.4;for(let i=loot.length-1;i>=0;i--){const l=loot[i];if(Math.hypot(l.x-P.x,l.y-P.y)<170){loot.splice(i,1);pickLoot(l);break}}}}}
 /* 1/1 요청 158·160: 창·방패·팔찌·양손검 등급별 아이콘 그림(gear_ico). 높은 층 것은 5단계 그림에 그 세트 색을 입힌다 */
 {const GI={lc1:[5,4,118,120],lc2:[133,4,118,120],lc3:[261,4,118,120],lc4:[388,4,119,120],lc5:[517,4,117,120],sh1:[4,132,120,120],sh2:[143,132,98,120],sh3:[271,132,97,120],sh4:[400,132,96,120],sh5:[527,132,97,120],br1:[4,260,120,119],br2:[132,261,120,117],br3:[260,261,120,117],br4:[388,261,120,117],br5:[516,263,120,114],gs1:[6,388,115,120],gs2:[134,388,116,120],gs3:[262,388,115,120],gs4:[390,388,115,120],gs5:[518,388,115,120]},IX=41,SRC='./legacy/art/gear_ico.png';
  for(const k in GI){const r=GI[k];ART.map['i_'+k]=[r[0],r[1],r[2],r[3],IX]}
