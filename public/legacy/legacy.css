@@ -830,3 +830,11 @@ body.pbusy #pban{display:none}
 /* 1/1 요청(152): 폰 다크 모드·강제 다크에서도 밝은 게임 색 그대로 */
 html,body,:root{color-scheme:only light!important;forced-color-adjust:none}
 input,button,select,textarea{color-scheme:only light}
+/* 1/1 요청: 채집 단추가 캐릭터 이름·칭호를 가리지 않게 왼쪽(이동 패드 위)으로 */
+#bGt,#bGt.gnode{right:4px!important;left:auto!important;bottom:306px!important;width:84px;height:84px;font-size:17px}
+#dkTip{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:18px;background:rgba(0,0,0,.55)}
+#dkTip.on{display:grid}
+#dkTip .dkb{width:min(92vw,420px);padding:18px 18px 14px;border-radius:16px;background:linear-gradient(#fffaf0,#f3e6c8);border:2px solid #d8b064;color:#3b2a16;font:14px/1.55 'Gothic A1',sans-serif;box-shadow:0 0 0 2px #f1d27a,0 14px 40px rgba(0,0,0,.6)}
+#dkTip .dkb>b{display:block;font:400 22px 'Do Hyeon',sans-serif;color:#7a3e0a;margin-bottom:6px}
+#dkTip ol{margin:8px 0;padding-left:20px}#dkTip li{margin:4px 0}
+#dkTip button{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;font:800 16px 'Gothic A1',sans-serif;background:linear-gradient(#ffe08a,#e8a83a);color:#3a2206}

@@ -3741,5 +3741,10 @@ function bossChips(F){const a=bossLeft(F.field),b=bossLeft(F.dun);let h='';if(a)
 {const _sm=spawnMob;spawnMob=function(boss,near){if(boss&&bossLeft(S.zone)>0){const k='bcdT'+S.zone;if(!window[k]||Date.now()-window[k]>20000){window[k]=Date.now();toast(`보스가 쉬는 중이에요 · ${mmss(bossLeft(S.zone))} 뒤에 다시 나타나요`,'#ffb3a0')}return null}return _sm(boss,near)}}
 {const _km=killMob;killMob=function(m,sk){const b=m&&m.boss&&!m.minion;_km(m,sk);if(b){S.bossT=S.bossT||{};S.bossT[S.zone]=Date.now()+BRESP;const z=ZONES[S.zone];const n=z.dun?ri(2,4):ri(1,2);addMat('bsoul',n,m.x,m.y);setTimeout(()=>toast(`보스의 영혼석 ${n}개 · 보스는 1시간 뒤에 다시 나타나요`,'#ff8fb1'),900);try{save()}catch(e){}}}}
 {const _ll=lairLeft;lairLeft=function(){const b=bossLeft(S.zone)/1000;return Math.max(_ll(),b)}}
+/* 1/1 요청(152): 삼성 인터넷(갤럭시의 앱 안 브라우저 포함)은 사이트가 막을 수 없는 '강제 다크'를 칠한다. 그때만 끄는 방법을 한 번 알려 준다 */
+function dkTip(force){try{const sam=/SamsungBrowser/i.test(navigator.userAgent),dk=matchMedia('(prefers-color-scheme: dark)').matches;if(!force&&(!sam||!dk))return;if(!force&&localStorage.getItem('sf_dktip'))return;let d=document.getElementById('dkTip');if(!d){d=document.createElement('div');d.id='dkTip';document.body.appendChild(d)}
+ d.innerHTML=`<div class="dkb"><b>화면이 어둡게 보이나요?</b><p>지금 쓰시는 <b>삼성 인터넷</b>이 폰 다크 모드일 때 모든 사이트를 억지로 어둡게 칠해요. 사이트 쪽에서는 이걸 끌 수 없어서, 아래 둘 중 하나를 해 주시면 원래 밝은 색으로 보여요.</p><ol><li>삼성 인터넷 메뉴(≡ 또는 ⋮) → <b>설정</b> → <b>실험실</b> → <b>「웹사이트 다크 테마 사용」</b> 켜기</li><li>또는 같은 메뉴에서 <b>라이트 모드</b>로 바꾸기 (폰 다크 모드는 그대로 둬도 돼요)</li></ol><p class="muted">크롬으로 열면 폰 다크 모드여도 밝게 보여요.</p><button data-dkx>알겠어요</button></div>`;
+ d.className='on';d.onclick=e=>{if(e.target.closest('[data-dkx]')||e.target===d){d.className='';localStorage.setItem('sf_dktip','1')}}}catch(e){}}
+setTimeout(()=>dkTip(false),2500);
 window.__introReady=1;if(typeof S!=='undefined'&&S)try{introPanes()}catch(e){diagErr('시작 화면 오류: '+e.message)}
 }
