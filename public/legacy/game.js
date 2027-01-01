@@ -250,6 +250,12 @@ function floorBossKill(m,z){const F=FLOORS.find(x=>x.f===z.fl);if(!F)return;S.fl
   const k=(Math.random()<.5?'ori':'er')+(F.f>=6?3:2);S.con[k]=(S.con[k]||0)+1+Math.floor(F.f/4);
   if(S.bk[F.dun]===1){S.flags.fl=Math.max(S.flags.fl||1,F.f+1);setTimeout(()=>{const N=FLOORS[F.f];storyCard(`${F.f}층 돌파`,N?`${F.town}의 별의 모루가 다시 타올랐어요. ${N.f}층 ${N.town}(으)로 가는 계단이 열렸어요. 탑 지도에서 이동할 수 있어요.`:F.f>=101?'회색 감독관이 무너지고 첫 모루가 다시 타올랐어요. 당신이 이 탑의 새 명장이에요.':'다음 층은 곧 열려요. 지금은 심층과 강화로 더 강해질 수 있어요.')},900)}}
  else{S.flags['fb'+F.f]=(S.flags['fb'+F.f]||0)+1}}
+/* 1/1 요청: 던전 입장 안내창 — 크고 또렷하게, 닫기 단추는 크게 */
+function dunCard(i){const z=ZONES[i];if(!z||!WMAP)return;const F=z.fl&&FLOORS[z.fl-1];let d=document.getElementById('dunIn');if(!d){d=document.createElement('div');d.id='dunIn';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-dx]')){d.className='';document.body.classList.remove('sbusy')}})}
+ const BT=typeof BTH!=='undefined'&&BTH[z.th]||null,col=(BT&&(BT.c||BT.col))||'#ffd34a';const rows=[['🏰',`방 ${WMAP.rooms.length}개 · 가장 안쪽 보스방의 층 보스를 쓰러뜨리면 다음 층 계단이 열려요`],['🚪','중간 보스 방과 보스방은 문 앞에서 「문 열기」를 눌러요'],['🎁','정예·중간 보스 방을 정리하면 보상 상자가 나와요'],['🗝','잠긴 보물방은 갈림길 깊은 곳 상자의 열쇠로 열어요'],['⚠','바닥의 붉은 원(함정)은 피하세요'],['🗺','미니맵을 누르면 전체 지도 · 가 본 야영지로 순간이동']];
+ const tr=z.tr&&typeof trLine==='function'?trLine(z):'';
+ d.innerHTML=`<div class="dibox" style="--tc:${col}"><button class="dix" data-dx aria-label="닫기">✕</button><div class="dirib">${z.fl?z.fl+'층 ':''}던전${F&&F.town?' · '+esc(F.town):''}</div><h2>${esc(z.n)}</h2>${z.boss?`<div class="diboss">층 보스 <b>${esc(z.boss.n)}</b> · 권장 Lv ${z.lv||'?'}</div>`:''}${tr?`<div class="ditr">몬스터 특색: ${esc(tr)}</div>`:''}<ul>${rows.map(([ic,t])=>`<li><i>${ic}</i><span>${esc(t)}</span></li>`).join('')}</ul><button class="dibtn" data-dx>모험 시작</button></div>`;
+ d.className='on';document.body.classList.add('sbusy')}
 function storyCard(t,txt){let d=document.getElementById('story');if(!d){d=document.createElement('div');d.id='story';document.body.appendChild(d);d.addEventListener('click',()=>{d.className='';document.body.classList.remove('sbusy')})}
  d.innerHTML=`<b>${esc(t)}</b><p>${esc(txt)}</p><span>눌러서 닫기</span>`;d.className='on';document.body.classList.add('sbusy');clearTimeout(d._t);d._t=setTimeout(()=>{d.className='';document.body.classList.remove('sbusy')},9000)}
 function floorEnter(i){const z=ZONES[i];if(!z.fl)return;const F=FLOORS[z.fl-1];S.flags=S.flags||{};S.flags.fl=Math.max(S.flags.fl||1,z.fl);
@@ -1124,7 +1130,7 @@ pShop=function(){const zi=townZ(),z=ZONES[zi];const T=[['town','🏪 마을 상�
  else if(SHT==='smelt'){h+=shGuide('smelt',['광석을 녹여 합금 주괴를 만들어요','주괴를 제작에 첨가하면 기본 능력치가 오르고, 희귀 원석은 특별한 옵션을 붙여 줘요','제련하면 무기 제작 랭크도 올라요']);
   h+=`<div class="card"><h3>제련</h3><div class="grid shg2">${ALLOY.map(a=>{const ok=S.sk.wsmith.r>=a.lv&&Object.entries(a.m).every(([m,n])=>(S.mat[m]||0)>=n);return`<div class="it shi smt${ok?'':' no'}" style="--g:${MAT[a.k][1]}">${artIco(a.k,40)||matIco(a.k)}<span class="cnm">${esc(MAT[a.k][0])}</span><span class="smr">${Object.entries(a.m).map(([m,n])=>`${esc(MAT[m][0])} ${S.mat[m]||0}/${n}`).join('<br>')}</span><button class="btn w" data-a="smelt" data-k="${a.k}" ${ok?'':'disabled'}>${S.sk.wsmith.r>=a.lv?'제련':`랭크 ${a.lv}`}</button></div>`}).join('')}</div></div>`}
  else{h+=`<div class="card cashc"><div class="row"><span class="gem gembig">💎 캐쉬 상점</span><span class="muted sp" style="text-align:right">지금은 시험용이에요 · 결제되지 않아요</span></div><p class="muted" style="margin:6px 0 0">가격은 정식으로 열릴 때 기준이에요. 지금 누르면 돈이 나가지 않고 바로 받아요.</p></div>`;
-  h+=`<div class="card"><h3>제작 축복 부적</h3><p class="muted" style="margin:2px 0 8px">무기 제작 창의 「제작 축복 부적」 칸에서 골라 써요. 한 번 제작에 1회 쓰여요. <b>확률 안내</b>: 망치질이 놓침이 될 때마다 적힌 확률로 좋음으로 바뀌어요(놓침마다 따로 굴림). 제작 성공이 보장되지는 않아요.</p><div class="grid shg2">${CASH_SHOP.map(c=>`<div class="it shi cash" style="--g:#4fb8ff">${icoOf(c.k,42)}<span class="cnm">${esc(c.n)}</span><span class="smr">${c.uses}회 · 놓침→좋음 ${CHARM[c.k]*100}%<br>가진 것 ${S.con[c.k]||0}회</span><em class="pr">${c.won.toLocaleString('ko-KR')}원</em><button class="btn w cashb" data-a="cashbuy" data-k="${c.k}">사기 (시험용)</button></div>`).join('')}</div></div>`;
+  h+=`<div class="card"><h3>제작 축복 부적</h3><p class="muted" style="margin:2px 0 8px">무기 제작 창의 「제작 축복 부적」 칸에서 골라 써요. 한 번 제작에 1회 쓰여요. <b>효과·확률 안내</b>: 망치질 타이밍 막대가 적힌 만큼 느려지고, 놓침이 될 때마다 적힌 확률로 좋음으로 바뀌어요(놓침마다 따로 굴림). 제작 성공이 보장되지는 않아요.</p><div class="grid shg2">${CASH_SHOP.map(c=>`<div class="it shi cash" style="--g:#4fb8ff">${icoOf(c.k,42)}<span class="cnm">${esc(c.n)}</span><span class="smr">${c.uses}회 · 막대 ${CHARM[c.k]*100}% 느리게<br>놓침→좋음 ${CHARM[c.k]*100}%<br>가진 것 ${S.con[c.k]||0}회</span><em class="pr">${c.won.toLocaleString('ko-KR')}원</em><button class="btn w cashb" data-a="cashbuy" data-k="${c.k}">사기 (시험용)</button></div>`).join('')}</div></div>`;
   h+=`<div class="card"><h3>준비 중인 상품</h3><div class="grid shg2">${CASH_ITEMS.map(c=>`<div class="it shi cash off" style="--g:#9ab8d8">${icoOf(c.ic,40)}<span class="cnm">${esc(c.n)}</span><span class="smr">${esc(c.d)}</span><em class="pr">준비 중</em></div>`).join('')}</div></div>`}
  return h};
 {const _sc=shopClick;shopClick=function(a,b){const zi=townZ();
@@ -1335,7 +1341,8 @@ for(const k in MOBS)if(!NOUN[k]&&!MOBS[k].art)NOUN[k]=MOBS[k].n;
 
 /* 보스 전용 아이템 그림: 구역 그림판의 고유 아이템 칸 */
 const UQBOW={4:1,6:1,7:1};
-function uqIcon(F,slot,wt,h){const b=F.band;if(!b){if(slot==='ring'||slot==='neck'){const k='u0_'+(h%6);return ART.map&&ART.map['i_'+k]?k:null}return null}
+/* 1/1 버그: 1~10층 보스 반지에 목걸이·깃털 그림이 붙었다 → 반지는 반지 그림, 목걸이는 목걸이 그림에서만 고른다 */const UQ0={ring:['rg2','rg3','rg4','rg5','rg1'],neck:['u0_0','u0_1','u0_5','u0_4']};
+function uqIcon(F,slot,wt,h){const b=F.band;if(!b){if(slot==='ring'||slot==='neck'){const L=UQ0[slot],k=L[h%L.length];return ART.map&&ART.map['i_'+k]?k:null}return null}
  if(slot==='ring'){const k='xr'+(b+5);return ART.map&&ART.map['i_'+k]?k:null}
  let i=null;if(slot==='weapon')i=wt==='staff'?11:wt==='bow'?(UQBOW[b]?10:null):((h>>4)&1?9:10);if(wt==='sword'&&UQBOW[b]&&i===10)i=9;
  if(slot==='head')i=(b===2&&(h>>6)&1)?15:12;if(slot==='neck')i=(h>>6)&1||b===5||b===2?13:15;if(slot==='body')i=b===2?null:14;if(i==null)return null;const k=`u${b}_${i-9}`;return ART.map&&ART.map['i_'+k]?k:null}
@@ -1684,7 +1691,7 @@ genMap=function(i){const z=ZONES[i],r=seeded(4321+i*977);decor=[];patches=[];pat
  npcs=z.dun?[]:NPCS.map(n=>Object.assign({},n,{x:CX+n.dx,y:CY+n.dy,px:PX(CX+n.dx,CY+n.dy),py:PY(CX+n.dx,CY+n.dy),ph:r()*7,face:r()<.5?1:-1}));
  for(const d of decor){d.px=PX(d.x,d.y);d.py=PY(d.x,d.y)}decor.sort((a,b)=>a.py-b.py);texCache=null};
 {const _ez=enterZone;enterZone=function(i,at){setWorld(i);_ez(i);if(at){const p=nearWalk(at.x,at.y);P.x=p.x;P.y=p.y;cam.x=PX(P.x,P.y);cam.y=PY(P.x,P.y)-24}P.portCD=1.2;
-  if(WMAP)setTimeout(()=>storyCard(ZONES[i].n,`방 ${WMAP.rooms.length}개로 이루어진 던전이에요.\n\n· 가장 안쪽 보스방에서 층 보스를 쓰러뜨리면 다음 층 문이 열려요\n· 방과 방 사이는 자유롭게 오갈 수 있어요\n· 중간 보스 방과 보스방은 문 앞에서 「문 열기」를 눌러 열어요\n· 정예·중간 보스 방을 정리하면 보상 상자가 나와요\n· 보물방 하나는 잠겨 있어요 · 갈림길 깊은 곳 상자의 열쇠로 열어요\n· 함정 방은 바닥의 붉은 원을 피하세요\n· 쓰러지면 마을에서 다시 시작해요 (가 본 방과 연 문은 기억돼요)\n· 미니맵을 누르면 전체 지도, 가 본 야영지로 순간이동`),700)}}
+  if(WMAP)setTimeout(()=>dunCard(i),700);else if(0)setTimeout(()=>storyCard(ZONES[i].n,`방 ${WMAP.rooms.length}개로 이루어진 던전이에요.\n\n· 가장 안쪽 보스방에서 층 보스를 쓰러뜨리면 다음 층 문이 열려요\n· 방과 방 사이는 자유롭게 오갈 수 있어요\n· 중간 보스 방과 보스방은 문 앞에서 「문 열기」를 눌러 열어요\n· 정예·중간 보스 방을 정리하면 보상 상자가 나와요\n· 보물방 하나는 잠겨 있어요 · 갈림길 깊은 곳 상자의 열쇠로 열어요\n· 함정 방은 바닥의 붉은 원을 피하세요\n· 쓰러지면 마을에서 다시 시작해요 (가 본 방과 연 문은 기억돼요)\n· 미니맵을 누르면 전체 지도, 가 본 야영지로 순간이동`),700)}}
 /* ---------- 문(포털) ---------- */
 function portalOpen(p){if(p.k==='next'){const F=zFloor(ZONES[S.zone]);return !!(F&&FLOORS[F.f]&&floorOpen(F.f+1))}return true}
 function usePortal(p){const z=ZONES[S.zone],F=zFloor(z);
@@ -2829,7 +2836,7 @@ function itLook(it){if(!it||it.nm||!it.subs)return null;const s=it.g>=2&&it.subs
 const CZ={};function colorize(n,col,amt){const key=n+col+amt;if(key in CZ)return CZ[key];const r=ART.map[n];let c=null;try{c=document.createElement('canvas');c.width=r[2];c.height=r[3];const g=c.getContext('2d');g.drawImage(AI(r),r[0],r[1],r[2],r[3],0,0,r[2],r[3]);
  const id=g.getImageData(0,0,r[2],r[3]),d=id.data,tr=parseInt(col.slice(1,3),16),tg=parseInt(col.slice(3,5),16),tb=parseInt(col.slice(5,7),16);
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const L=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,k=L<.5?2*L:1,hi=L<.5?0:(L-.5)*2;const nr=tr*k+(255-tr)*hi,ng=tg*k+(255-tg)*hi,nb=tb*k+(255-tb)*hi;d[i]=d[i]*(1-amt)+nr*amt;d[i+1]=d[i+1]*(1-amt)+ng*amt;d[i+2]=d[i+2]*(1-amt)+nb*amt}g.putImageData(id,0,0)}catch(e){c=null}CZ[key]=c;return c}
-const CZU={};function icoIt(it,sz){if(!it)return'';const k=it.ic||it.b,L=it.ic?null:itLook(it);let h=null;
+const CZU={};function icoIt(it,sz){if(!it)return'';if(it.ic&&/^u0_/.test(it.ic)&&B[it.b]&&B[it.b].s==='ring'){let h=0;for(const ch of String(it.nm||it.b))h=(h*31+ch.charCodeAt(0))>>>0;it.ic=UQ0.ring[h%5]}const k=it.ic||it.b,L=it.ic?null:itLook(it);let h=null;
  if(L&&ART.ok){const al=icoAlias(k),ik='i_'+(al?al.a:k);if(ART.map[ik]){const key=ik+L.c;let u=CZU[key];if(u===undefined){const c=colorize(ik,L.c,L.a);try{u=c?c.toDataURL():null}catch(e){u=null}CZU[key]=u}if(u){const r=ART.map[ik],s=sz/Math.max(r[2],r[3]);h=`<img class="aic" src="${u}" style="width:${(r[2]*s).toFixed(1)}px;height:${(r[3]*s).toFixed(1)}px" alt="">`}}}
  if(!h)h=icoOf(k,sz);if(h&&it.g>=3)h=`<span class="glw g${it.g}">${h}</span>`;return h}
 {const _aw=artWeapon;artWeapon=function(k,p,fl,s,bob){const it=S.eq.weapon,L=itLook(it);if(!L||!ART.ok){_aw(k,p,fl,s,bob);if(it)wepFx(k,p,fl,s,bob,it,null);return}
@@ -3135,17 +3142,17 @@ pExp=function(){const known=HR.filter(hrKnown),pool=Object.keys(MAT).filter(k=>(
 /* 1/1 요청: 캐쉬템 '제작 축복 부적' (무기 제작). 지금은 결제 없이 시험용으로 바로 받는다.
  효과: 그 한 번의 무기 제작 동안, 망치질 판정이 '놓침'이 될 때 p 확률로 '좋음'으로 바꿔 준다(제작 실패가 줄고 등급도 덜 떨어짐).
  확률 공개: 20%·40%·60%, 놓침이 날 때마다 따로 굴린다. 한 묶음 10회. */
-CON.charm20=['제작 축복 부적 +20%','무기 제작 1회: 놓침이 날 때마다 20% 확률로 좋음으로 바뀜'];
-CON.charm40=['제작 축복 부적 +40%','무기 제작 1회: 놓침이 날 때마다 40% 확률로 좋음으로 바뀜'];
-CON.charm60=['제작 축복 부적 +60%','무기 제작 1회: 놓침이 날 때마다 60% 확률로 좋음으로 바뀜'];
+CON.charm20=['제작 축복 부적 +20%','무기 제작 1회: 타이밍 막대 20% 느리게 + 놓침이 날 때마다 20% 확률로 좋음'];
+CON.charm40=['제작 축복 부적 +40%','무기 제작 1회: 타이밍 막대 40% 느리게 + 놓침이 날 때마다 40% 확률로 좋음'];
+CON.charm60=['제작 축복 부적 +60%','무기 제작 1회: 타이밍 막대 60% 느리게 + 놓침이 날 때마다 60% 확률로 좋음'];
 ICA.charm20={a:'rune3',h:0,s:1.2,b:1.1};ICA.charm40={a:'rune3',h:120,s:1.4,b:1.1};ICA.charm60={a:'rune3',h:250,s:1.6,b:1.2};
 const CHARM={charm20:.2,charm40:.4,charm60:.6};
 const CASH_SHOP=[{k:'charm20',n:'제작 축복 부적 +20%',won:990,uses:10},{k:'charm40',n:'제작 축복 부적 +40%',won:1990,uses:10},{k:'charm60',n:'제작 축복 부적 +60%',won:3990,uses:10}];
 /* 구매 처리는 여기 한 곳. 나중에 실제 결제를 붙일 때 이 함수 안만 바꾸면 된다 */
 function cashBuy(k){const c=CASH_SHOP.find(x=>x.k===k);if(!c)return false;/* TODO 결제 연결: 지금은 시험용이라 돈이 나가지 않는다 */S.con[k]=(S.con[k]||0)+c.uses;S.cashLog=S.cashLog||[];S.cashLog.unshift({k,won:c.won,t:Date.now(),test:1});if(S.cashLog.length>50)S.cashLog.length=50;toast(`${c.n} ${c.uses}회 받았어요 (시험용 · 결제 없음)`,'#7cc9ff');sfx('succ');return true}
 {const _mg=mgNext;mgNext=function(s,label){if(s===0&&MG&&MG.charm&&Math.random()<MG.charm){s=1;label='부적 보호!';MG.chSaved=(MG.chSaved||0)+1;if(typeof toast==='function')toast('✦ 축복 부적이 놓침을 막았어요','#9fe3ff')}return _mg(s,label)}}
-{const _mb=mgBegin;mgBegin=function(){const k=MG&&MG.chk;_mb();if(MG&&k&&(S.con[k]||0)>0&&MG.r.c==='w'){S.con[k]--;MG.charm=CHARM[k];MG.chName=CON[k][0]}}}
-function charmPrep(){if(!MG||MG.r.c!=='w')return'';const have=Object.keys(CHARM).filter(k=>S.con[k]>0);return`<div class="card chp"><h3>✦ 제작 축복 부적 <span class="muted" style="font-size:12px;font-weight:400">(캐쉬템 · 무기 제작에만)</span></h3>${have.length?`<div class="btns">${have.map(k=>`<button class="tog ${MG.chk===k?'on':''}" data-a="chsel" data-k="${k}">${icoOf(k,26)} <b>+${CHARM[k]*100}%</b> <small>남은 ${S.con[k]}회</small></button>`).join('')}</div><p class="muted" style="margin:6px 0 0">${MG.chk?`이번 제작에 +${CHARM[MG.chk]*100}% 부적을 써요: 놓침이 날 때마다 ${CHARM[MG.chk]*100}% 확률로 좋음으로 바뀌어요. 시작하면 1회 줄어요.`:'고르면 이번 한 번의 제작에 적용돼요.'}</p>`:`<p class="muted" style="margin:0">가진 부적이 없어요. 상점 › 💎 캐쉬에서 받을 수 있어요.</p>`}</div>`}
+{const _mb=mgBegin;mgBegin=function(){const k=MG&&MG.chk;_mb();if(MG&&k&&(S.con[k]||0)>0&&MG.r.c==='w'){S.con[k]--;MG.charm=CHARM[k];MG.chName=CON[k][0];MG.sp*=1-CHARM[k]}}}
+function charmPrep(){if(!MG||MG.r.c!=='w')return'';const have=Object.keys(CHARM).filter(k=>S.con[k]>0);return`<div class="card chp"><h3>✦ 제작 축복 부적 <span class="muted" style="font-size:12px;font-weight:400">(캐쉬템 · 무기 제작에만)</span></h3>${have.length?`<div class="btns">${have.map(k=>`<button class="tog ${MG.chk===k?'on':''}" data-a="chsel" data-k="${k}">${icoOf(k,26)} <b>+${CHARM[k]*100}%</b> <small>남은 ${S.con[k]}회</small></button>`).join('')}</div><p class="muted" style="margin:6px 0 0">${MG.chk?`이번 제작에 +${CHARM[MG.chk]*100}% 부적을 써요: 타이밍 막대가 ${CHARM[MG.chk]*100}% 느려지고, 놓침이 날 때마다 ${CHARM[MG.chk]*100}% 확률로 좋음으로 바뀌어요. 시작하면 1회 줄어요.`:'고르면 이번 한 번의 제작에 적용돼요.'}</p>`:`<p class="muted" style="margin:0">가진 부적이 없어요. 상점 › 💎 캐쉬에서 받을 수 있어요.</p>`}</div>`}
 
 /* 12/30 요청: 명예의 전당 — 대박 작품·전설을 만들면 광장 게시판에 걸린다 */
 function hofAdd(it){S.hof=S.hof||[];S.hof.unshift({n:iname(it),b:it.b,g:it.g,jp:it.jp?1:0,by:S.name||'모험가',t:Date.now(),fl:typeof maxFloor==='function'?maxFloor():1});if(S.hof.length>30)S.hof.length=30;setTimeout(()=>toast(`🏆 명예의 전당에 올랐어요! 마을 광장 게시판에 '${iname(it)}'이(가) 걸렸어요`,'#ffd34a'),2600)}
@@ -3186,7 +3193,7 @@ function pMG(){const{r,o}=MG,b=B[o],rk=S.sk[CAT[r.c].sk].r;const gc=MG.res&&MG.r
   ${fb}${prog}<button class="big hot" data-p="heat">누르고 있다가 노란 칸에서 떼기</button><p class="muted">너무 오래 누르면 과열돼요.</p></div>`}
  const z=MG.c,pw=MG.pw*(MG.stage==='quench'?.85:MG.stage==='stir'?1.15:1),zz=(w,cls)=>`<i class="${cls}" style="left:${Math.max(0,(z-w)*100)}%;width:${Math.min(100,w*200)}%"></i>`;
  return stage+`<div class="mg"><b>${outName(o)}</b> · ${stN} ${MG.si+1}/${MG.steps.length}
- <div class="mgbar">${zz(pw*3.5,'z3')}${zz(pw*2,'z2')}${zz(pw,'z1')}<b id="mgM" style="left:${mgPos()*100}%"></b></div>
+ ${MG.charm?`<div class="blessed">✦ 축복 적용 중 · 막대 ${Math.round(MG.charm*100)}% 느리게 · 놓침→좋음 ${Math.round(MG.charm*100)}%</div>`:''}<div class="mgbar${MG.charm?' bl':''}">${zz(pw*3.5,'z3')}${zz(pw*2,'z2')}${zz(pw,'z1')}<b id="mgM" style="left:${mgPos()*100}%"></b></div>
  ${fb}${prog}<button class="big" data-p="strike">${MG.stage==='quench'?'물에 담그기!':MG.stage==='stir'?'젓기!':MG.stage==='inscribe'?'주입!':'두드리기!'}</button><p class="muted">막대가 노란 칸에 올 때 누르세요. ★가 많을수록 높은 등급이 나와요.</p></div>`}
 /* ---------- 12/30 아이디어: 재료 합성 · 장인 의뢰 게시판 · 강화 계승 · 각성 무기 ---------- */
 const SYN=[{o:'silver',m:{ore:4},g:20},{o:'star',m:{silver:4},g:60},{o:'mithril',m:{star:4},g:150},{o:'glowherb',m:{herb:4},g:20},{o:'fur',m:{leather:4},g:40},{o:'silk',m:{fiber:4},g:40},{o:'cloth',m:{feather:3,fiber:1},g:40},{o:'essence',m:{jelly:3,herb:1},g:50},{o:'scale',m:{spore:3,essence:1},g:80},{o:'frost',m:{essence:3,silver:1},g:120},{o:'dust',m:{star:1},g:10,n:3}];
