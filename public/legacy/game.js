@@ -1865,7 +1865,7 @@ function dunTick(dt){const W0=WMAP,R=roomAt(P.x,P.y);W0.hintT=Math.max(0,W0.hint
  const np=WPORT.find(p=>p.k==='next');if(np){const op=portalOpen(np);if(op&&np.off){np.off=0;toast('다음 층 문이 열렸어요! 보스방의 빛나는 문으로 가세요','#ffe08a')}np.off=op?0:1}}
 /* 던전 문 (12/30 요청): 0 보물방(열쇠) · 1 중간 보스 · 2 보스. 틀(df)과 문짝(dl)을 따로 그려 열릴 때 문짝이 양쪽으로 젖혀진다 */
 const DRM=[[300,303,47,253],[300,325,61,239],[300,340,67,233]],DRC=['#ffd27a','#c08cff','#ff5a4a'];
-const DRI={};for(let k=0;k<3;k++)for(const p of['f','l']){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);DRI[p+k]=c;window.__townArtV=(window.__townArtV||0)+1};im.src='./legacy/door/d'+p+k+'.png'}
+const DRI={};{const DH=[303,325,340],im=new Image();im.onload=()=>{for(let k=0;k<3;k++)['f','l'].forEach((p,j)=>{const c=document.createElement('canvas');c.width=300;c.height=DH[k];c.getContext('2d').drawImage(im,j*300,k*340,300,DH[k],0,0,300,DH[k]);DRI[p+k]=c});window.__townArtV=(window.__townArtV||0)+6};im.src='./legacy/door/doors.png'}
 function doorT(D){return D.kind==='gate'?(D.boss?2:1):0}
 const LDK=new Map();function leafDark(im){let c=LDK.get(im);if(!c){c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#07040a';x.fillRect(0,0,c.width,c.height);LDK.set(im,c)}return c}
 function drawDoor(d){const D=d.D,k=doorT(D),M=DRM[k],F=DRI['f'+k],Lf=DRI['l'+k],hw=D.hw+20;
