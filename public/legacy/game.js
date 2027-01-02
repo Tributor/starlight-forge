@@ -432,7 +432,7 @@ const enhM=e=>1+e*.1+Math.max(0,e-5)*.06+Math.max(0,e-10)*.12+Math.max(0,e-15)*.
 function rollSub(ilv,ex,boost,force){const pool=SUB.filter(s=>!ex.includes(s.k));const s=force?SUB.find(x=>x.k===force):pick(pool);return{k:s.k,v:+(s.v(ilv)*boost).toFixed(1)}}
 function mkItem(bid,g,o={}){const b=B[bid];const ilv=o.ilv||Math.round(b.t*8*(b.lg?1.35:1));const it={id:S.uid++,b:bid,g,e:0,c:o.c?1:0,by:o.by||'',ilv,v:+(o.v||rand(.92,1.08)).toFixed(3),subs:[],p:0};
  if(b.s!=='tool')for(let i=0;i<g;i++)it.subs.push(rollSub(ilv,it.subs.map(s=>s.k),(1+g*.12)*(o.boost||1)));return it}
-function mainOf(it){const b=B[it.b],o={};const m=(it.dur!=null&&it.dur<=0?.5:1)*GR[it.g].m*(it.c?1.12:.9)*it.v*enhM(it.e)*(1+.03*(it.gl||0))*(it.aw?1.25*(1+.1*(awSt(it)-1)):1);for(const k of['atk','def','hp'])if(b[k])o[k]=b[k]*m;if(b.mspd)o.mspd=b.mspd*(1+it.g*.15);if(b.gt)o.gt=b.gt+Math.floor(it.g/2)+Math.floor((it.e||0)/4);return o}
+function mainOf(it){const b=B[it.b],o={};/* 1/2: 나중에 추가되는 장비(팔찌·방패 고급판 등)는 시작 순간엔 아직 표에 없을 수 있다 */if(!b)return o;const m=(it.dur!=null&&it.dur<=0?.5:1)*GR[it.g].m*(it.c?1.12:.9)*it.v*enhM(it.e)*(1+.03*(it.gl||0))*(it.aw?1.25*(1+.1*(awSt(it)-1)):1);for(const k of['atk','def','hp'])if(b[k])o[k]=b[k]*m;if(b.mspd)o.mspd=b.mspd*(1+it.g*.15);if(b.gt)o.gt=b.gt+Math.floor(it.g/2)+Math.floor((it.e||0)/4);return o}
 const subMul=it=>1+.1*Math.floor(it.e/5);
 const AFX={atkP:'강력한',crit:'날카로운',cdmg:'치명적인',hpP:'튼튼한',aspd:'재빠른',mspd:'바람의',fire:'불꽃의',ice:'서리의',ls:'흡혈의',expP:'현자의',defP:'단단한'};
 function iname(it){const af=!it.nm&&it.g>=2&&it.subs&&it.subs[0]&&AFX[it.subs[0].k]?AFX[it.subs[0].k]+' ':'';return(it.jp?'✦':'')+(it.e?'+'+it.e+' ':'')+(it.aw?'각성한 ':'')+(it.nm||af+B[it.b].n)+(it.eg?' 「'+it.eg+'」':'')}
@@ -3411,7 +3411,8 @@ function start(d){hasSave=load(d||{});SND.mode=S.snd|0;enterZone(clamp(S.zone|0,
  if(window.__introReady)try{introPanes()}catch(e){diagErr('시작 화면 오류: '+e.message)}
  requestAnimationFrame(loop);
  try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){diagErr('저장 연결 오류: '+e.message)}}
-try{window.claude?.hot?.ready?window.claude.hot.ready(d=>{try{start(d)}catch(e){diagErr('시작 오류: '+e.message);console.error(e)}}):start(window.claude?.hot?.data??{})}catch(e){diagErr('시작 오류: '+e.message);console.error(e)}
+/* 1/2: 시작은 파일 끝에서(뒤에 추가되는 고급 방패·팔찌·세트 장비가 다 들어간 다음) 한다 — 옛 저장을 불러올 때 '시작 오류'가 나던 것 고침 */
+window.__sfBoot=()=>{try{window.claude?.hot?.ready?window.claude.hot.ready(d=>{try{start(d)}catch(e){diagErr('시작 오류: '+e.message);console.error(e)}}):start(window.claude?.hot?.data??{})}catch(e){diagErr('시작 오류: '+e.message);console.error(e)}};
 
 /* ---------- 대화·퀘스트·외형 ---------- */
 function openNpc(n){TALK=n;openP('npc');sfx('click')}
@@ -4093,3 +4094,5 @@ for(const G of LGS){const fl=lgFloor(G.lv),T=tierOfFloor(fl),bi=Math.min(BANDSPE
 {const o=new Map(RC.map((r,i)=>[r,i]));RC.sort((a,b)=>(a.fl||0)-(b.fl||0)||(a.r||0)-(b.r||0)||o.get(a)-o.get(b))}
 window.SFNET=Object.defineProperties(window.SFNET||{},Object.getOwnPropertyDescriptors({NET,get S(){return S},get P(){return P},get ST(){return ST},get mobs(){return mobs},get PAN(){return PAN},ZONES,FLOORS,GR,B,MAT,PX,PY,save,toast,iname,esc,fmt,sfx,hud,maxFloor,floorOpen,enterZone,closeP,openP,titleOf,HCOL}));
 }
+/* 1/2: 모든 장비·제작법이 정해진 뒤 게임을 시작한다 */
+window.__sfBoot&&window.__sfBoot();
