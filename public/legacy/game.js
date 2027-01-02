@@ -3812,7 +3812,7 @@ function goldMsg(need){const d=need!=null?Math.ceil(need-S.gold):0;return d>0?`�
  const conv=root=>{for(const b of root.querySelectorAll('button[disabled]')){const v=gNeed(b);if(v>0&&S&&S.gold<v){b.removeAttribute('disabled');b.classList.add('gdis');b.dataset.gneed=v}}};
  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('button[disabled]'))conv(n.parentNode||n);else conv(n)}}).observe(document.body,{childList:true,subtree:true});
  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.gdis');if(!b)return;const v=+b.dataset.gneed;if(S&&S.gold>=v){b.classList.remove('gdis');return}e.stopPropagation();e.preventDefault();toast(goldMsg(v),'#ffb3b3');try{sfx('err')}catch(_){}},true)}
-LGR.startCraft=()=>startCraft;LGR.PETS=()=>PETS;LGR.save=()=>save;LGR.dexHits=()=>dexHits;LGR.MG=()=>MG;LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
+LGR.ART=()=>ART;LGR.icoAlias=()=>icoAlias;LGR.startCraft=()=>startCraft;LGR.PETS=()=>PETS;LGR.save=()=>save;LGR.dexHits=()=>dexHits;LGR.MG=()=>MG;LGR.bpT=()=>({bpDo,bpLearn,fin:()=>finishCraft(),mg:()=>MG,tab:TAB});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="dxt"],[data-a="bplearn"]');if(!b)return;e.stopPropagation();if(b.dataset.a==='dxt'){window.DXT=b.dataset.k;const r=document.getElementById('dexR');if(r)r.innerHTML=dexRes()}else{bpLearn(+b.dataset.k);renderP()}},true);
 /* ================= 1/1 요청: 상점 '특산품' 코너 — 상점에서만 살 수 있는 물건으로 골드를 쓸 곳을 늘린다 =================
    값은 그 마을 지역의 '1분 사냥 수입'(incMin)을 기준으로 잡는다. 마을에서 쓴 골드만큼 그 구역 명성이 오르고, 명성이 오르면 고급 상품이 열린다. */
