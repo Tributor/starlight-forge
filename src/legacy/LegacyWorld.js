@@ -28,7 +28,7 @@ const SWORD_ART = { 1: { x: 0, w: 62, gy: 178, lm: 1.0, wm: 1.0 }, 2: { x: 66, w
 const STAFF_ART = { 1: { x: 0, w: 74, h: 128, m: 1.5 }, 2: { x: 78, w: 78, h: 128, m: 1.6 }, 3: { x: 160, w: 101, h: 128, m: 1.9 }, 4: { x: 265, w: 72, h: 128, m: 1.5 }, 5: { x: 341, w: 89, h: 128, m: 1.8 } };
 const BOW_TINT = { 1: null, 2: [238, 226, 200, 0.75], 3: [70, 50, 110, 0.8], 4: [205, 210, 225, 0.72], 5: [140, 220, 255, 0.72] };
 // 1/1 고급 장비(Lv 200~900): 아이콘 그림(lg_ico.png)을 손에 든 무기·방패 그림으로도 쓴다. 갑옷·장갑·신발은 세트 색으로 칠한다
-const LGH = {"lga_sw":[4,4,183,184],"lga_gs":[198,4,180,184],"lga_sh":[1752,4,143,184],"lgb_sw":[9,196,174,184],"lgb_gs":[202,196,172,184],"lgb_sh":[1751,196,145,184],"lgc_sw":[7,388,178,184],"lgc_gs":[201,388,173,184],"lgc_sh":[1748,388,151,184],"lgd_sw":[9,580,173,184],"lgd_gs":[199,580,177,184],"lgd_sh":[1750,580,147,184],"lge_sw":[6,772,180,184],"lge_gs":[199,772,178,184],"lge_sh":[1746,772,155,184]};
+const LGH = {"lga_lc":[397,5,165,181],"lgb_lc":[390,197,177,180],"lgc_lc":[390,389,178,180],"lgd_lc":[392,581,174,182],"lge_lc":[390,773,182,180],"lga_sw":[4,4,183,184],"lga_gs":[198,4,180,184],"lga_sh":[1752,4,143,184],"lgb_sw":[9,196,174,184],"lgb_gs":[202,196,172,184],"lgb_sh":[1751,196,145,184],"lgc_sw":[7,388,178,184],"lgc_gs":[201,388,173,184],"lgc_sh":[1748,388,151,184],"lgd_sw":[9,580,173,184],"lgd_gs":[199,580,177,184],"lgd_sh":[1750,580,147,184],"lge_sw":[6,772,180,184],"lge_gs":[199,772,178,184],"lge_sh":[1746,772,155,184]};
 const LGC = { a: '#a6dcff', b: '#2fc4ad', c: '#5a2a33', d: '#e3a63a', e: '#ab8cff' }, LGW = { a: '#8fe6ff', b: '#3fe0c8', c: '#ff4a4a', d: '#ffb43c', e: '#d7b8ff' };
 const SWORD_TINT = { 1: { k: 1, c: '#7a4c26', a: 0.9 }, 2: { k: 2, c: '#d9903e', a: 0.72 }, 3: { k: 3, c: '#eef4ff', a: 0.3, g: [18, 20, 26] }, 4: { k: 4, c: '#9a66ff', a: 0.72, g: [26, 8, 48] }, 5: { k: 5, c: '#7fe4ff', a: 0.66, g: [10, 34, 44] } };
 function pickTheme(z) {
@@ -641,6 +641,8 @@ export class LegacyWorld extends Phaser.Scene {
     const hcf = this.get('hairColNow'), hc = hcf ? hcf() : null;
     const S = this.get('S'), B = this.get('B'), lk = (x) => this.lgLook(x), it = this.vis(S && S.eq && S.eq.body), b = it && B && B[it.b];
     const wr = S && S.eq && S.eq.wrist, wrb = wr && B && B[wr.b], RB = wrb ? Math.max(1, Math.min(5, wrb.t || 1)) : 0;
+    // 1/2 요청 "창 들고 방패": 창과 방패를 함께 들면 방패를 왼팔에 끼운 그림(hero_ss)에 찬 창을 쥐어 준다
+    if (hk === 'hero_sp' && !(act === 'chop' || act === 'mine' || act === 'pick')) { const so = S && S.eq && S.eq.off, sob = so && B && B[so.b]; if (sob) { const r = this.bodyKey('hero_a', act); if (r && r.startsWith('hero_ss')) return r; } }
     if (hk !== 'hero_a') {
       // 12/31 요청: 활·지팡이를 들어도 입은 갑옷 모습 그대로(갑옷별 활·지팡이 그림)
       let bl = this.lgBodyLook(b, hk);
@@ -826,7 +828,7 @@ export class LegacyWorld extends Phaser.Scene {
         const hx = d.hilt[0] - ux * bl * 0.05, hy = d.hilt[1] - uy * bl * 0.05, gc = A2.gy + 26, reach = bl * 1.1 * A2.lm, sc2 = reach / gc, ang = Math.atan2(uy, ux) + Math.PI / 2;
         g.save(); g.beginPath(); g.rect(d.e.fi * cell, d.e.r * cell, cell, cell); g.clip(); g.globalCompositeOperation = 'destination-over';
         g.translate(hx, hy); g.rotate(ang); const dw = A2.w * sc2 * A2.wm, dh = 256 * sc2;
-        if (WT.lg && LGH[WT.lg]) { g.restore(); g.save(); g.beginPath(); g.rect(d.e.fi * cell, d.e.r * cell, cell, cell); g.clip(); g.globalCompositeOperation = 'destination-over'; const f0 = WT.gs ? 0.34 : 0.2; drawGearDiag(g, this.lgArt, LGH[WT.lg], d.hilt[0] - ux * bl * f0, d.hilt[1] - uy * bl * f0, d.tip[0] + ux * bl * 0.06, d.tip[1] + uy * bl * 0.06); g.restore(); continue; }
+        if (WT.lg && LGH[WT.lg]) { g.restore(); g.save(); g.beginPath(); g.rect(d.e.fi * cell, d.e.r * cell, cell, cell); g.clip(); g.globalCompositeOperation = 'destination-over'; const f0 = WT.sp ? 0.55 : WT.gs ? 0.34 : 0.2, f1 = WT.sp ? 0.75 : 0.06; /* 1/2: 고급 세트 창은 칼보다 길게(손 앞뒤로 자루가 나오게) */drawGearDiag(g, this.lgArt, LGH[WT.lg], d.hilt[0] - ux * bl * f0, d.hilt[1] - uy * bl * f0, d.tip[0] + ux * bl * f1, d.tip[1] + uy * bl * f1); g.restore(); continue; }
         if (WT.sp) { g.restore(); drawSpear(g, d, cell, WT.k, act, this.gearHand); continue; }
         if (WT.gs) { g.restore(); g.save(); g.beginPath(); g.rect(d.e.fi * cell, d.e.r * cell, cell, cell); g.clip(); g.globalCompositeOperation = 'destination-over'; const p0x = d.hilt[0] - ux * bl * 0.34, p0y = d.hilt[1] - uy * bl * 0.34, p1x = d.tip[0] + ux * bl * 0.06, p1y = d.tip[1] + uy * bl * 0.06; drawGearDiag(g, this.gearHand, GEAR_HAND['gs' + Math.max(1, Math.min(5, WT.k | 0))], p0x, p0y, p1x, p1y); g.restore(); continue; }
         const cut = Math.min(256, gc + 20); g.drawImage(this.swordArt, A2.x, 0, A2.w, cut, -dw / 2, -gc * sc2, dw, cut * sc2); g.restore(); // 손 뒤로 삐져나오는 끝장식은 잘라 낸다
