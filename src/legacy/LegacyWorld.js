@@ -643,14 +643,20 @@ export class LegacyWorld extends Phaser.Scene {
     const wr = S && S.eq && S.eq.wrist, wrb = wr && B && B[wr.b], RB = wrb ? Math.max(1, Math.min(5, wrb.t || 1)) : 0;
     if (hk !== 'hero_a') {
       // 12/31 요청: 활·지팡이를 들어도 입은 갑옷 모습 그대로(갑옷별 활·지팡이 그림)
-      const bl = this.lgBodyLook(b, hk), lb0 = bl && this.textures.exists(`${hk}_${bl}_idle`) ? bl : null, lb = lb0 ? `${hk}_${lb0}` : hk, L0 = lb0 && lk && !lb0.startsWith('lg') ? lk(it) : null;
-      const wi2 = S && S.eq && S.eq.weapon, wb2 = wi2 && B && B[wi2.b], WX = wb2 && (wb2.wt === 'bow' || wb2.wt === 'staff') ? Object.assign({ t: wb2.wt, k: Math.min(5, Math.max(1, wb2.t || 1)) }, wb2.lg ? { lg: wb2.lg } : null) : null;
+      let bl = this.lgBodyLook(b, hk);
+      const wi2 = S && S.eq && S.eq.weapon, wb2 = wi2 && B && B[wi2.b];
+      // 1/2: 같은 고급 세트의 창·활·지팡이를 들면 그 무기까지 새로 그린 그림(예: hero_bow_lgaw)
+      const SW = b && b.lg && wb2 && wb2.lg === b.lg && ((hk === 'hero_bow' && wb2.wt === 'bow') || (hk === 'hero_staff' && wb2.wt === 'staff') || (hk === 'hero_sp' && wb2.wt === 'spear')) ? 'lg' + b.lg + 'w' : null;
+      if (SW) { if (this.lookReady && this.lookReady.has(SW) && this.textures.exists(`${hk}_${SW}_idle`)) bl = SW; else this.needLook(SW); }
+      const lb0 = bl && this.textures.exists(`${hk}_${bl}_idle`) ? bl : null, lb = lb0 ? `${hk}_${lb0}` : hk, L0 = lb0 && lk && !lb0.startsWith('lg') ? lk(it) : null, SWon = lb0 === SW && !!SW;
+      const WX = !SWon && wb2 && (wb2.wt === 'bow' || wb2.wt === 'staff') ? Object.assign({ t: wb2.wt, k: Math.min(5, Math.max(1, wb2.t || 1)) }, wb2.lg ? { lg: wb2.lg } : null) : null;
       // 1/1 요청 163: 양손검 그림도 칼날을 등급별 양손검 그림으로 바꾼다
       const WG = hk === 'hero_gs' && wb2 && wb2.g2 ? Object.assign({}, SWORD_TINT[Math.min(5, Math.max(1, wb2.t || 1))], { gs: 1 }, wb2.lg && LGH[wi2.b] ? { lg: wi2.b } : null) : null;
       // 1/1: 창 전용 그림(hero_sp) — 창끝 쇠를 등급 색으로 칠하고(칼 그림은 안 씌움), 방패는 칼 안 든 손에
-      const WSp = hk === 'hero_sp' && wb2 && wb2.wt === 'spear' ? Object.assign({}, SWORD_TINT[Math.min(5, Math.max(1, wb2.t || 1))], { ns: 1 }, wb2.lg ? { c: LGW[wb2.lg], a: 0.72, k: 'L' + wb2.lg } : null) : null, RSp = hk === 'hero_sp' && S.eq && S.eq.off && B[S.eq.off.b] ? 1 : 0;
+      const WSp = !SWon && hk === 'hero_sp' && wb2 && wb2.wt === 'spear' ? Object.assign({}, SWORD_TINT[Math.min(5, Math.max(1, wb2.t || 1))], { ns: 1 }, wb2.lg ? { c: LGW[wb2.lg], a: 0.72, k: 'L' + wb2.lg } : null) : null, RSp = hk === 'hero_sp' && S.eq && S.eq.off && B[S.eq.off.b] ? 1 : 0;
       if (WSp && this.textures.exists(`${lb}_idle`)) return this.tintBody(lb0, L0, null, null, null, null, hc, lb, WSp, null, RB, RSp) || lb;
       if (WG && this.textures.exists(`${lb}_idle`)) return this.tintBody(lb0, L0, null, null, null, null, hc, lb, WG, null, RB) || lb;
+      if (SWon && RSp && this.textures.exists(`${lb}_idle`)) return this.tintBody(lb0, null, null, null, null, null, hc, lb, null, null, RB, RSp) || lb;
       if (!this.textures.exists(`${lb}_idle`) || (!hc && !L0 && !WX && !RB)) return lb;
       return this.tintBody(lb0, L0, null, null, null, null, hc, lb, null, WX, RB) || lb;
     }
