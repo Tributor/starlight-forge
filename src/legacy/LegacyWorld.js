@@ -383,13 +383,15 @@ export class LegacyWorld extends Phaser.Scene {
   // 1/1 요청 148: 펫을 몬스터처럼 5방향으로 걷고 쉬는 움직이는 그림으로 그린다(같은 종류 몬스터 그림에 펫 색을 입힘)
   syncPet(S, PET) {
     const pd = (this.get('PETS') || []).find(p => p.k === S.pet); if (!pd) return false;
-    const key = 'mob_' + pd.art;
+    // 1/2 요청 148: 펫 전용 고급 그림(mob_pet_*)이 있으면 그걸 쓰고, 색 필터는 입히지 않는다
+    const pk = 'mob_pet_' + pd.k, own = this.mobKeys.has(pk) || (this.lazyMob && this.lazyMob.has(pk));
+    const key = own ? pk : 'mob_' + pd.art;
     if (!this.mobKeys.has(key)) { this.needMob(key); return false; }
     let s = this.petS;
-    if (!s || s.k !== pd.k) {
+    if (!s || s.k !== pd.k || s.key !== key) {
       if (s) { s.spr.destroy(); s.sh.destroy(); s.nm.destroy(); }
-      s = this.petS = { k: pd.k, spr: this.add.sprite(0, 0, key + '_idle', 's_0').setOrigin(0.5, 0.82), sh: this.add.image(0, 0, 'lg_shadow'), nm: this.add.text(0, 0, pd.n, { fontFamily: '"Do Hyeon", sans-serif', fontSize: '12px', color: '#bfe3ff', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5, 0).setResolution(2) };
-      if (s.spr.preFX && (pd.hue || (pd.sat && pd.sat !== 1))) { const cm = s.spr.preFX.addColorMatrix(); if (pd.hue) cm.hue(pd.hue); if (pd.sat && pd.sat !== 1) cm.saturate(pd.sat - 1, true); cm.brightness(1.25, true); }
+      s = this.petS = { k: pd.k, key, spr: this.add.sprite(0, 0, key + '_idle', 's_0').setOrigin(0.5, 0.82), sh: this.add.image(0, 0, 'lg_shadow'), nm: this.add.text(0, 0, pd.n, { fontFamily: '"Do Hyeon", sans-serif', fontSize: '12px', color: '#bfe3ff', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5, 0).setResolution(2) };
+      if (!own && s.spr.preFX && (pd.hue || (pd.sat && pd.sat !== 1))) { const cm = s.spr.preFX.addColorMatrix(); if (pd.hue) cm.hue(pd.hue); if (pd.sat && pd.sat !== 1) cm.saturate(pd.sat - 1, true); cm.brightness(1.25, true); }
       if (s.spr.preFX) s.spr.preFX.addGlow(0xbfe3ff, 2, 0, false, 0.08, 6);
     }
     const x = this.PX(PET.x, PET.y), y = this.PY(PET.x, PET.y), fa = PET.fa == null ? Math.PI / 2 : PET.fa;
@@ -397,11 +399,14 @@ export class LegacyWorld extends Phaser.Scene {
     const act = PET.mv ? 'walk' : 'idle', ak = `${key}_${act}_${sd}`;
     if (this.anims.exists(ak) && s.spr.anims.currentAnim?.key !== ak) s.spr.play(ak);
     if (s.spr.anims.currentAnim) s.spr.anims.timeScale = PET.run ? 1.7 : PET.mv ? 1.15 : 0.8;
-    const fly = FLY.has(pd.art), r = 9.5, h = r * (fly ? 2.4 : 2.6) * 1.25, sc = h / (192 * 0.62), t = PET.t || 0;
+    const fly = FLY.has(pd.art), r = 9.5, h = r * (fly ? 2.4 : 2.6) * 1.25, sc = h / (192 * 0.62) * (own ? 0.82 : 1), t = PET.t || 0;
     const hop = fly ? r * 0.9 + Math.sin(t * 3) * r * 0.25 : 0, br = PET.mv ? 1 : 1 + Math.sin(t * 2.2) * 0.025;
     s.spr.setVisible(true).setPosition(x, y - hop).setScale(sc, sc * br).setFlipX(flip).setDepth(y);
     s.sh.setVisible(true).setPosition(x, y + 1).setScale(r / 32 * 1.1, r / 32 * 0.85).setDepth(y - 1).setAlpha(fly ? 0.5 : 0.9);
-    s.nm.setVisible(true).setPosition(x, y + 4).setDepth(y + 0.5);
+    // 펫 이름표가 주인 이름표와 겹치면 흐리게 감춘다
+    const PL = this.get('P'); let na = 1;
+    if (PL && PL.x != null) { const dx = Math.abs(this.PX(PL.x, PL.y) - x), dy = Math.abs(this.PY(PL.x, PL.y) - y); if (dx < 70 && dy < 34) na = 0; else if (dx < 100 && dy < 50) na = 0.45; }
+    s.nm.setVisible(na > 0).setAlpha(na).setPosition(x, y + 4).setDepth(y + 0.5);
     return true;
   }
 

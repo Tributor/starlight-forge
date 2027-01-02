@@ -5623,6 +5623,60 @@
     }
    ],
    "lazy": true
+  },
+  {
+   "key": "mob_pet_pbunny",
+   "file": "sprites/mob_pet_pbunny.png",
+   "cell": 192,
+   "lazy": true,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_pet_pfox",
+   "file": "sprites/mob_pet_pfox.png",
+   "cell": 192,
+   "lazy": true,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "key": "mob_pet_pwisp",
+   "file": "sprites/mob_pet_pwisp.png",
+   "cell": 192,
+   "lazy": true,
+   "actions": [
+    {
+     "action": "idle",
+     "row0": 0,
+     "frames": 8
+    },
+    {
+     "action": "walk",
+     "row0": 5,
+     "frames": 10
+    }
+   ]
   }
  ],
  "propAtlas": {
