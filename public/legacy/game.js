@@ -2750,7 +2750,12 @@ function renderUI(o){drawMini();try{qArrow(o)}catch(e){}const z=ZONES[S.zone];if
  if(P.dead>0){cx.fillStyle='rgba(30,30,50,.35)';cx.fillRect(0,0,W,H);cx.fillStyle='#fff';cx.font='28px "Do Hyeon", sans-serif';cx.textAlign='center';cx.fillText('쓰러졌어요',W/2,H/2-10);cx.font='16px "Do Hyeon", sans-serif';cx.fillText('곧 다시 일어나요',W/2,H/2+20)}}
 
 function renderLabels(){cx.textAlign='center';cx.lineJoin='round';
- cx.font='10px "Do Hyeon", sans-serif';cx.lineWidth=3;for(const n of npcs){cx.strokeStyle='rgba(43,45,66,.8)';cx.strokeText(n.n,n.px,n.py+15);cx.fillStyle='#ffe08a';cx.fillText(n.n,n.px,n.py+15)}
+ /* 1/2: 이름표끼리 겹치지 않게 — 내 캐릭터 이름표 자리를 먼저 잡고, NPC 이름표는 비어 있는 줄로 비켜 놓는다 */
+ {const px_=PX(P.x,P.y),py_=PY(P.x,P.y),tt_=typeof ttlCur==='function'&&ttlCur();cx.font='10px "Do Hyeon", sans-serif';
+  const bw=t=>cx.measureText(t).width;const boxes=[];const hit=(x,y,w,h)=>boxes.some(b=>Math.abs(b.x-x)*2<b.w+w&&Math.abs(b.y-y)*2<b.h+h);
+  {const w=Math.max(bw(S.name),tt_?bw('「'+tt_.n+'」'):0)+8;boxes.push({x:px_,y:tt_?py_+17:py_+11,w,h:tt_?28:15})}
+  cx.lineWidth=3;for(const n of [...npcs].sort((a,b)=>a.py-b.py)){const w=bw(n.n)+8;let ly=n.py+15;for(const o of [15,28,41,54,-58,-70]){if(!hit(n.px,n.py+o-3,w,13)){ly=n.py+o;break}}boxes.push({x:n.px,y:ly-3,w,h:13});n._ly=ly;
+   cx.strokeStyle='rgba(43,45,66,.8)';cx.strokeText(n.n,n.px,ly);cx.fillStyle='#ffe08a';cx.fillText(n.n,n.px,ly)}}
  {const x=PX(P.x,P.y),y=PY(P.x,P.y);cx.strokeStyle='rgba(43,45,66,.8)';const tt=typeof ttlCur==='function'&&ttlCur();if(tt){const tl='「'+tt.n+'」';cx.strokeText(tl,x,y+15);cx.fillStyle='#ffd86b';cx.fillText(tl,x,y+15);cx.strokeStyle='rgba(43,45,66,.8)';cx.strokeText(S.name,x,y+28);cx.fillStyle='#fff';cx.fillText(S.name,x,y+28)}else{cx.strokeText(S.name,x,y+15);cx.fillStyle='#fff';cx.fillText(S.name,x,y+15)}}
  for(const t of texts){if(t.t<0)continue;const k=t.big&&t.t<.12?1+(.12-t.t)*4:1;cx.globalAlpha=1-Math.max(0,t.t-.65)/.35;const sz=(t.big?20:t.sm?11:15)*k;cx.font=`${sz}px "Do Hyeon", sans-serif`;cx.lineWidth=3.2;cx.strokeStyle='rgba(43,45,66,.9)';cx.strokeText(t.s,t.x,t.y);cx.fillStyle=t.c;cx.fillText(t.s,t.x,t.y)}cx.globalAlpha=1;
  /* 12/31: 보스 이름은 체력바 위 이름표 하나만(두 겹으로 겹쳐 보이던 것 정리) */if(!(window.PHW&&PHW.ready))for(const m of mobs)if(m.boss&&!m.dead){const X=PX(m.x,m.y),Y=PY(m.x,m.y);cx.font='12px "Do Hyeon", sans-serif';cx.lineWidth=3;cx.strokeStyle='rgba(43,45,66,.8)';const ty=Y-m.r*3.2;cx.strokeText(m.name,X,ty);cx.fillStyle='#ffcf4a';cx.fillText(m.name,X,ty)}}

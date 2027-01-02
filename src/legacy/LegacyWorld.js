@@ -406,6 +406,7 @@ export class LegacyWorld extends Phaser.Scene {
     // 펫 이름표가 주인 이름표와 겹치면 흐리게 감춘다
     const PL = this.get('P'); let na = 1;
     if (PL && PL.x != null) { const dx = Math.abs(this.PX(PL.x, PL.y) - x), dy = Math.abs(this.PY(PL.x, PL.y) - y); if (dx < 70 && dy < 34) na = 0; else if (dx < 100 && dy < 50) na = 0.45; }
+    for (const n of (this.get('npcs') || [])) { if (n.px == null) continue; const ly = n._ly != null ? n._ly : n.py + 15; if (Math.abs(n.px - x) < 75 && Math.abs(ly - (y + 10)) < 16) { na = 0; break; } }
     s.nm.setVisible(na > 0).setAlpha(na).setPosition(x, y + 4).setDepth(y + 0.5);
     return true;
   }
